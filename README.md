@@ -18,7 +18,7 @@
 | PyMieSimX/gui/pages/documentation.py                   |        8 |        3 |        0 |        0 |     62.50% |10, 58, 62 |
 | PyMieSimX/gui/pages/experiment/callbacks.py            |       62 |       10 |       16 |        0 |     82.05% |76, 108-109, 132-142 |
 | PyMieSimX/gui/pages/field\_syntax.py                   |       15 |        8 |        0 |        0 |     46.67% |10, 50-51, 61-62, 69-70, 77 |
-| PyMieSimX/gui/pages/home.py                            |       44 |        2 |        2 |        0 |     95.65% |   129-130 |
+| PyMieSimX/gui/pages/home.py                            |       45 |        2 |        4 |        0 |     95.92% |   114-115 |
 | PyMieSimX/gui/pages/install\_local.py                  |       12 |        3 |        0 |        0 |     75.00% |16, 32, 37 |
 | PyMieSimX/gui/pages/sellmeier.py                       |       18 |       11 |        2 |        0 |     35.00% |11-43, 95, 122, 149 |
 | PyMieSimX/gui/pages/settings.py                        |       21 |       11 |        0 |        0 |     47.62% |12-15, 40-41, 45, 55, 78, 82, 86 |
@@ -32,7 +32,7 @@
 | PyMieSimX/gui/sharing.py                               |      226 |       17 |      120 |       16 |     90.46% |77-78, 87, 94, 96, 98, 106, 108, 111, 134, 138, 149, 154, 157, 162, 174, 241-\>250, 313 |
 | PyMieSimX/gui/usage\_metrics.py                        |      112 |       55 |       20 |        5 |     48.48% |37, 60-63, 84-91, 101-110, 117-127, 132-146, 154-155, 164-167, 171-172, 184-196, 200-222 |
 | PyMieSimX/gui/visit\_location.py                       |       36 |        2 |       12 |        2 |     91.67% |    34, 48 |
-| **TOTAL**                                              | **2586** |  **630** |  **746** |  **109** | **73.44%** |           |
+| **TOTAL**                                              | **2588** |  **630** |  **748** |  **109** | **73.47%** |           |
 
 14 files skipped due to complete coverage.
 
