@@ -2,7 +2,7 @@
 
 from dash import dcc, html
 
-from PyMieSimX.gui.sharing import sharing_controls
+from PyMieSimX.gui.components.run_toolbar import run_toolbar
 from PyMieSimX.gui.components.cards import workspace_header
 
 from PyMieSimX.gui.defaults import DEFAULT_WORKSPACE_SETTINGS
@@ -27,26 +27,7 @@ def build_single_page(plot_settings: dict | None = None, simulation: dict | None
                     html.Section(
                         className="result-column",
                         children=[
-                            html.Div(
-                                className="graph-toolbar",
-                                children=[
-                                    html.Button(
-                                        [html.Span("\u25b6", className="toolbar-button-icon", **{"aria-hidden": "true"}), "Run"],
-                                        id="run-single-button",
-                                        n_clicks=0,
-                                        disabled=False,
-                                        className="toolbar-button toolbar-button-primary",
-                                    ),
-                                    html.Button(
-                                        [html.Span("\u2913", className="toolbar-button-icon", **{"aria-hidden": "true"}), "Export CSV"],
-                                        id="export-single-csv",
-                                        n_clicks=0,
-                                        disabled=True,
-                                        className="toolbar-button toolbar-button-secondary",
-                                    ),
-                                    sharing_controls("/single"),
-                                ],
-                            ),
+                            run_toolbar(path="/single", export_id="export-single-csv", status_id="single-run-status"),
                             build_representation_section(),
                             html.Section(className="panel graph-panel single-graph-panel", children=[dcc.Loading(id="single-graph-loading", type="circle", color="#4f8df7", custom_spinner=html.Div("Computing…", className="plot-computing-indicator"), delay_show=150, delay_hide=150, children=dcc.Graph(id="single-graph", config=PLOT_CONFIG))]),
                         ],

@@ -120,13 +120,18 @@ def test_sidebar_icons_and_settings_navigation(dash_duo, viewport):
 
 
 @pytest.mark.parametrize("viewport", [(1440, 1000), (390, 844)], ids=["desktop", "mobile"])
-def test_examples_cards_open_all_six_simulations_and_run_automatically(dash_duo, viewport):
+def test_examples_cards_open_all_simulations_and_run_automatically(dash_duo, viewport):
     from PyMieSimX.gui.pages.examples import EXAMPLES
     dash_duo.driver.set_window_size(*viewport)
     dash_duo.start_server(create_dash_app())
     dash_duo.find_element("#sidebar-link-examples").click()
     dash_duo.wait_for_text_to_equal(".examples-page h1", "Examples")
-    assert len(dash_duo.find_elements(".example-card")) == 6
+    assert len(dash_duo.find_elements(".example-card")) == len(EXAMPLES)
+    columns = dash_duo.driver.execute_script(
+        "return getComputedStyle(document.querySelector('.examples-grid')).gridTemplateColumns.split(' ').length"
+    )
+    assert columns == (5 if viewport[0] == 1440 else 1)
+    assert all(value.is_displayed() for value in dash_duo.find_elements(".example-parameters dd"))
     dash_duo.wait_for_contains_class("#sidebar-link-examples", "active")
     WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.title == PAGE_METADATA["/examples"]["title"])
     assert dash_duo.driver.execute_script("return document.documentElement.scrollWidth <= window.innerWidth;")
@@ -192,7 +197,7 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     dash_duo.find_element("#sidebar-link-experiment").click()
     dash_duo.wait_for_element("#result-graph")
     dash_duo.wait_for_element("#export-csv")
-    dash_duo.wait_for_text_to_equal("#experiment-run-status .status-banner span:last-child", "Ready. Click Run to start a sweep.")
+    dash_duo.wait_for_text_to_equal("#experiment-run-status", "Ready to run")
     dash_duo.wait_for_element("#experiment-tab-source").click()
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
     _wait_for_sidebar_transition(dash_duo)
@@ -757,6 +762,9 @@ def test_sidebar_stays_open_on_run_and_closes_on_background(dash_duo, route, tab
     dash_duo.wait_for_element(f"#{tab}").click()
     dash_duo.wait_for_contains_class(f"#{sidebar}", "open")
     _wait_for_sidebar_transition(dash_duo, sidebar)
+    button_positions = "return [...document.querySelectorAll('.graph-toolbar button')].map(button => button.getBoundingClientRect().left)"
+    initial_positions = dash_duo.driver.execute_script(button_positions)
+    assert len(initial_positions) == 3
     initial_status = dash_duo.find_element(f"#{status}").text
     dash_duo.find_element(f"#{run}").click()
     WebDriverWait(dash_duo.driver, 30).until(
@@ -766,5 +774,6 @@ def test_sidebar_stays_open_on_run_and_closes_on_background(dash_duo, route, tab
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: driver.find_element("id", run).is_enabled()
     )
+    assert dash_duo.driver.execute_script(button_positions) == pytest.approx(initial_positions, abs=1)
     dash_duo.find_element(".workspace-header").click()
     dash_duo.wait_for_class_to_equal(f"#{sidebar}", "right-sidebar-panel")

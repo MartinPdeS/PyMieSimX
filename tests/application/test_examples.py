@@ -24,10 +24,18 @@ def _raw_fields(controls, section):
     return fields
 
 
-def test_examples_have_six_cards_and_an_active_route():
-    page = build_examples_page()
-    assert len(page.children[1].children) == 6
-    assert len({example["id"] for example in EXAMPLES}) == 6
+def test_example_cards_mix_themes_and_show_simulation_values():
+    cards = build_examples_page().children[1].children
+    assert len(cards) == len(EXAMPLES)
+    for offset in range(0, len(cards), 5):
+        assert len({card.children[0].children for card in cards[offset:offset + 5]}) == 5
+    for card, example in zip(cards, EXAMPLES, strict=True):
+        assert card.id == f"example-{example['id']}"
+        assert card.children[0].children == example["topic"]
+        assert [row.children[1].children for row in card.children[3].children] == [value for _, value in example["parameters"]]
+
+
+def test_examples_route_is_active():
     app = create_dash_app()
     route = next(definition["callback"].__wrapped__ for definition in app.callback_map.values()
                  if definition.get("callback") and definition["callback"].__wrapped__.__name__ == "_route_pages")
