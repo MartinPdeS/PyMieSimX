@@ -2,12 +2,9 @@
 
 from importlib.metadata import PackageNotFoundError, version
 from math import isfinite
-
 from dash import dcc, html
 import numpy as np
 import plotly.graph_objects as go
-
-from PyMieSimX.gui.components import Card
 from PyMieSimX.gui.usage_metrics import show_public_metrics
 
 def build_home_page(*, home_visits: int | float | None = None):
@@ -76,34 +73,22 @@ def build_home_page(*, home_visits: int | float | None = None):
                 className="home-capability-grid",
                 children=[
                     _capability_card(
-                        "Single Scatterer",
-                        "Inspect one optical setup through angular scattering, polarization, phase functions, and field representations.",
-                        ["Configure source", "Configure scatterer", "Render representations"],
-                        "Open Single Scatterer",
-                        "/single",
-                        html.Img(src="/assets/home-spf-radial.gif", className="home-capability-preview home-capability-preview-image", alt="Rotating scattering phase function 3D radial surface"),
-                        "Scattering phase function — rotating 3D radial surface",
-                        "purple",
+                        title="Single Scatterer",
+                        description="Explore the angular scattering and polarization of one particle.",
+                        href="/single",
+                        preview=html.Img(src="/assets/home-spf-radial.gif", alt="Rotating scattering phase function", className="home-workflow-figure"),
                     ),
                     _capability_card(
-                        "Parameter Scan",
-                        "Run source, scatterer, and detector configurations across parameter sweeps and export structured results for analysis.",
-                        ["Configure source", "Configure scatterer and detector", "Run and export results"],
-                        "Open Parameter Scan",
-                        "/experiment",
-                        _qsca_preview(),
-                        "Scattering-efficiency sweep",
-                        "green",
+                        title="Parameter Scan",
+                        description="Sweep source, particle, or detector parameters and compare the results.",
+                        href="/experiment",
+                        preview=_qsca_preview(),
                     ),
                     _capability_card(
-                        "Ensemble Optics",
-                        "Turn a particle size distribution and concentration into scattering, absorption, albedo, and averaged optical properties at one wavelength.",
-                        ["Define particle properties", "Choose a distribution and concentration", "Compute all properties and export"],
-                        "Open Ensemble Optics",
-                        "/population",
-                        _distribution_preview(),
-                        "Gaussian and lognormal size distributions",
-                        "blue",
+                        title="Ensemble Optics",
+                        description="Calculate scattering, absorption, and albedo from a size distribution and concentration.",
+                        href="/population",
+                        preview=_distribution_preview(),
                     ),
                 ],
             ),
@@ -130,55 +115,26 @@ def _package_version() -> str:
         return "development"
 
 
-def _capability_card(
-    title: str,
-    description: str,
-    steps: list[str],
-    button_text: str,
-    href: str,
-    preview: go.Figure | html.Img,
-    preview_title: str,
-    color: str,
-):
-    preview_content = preview if isinstance(preview, html.Img) else dcc.Graph(
-        figure=preview,
-        config={"displayModeBar": False, "staticPlot": True, "responsive": True},
-        className="home-capability-preview",
-    )
-    return html.Section(
-        id=f"home-workflow-{href.strip('/')}",
-        className=Card.classes(color=color, extra="home-capability-card"),
-        children=[
-            html.Div(title, className="home-section-header"),
-            html.Div(
-                className="home-capability-body",
-                children=[
-                    html.Div(
-                        className="home-capability-content",
-                        children=[
-                            html.Div(
-                                className="home-capability-copy",
-                                children=[
-                                    html.P(description),
-                                    html.Div(
-                                        [html.Div([html.Span(str(index), className="home-step-number"), html.Span(step)]) for index, step in enumerate(steps, start=1)],
-                                        className="home-step-list",
-                                    ),
-                                    html.A(button_text, href=href, className="home-workflow-button"),
-                                ],
-                            ),
-                            html.Div(
-                                className="home-preview-panel",
-                                children=[
-                                    html.Div(preview_title, className="home-preview-title"),
-                                    preview_content,
-                                ],
-                            ),
-                        ],
-                    ),
-                ],
-            ),
+def _capability_card(*, title: str, description: str, href: str, preview: go.Figure | html.Img):
+    """Build a workflow link with its preview above the caption."""
+    figure = preview
+    if isinstance(preview, go.Figure):
+        figure = dcc.Graph(
+            figure=preview,
+            config={"displayModeBar": False, "staticPlot": True},
+            responsive=True,
+            className="home-workflow-figure",
+        )
+    return html.A(
+        [
+            html.Div(figure, className="home-workflow-visual", **{"aria-hidden": "true"}),
+            html.H2(title),
+            html.P([description, html.Span(" →", **{"aria-hidden": "true"})]),
         ],
+        href=href,
+        id=f"home-workflow-{href.strip('/')}",
+        className="home-workflow-tile",
+        **{"aria-label": f"Open {title}"},
     )
 
 

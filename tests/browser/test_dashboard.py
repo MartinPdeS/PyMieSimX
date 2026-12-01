@@ -419,7 +419,7 @@ def test_home_ensemble_card_and_scientific_workspace_names(dash_duo, viewport):
     dash_duo.wait_for_text_to_equal("h1", "PyMieSim")
     for route, title in (("single", "Single Scatterer"), ("experiment", "Parameter Scan"), ("population", "Ensemble Optics")):
         dash_duo.wait_for_text_to_equal(f"#sidebar-link-{route}", title)
-        dash_duo.wait_for_text_to_equal(f"#home-workflow-{route} .home-section-header", title)
+        dash_duo.wait_for_text_to_equal(f"#home-workflow-{route} h2", title)
     card = dash_duo.find_element("#home-workflow-population")
     assert "albedo" in card.text
     assert "concentration" in card.text
@@ -427,13 +427,18 @@ def test_home_ensemble_card_and_scientific_workspace_names(dash_duo, viewport):
     assert len(dash_duo.find_elements("#home-workflow-population .scatterlayer .trace")) == 2
     assert card.rect["x"] + card.rect["width"] <= viewport[0]
     assert dash_duo.driver.execute_script("return document.documentElement.scrollWidth <= window.innerWidth")
-    link = dash_duo.find_element("#home-workflow-population .home-workflow-button")
-    assert link.text == "Open Ensemble Optics"
+    cards = dash_duo.find_elements(".home-workflow-tile")
+    if viewport[0] > 500:
+        assert len({card.rect["y"] for card in cards}) == 1
+    else:
+        assert len({card.rect["y"] for card in cards}) == 3
+    link = card
+    assert link.get_attribute("aria-label") == "Open Ensemble Optics"
     assert link.get_attribute("href").endswith("/population")
     dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", link)
     WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script(
         "const e = arguments[0], r = e.getBoundingClientRect();"
-        "return document.elementFromPoint(r.x+r.width/2, r.y+r.height/2) === e;", link,
+        "return e.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));", link,
     ))
     link.click()
     dash_duo.wait_for_element("#population-preview .barlayer .trace")
