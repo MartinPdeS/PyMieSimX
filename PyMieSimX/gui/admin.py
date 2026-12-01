@@ -91,10 +91,8 @@ def has_admin_session() -> bool:
     if not cookie:
         return False
     try:
-        return (
-            _admin_serializer(token=token).loads(cookie, max_age=ADMIN_SESSION_SECONDS)
-            == "admin"
-        )
+        session_value: object = _admin_serializer(token=token).loads(cookie, max_age=ADMIN_SESSION_SECONDS)
+        return session_value == "admin"
     except BadData:
         return False
 
