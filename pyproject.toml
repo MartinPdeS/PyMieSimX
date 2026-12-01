@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "PyMieSimX"
-version = "0.4.8"
+version = "0.5.0"
 description = "Interactive Mie scattering simulations for individual particles, parameter sweeps, and dilute particle populations."
 license = "MIT"
 license-files = ["LICENSE"]
