@@ -306,7 +306,7 @@ def test_single_computation_waits_for_run(monkeypatch):
     assert {"id": "single-representation", "property": "value"} in definition["state"]
     registration = next(
         entry for entry in application._callback_list
-        if entry["output"] == "..single-result.data...single-run-count.data.."
+        if entry["output"] == "..single-result.data...single-run-count.data...single-run-status.children.."
     )
     assert registration["running"]["running"]["single-graph-loading.display"] == "show"
     assert registration["running"]["runningOff"]["single-graph-loading.display"] == "auto"
@@ -315,10 +315,10 @@ def test_single_computation_waits_for_run(monkeypatch):
         assert run_single(
             clicks, "3d_radial", "Gaussian", [], [], "Sphere", [], [],
             "spf", 120, [], [], 1,
-        ) == (no_update, no_update)
+        ) == (no_update, no_update, no_update)
     assert captured == {}
 
-    result, run_count = run_single(
+    result, run_count, message = run_single(
         1,
         "3d_radial",
         "Gaussian",
@@ -334,6 +334,7 @@ def test_single_computation_waits_for_run(monkeypatch):
         1,
     )
 
+    assert message == "Completed."
     assert captured["projection"] == "3d_radial"
     assert captured["representation"] == "spf"
     assert result == {"figure": {}, "summary": {}}

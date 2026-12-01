@@ -640,6 +640,7 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
     @app.callback(
         Output("single-result", "data"),
         Output("single-run-count", "data"),
+        Output("single-run-status", "children"),
         Input("run-single-button", "n_clicks"),
         State("single-projection", "value"),
         State("single-source-type", "value"),
@@ -675,7 +676,7 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         single_runs: int,
     ):
         if not _run_clicks:
-            return no_update, no_update
+            return no_update, no_update, no_update
 
         execution = execute_single_callback(
             source_type=source_type,
@@ -693,12 +694,12 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         )
         if execution.level == "error":
             LOGGER.info("Single representation render failed: %s", execution.message)
-            return None, execution.run_count
+            return None, execution.run_count, execution.message
         try:
             usage_metrics.record_single_run()
         except Exception:
             LOGGER.exception("Failed to record PyMieSimX particle-explorer metric.")
-        return execution.result, execution.run_count
+        return execution.result, execution.run_count, "Completed."
 
     @app.callback(
         Output("result-graph-loading", "display"),

@@ -3,10 +3,9 @@
 
 from dash import dcc, html
 
-from PyMieSimX.gui.sharing import sharing_controls
+from PyMieSimX.gui.components.run_toolbar import run_toolbar
 from PyMieSimX.gui.components.cards import workspace_header
 
-from PyMieSimX.gui.callback_helpers import status_banner
 from PyMieSimX.gui.layout import PLOT_CONFIG, _plot_options_card, _x_axis_card, build_plot_options_sidebar, build_tabbed_sidebar
 
 from .sections import build_detector_section, build_scatterer_section, build_source_section
@@ -31,34 +30,7 @@ def build_experiment_page(default_measure_options: list[str], plot_settings: dic
                     html.Section(
                         className="result-column",
                         children=[
-                            html.Div(
-                                className="graph-toolbar",
-                                children=[
-                                    html.Button(
-                                        html.Span([
-                                            html.Span("Run", className="sweep-run-idle"),
-                                            html.Span("Computing…", className="sweep-run-active"),
-                                        ], className="sweep-run-labels"),
-                                        id="run-experiment-button",
-                                        n_clicks=0,
-                                        disabled=False,
-                                        className="toolbar-button toolbar-button-primary",
-                                    ),
-                                    html.Button(
-                                        [html.Span("\u2913", className="toolbar-button-icon", **{"aria-hidden": "true"}), "Export CSV"],
-                                        id="export-csv",
-                                        n_clicks=0,
-                                        disabled=True,
-                                        className="toolbar-button toolbar-button-secondary",
-                                    ),
-                                    sharing_controls("/experiment"),
-                                ],
-                            ),
-                            html.Div(
-                                id="experiment-run-status",
-                                className="experiment-run-feedback",
-                                children=status_banner("idle", "Ready. Click Run to start a sweep."),
-                            ),
+                            run_toolbar(path="/experiment", export_id="export-csv", status_id="experiment-run-status"),
                             html.Div(id="experiment-stale-status", role="status"),
                             _x_axis_card(default_measure_options),
                             html.Section(className="panel graph-panel", children=[dcc.Loading(id="result-graph-loading", type="circle", color="#4f8df7", custom_spinner=html.Div("Computing…", className="plot-computing-indicator"), delay_show=150, delay_hide=150, children=dcc.Graph(id="result-graph", config=PLOT_CONFIG))]),

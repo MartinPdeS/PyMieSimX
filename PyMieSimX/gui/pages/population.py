@@ -5,7 +5,8 @@ import logging
 from dash import Input, Output, State, dcc, html, no_update
 from dash.exceptions import PreventUpdate
 
-from PyMieSimX.gui.sharing import sharing_controls, shared_setup
+from PyMieSimX.gui.components.run_toolbar import run_toolbar
+from PyMieSimX.gui.sharing import shared_setup
 import plotly.graph_objects as go
 import numpy as np
 
@@ -57,10 +58,6 @@ def _sidebar_section(title, children, color):
     ])
 
 
-def _compute_label(text):
-    return [html.Span("▶", className="toolbar-button-icon", **{"aria-hidden": "true"}), text]
-
-
 def build_population_page():
     """Build the population workspace with shared collapsible side panels."""
     particle_fields = _sidebar_section("Particle properties", [
@@ -97,14 +94,7 @@ def build_population_page():
         workspace_header("From particles to population properties", "Define particle properties, size distribution, and concentration in the side panels, then compute all optical properties at one wavelength."),
         html.Section(className="population-workspace", children=[
             html.Div(className="result-column population-output", children=[
-                html.Div(className="graph-toolbar", children=[
-                    html.Button(_compute_label("Run"), id="population-compute", n_clicks=0,
-                                className="toolbar-button toolbar-button-primary"),
-                    html.Button([html.Span("⤓", className="toolbar-button-icon", **{"aria-hidden": "true"}), "Export CSV"],
-                                id="population-export", disabled=True, className="toolbar-button toolbar-button-secondary"),
-                    sharing_controls("/population"),
-                ]),
-                html.Div(id="population-status", role="status", children="Ready. Click Run to calculate all properties."),
+                run_toolbar(path="/population", export_id="population-export", status_id="population-status"),
                 _panel("Distribution preview", [
                     dcc.Graph(id="population-preview", config={"displaylogo": False}),
                     html.Div(id="population-preview-error", role="status"),
@@ -192,7 +182,6 @@ def register_population_callbacks(app):
                   Input("population-compute", "n_clicks"), *[State(_control_id(name), "value") for name in FIELDS],
                   prevent_initial_call=True, running=[
                       (Output("population-compute", "disabled"), True, False),
-                      (Output("population-compute", "children"), _compute_label("Running…"), _compute_label("Run")),
                       *[(Output(_control_id(name), "disabled"), True, False) for name in FIELDS],
                       *[(Output({"kind": kind, "section": "population", "name": name}, "disabled"),
                          True, not material_dropdown_options(medium=name == "medium"))
@@ -220,7 +209,7 @@ def register_population_callbacks(app):
                   Output("population-export", "disabled", allow_duplicate=True),
                   *[Input(_control_id(name), "value") for name in FIELDS], prevent_initial_call=True)
     def _invalidate_population(*values):
-        return None, [], "Ready. Click Run to calculate all properties.", True
+        return None, [], "Ready to run", True
 
     @app.callback(Output("population-download", "data"), Input("population-export", "n_clicks"),
                   State("population-result", "data"), prevent_initial_call=True)

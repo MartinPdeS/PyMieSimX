@@ -13,16 +13,8 @@ def build_documentation_page():
             html.Section(
                 className="page-hero documentation-page-hero",
                 children=[
-                    html.P("PyMieSim reference", className="eyebrow"),
                     html.H1("Documentation"),
                     html.P("A practical guide to building optical setups, running sweeps, reading representations, and entering values efficiently.", className="hero-text"),
-                    html.Div(
-                        className="documentation-hero-actions",
-                        children=[
-                            html.A("Open Parameter Scan →", href="/experiment", className="home-button home-button-primary"),
-                            html.A("Open Single Scatterer →", href="/single", className="home-button home-button-outline"),
-                        ],
-                    ),
                 ],
             ),
             html.Section(
