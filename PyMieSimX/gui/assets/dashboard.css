@@ -4109,3 +4109,28 @@ html .single-workspace .representation-card {
 .example-open { text-decoration: none; text-align: center; white-space: normal; }
 @media (max-width: 1250px) { .examples-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .examples-grid { grid-template-columns: minmax(0, 1fr); } }
+
+#page-content {
+    position: relative;
+    isolation: isolate;
+}
+
+#page-content::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: min(50%, 50svh);
+    transform: translate(-50%, -50%);
+    width: min(52%, 29rem, 50svh);
+    aspect-ratio: 70.5 / 87.3;
+    background: url("amsterdam-umc-flower.svg") center / contain no-repeat;
+    opacity: 0.075;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@media print {
+    #page-content::before {
+        display: none;
+    }
+}

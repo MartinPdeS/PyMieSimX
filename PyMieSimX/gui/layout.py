@@ -271,7 +271,15 @@ def build_application_footer() -> html.Footer:
                     "fontWeight": "600",
                 },
             ),
-            ", at the Amsterdam Vesicle Center.",
+            ", at the ",
+            html.A(
+                "Amsterdam Vesicle Center",
+                href="https://www.vesiclecenter.com/",
+                target="_blank",
+                rel="noopener noreferrer",
+                style={"color": "var(--bs-orange, #fd7e14)", "fontWeight": "bold"},
+            ),
+            ".",
         ],
         style={
             "fontSize": "0.88rem",
