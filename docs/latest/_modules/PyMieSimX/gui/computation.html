@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.4.8 documentation</title>
+    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.5.0 documentation</title>
   
   
   
@@ -25,29 +25,29 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/default.css" />
     <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_layout.css?v=a8cc01cd" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=5e634a9a"></script>
+    <script src="../../../_static/documentation_options.js?v=70f82a29"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/PyMieSimX/gui/computation';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.8';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.8" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -106,7 +106,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -223,14 +223,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -299,7 +299,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -383,14 +383,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -467,7 +467,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -976,42 +976,36 @@
     <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExperimentResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Execute the selected experiment and serialize the result for Dash."""</span>
-    <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-        <span class="s2">"Starting experiment run source=</span><span class="si">%s</span><span class="s2"> scatterer=</span><span class="si">%s</span><span class="s2"> detector=</span><span class="si">%s</span><span class="s2"> measure=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-        <span class="n">source_type</span><span class="p">,</span>
-        <span class="n">scatterer_type</span><span class="p">,</span>
-        <span class="n">detector_type</span><span class="p">,</span>
-        <span class="n">measure</span><span class="p">,</span>
+    <span class="n">request</span> <span class="o">=</span> <span class="n">prepare_experiment</span><span class="p">(</span>
+        <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span>
+        <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span>
+        <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span> <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="n">measure</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">issues</span> <span class="o">=</span> <span class="n">validate_experiment_inputs</span><span class="p">(</span>
-        <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span>
-        <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span>
-        <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span>
-        <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span>
-        <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span>
-        <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span>
-        <span class="n">measure</span><span class="o">=</span><span class="n">measure</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="k">if</span> <span class="n">issues</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">ExperimentValidationError</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">execute_experiment</span><span class="p">(</span><span class="n">request</span><span class="o">=</span><span class="n">request</span><span class="p">)</span></div>
 
-    <span class="n">source_set</span> <span class="o">=</span> <span class="n">build_source_set</span><span class="p">(</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="p">)</span>
-    <span class="n">scatterer_set</span> <span class="o">=</span> <span class="n">build_scatterer_set</span><span class="p">(</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="p">)</span>
-    <span class="n">detector_set</span> <span class="o">=</span> <span class="n">build_detector_set</span><span class="p">(</span><span class="n">detector_type</span><span class="p">,</span> <span class="n">detector_values</span><span class="p">)</span>
 
-    <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Source set built: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">source_set</span><span class="p">)</span>
-    <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Scatterer set built: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">scatterer_set</span><span class="p">)</span>
-    <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Detector set built: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">detector_set</span><span class="p">)</span>
 
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PreparedExperiment</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Validated PyMieSim inputs and selected outputs for one scan."""</span>
+
+    <span class="n">source_set</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="n">scatterer_set</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="n">detector_set</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="n">measures</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">execute_experiment</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">PreparedExperiment</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExperimentResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Run a prepared scan and return the existing result payload."""</span>
     <span class="n">setup</span> <span class="o">=</span> <span class="n">Setup</span><span class="p">(</span>
-        <span class="n">scatterer_set</span><span class="o">=</span><span class="n">scatterer_set</span><span class="p">,</span>
-        <span class="n">source_set</span><span class="o">=</span><span class="n">source_set</span><span class="p">,</span>
-        <span class="n">detector_set</span><span class="o">=</span><span class="n">detector_set</span><span class="p">,</span>
+        <span class="n">scatterer_set</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">scatterer_set</span><span class="p">,</span>
+        <span class="n">source_set</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">source_set</span><span class="p">,</span>
+        <span class="n">detector_set</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">detector_set</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Experiment setup instantiated: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">setup</span><span class="p">)</span>
 
-    <span class="n">measures</span> <span class="o">=</span> <span class="n">normalize_measures</span><span class="p">(</span><span class="n">measure</span><span class="p">)</span>
+    <span class="n">measures</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">measures</span><span class="p">)</span>
     <span class="n">dataframe</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="o">*</span><span class="n">measures</span><span class="p">,</span> <span class="n">drop_unique_level</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Experiment returned dataframe with shape </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">dataframe</span><span class="p">,</span> <span class="s2">"shape"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
     <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">dataframe</span><span class="p">,</span> <span class="s2">"as_dataframe"</span><span class="p">):</span>
@@ -1056,8 +1050,7 @@
     <span class="k">if</span> <span class="n">payload_bytes</span> <span class="o">&gt;=</span> <span class="n">RESULT_PAYLOAD_WARNING_BYTES</span><span class="p">:</span>
         <span class="n">LOGGER</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Large experiment result payload bytes=</span><span class="si">%d</span><span class="s2"> warning_threshold=</span><span class="si">%d</span><span class="s2">"</span><span class="p">,</span> <span class="n">payload_bytes</span><span class="p">,</span> <span class="n">RESULT_PAYLOAD_WARNING_BYTES</span><span class="p">)</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Experiment completed rows=</span><span class="si">%d</span><span class="s2"> payload_bytes=</span><span class="si">%d</span><span class="s2">"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"row_count"</span><span class="p">],</span> <span class="n">payload_bytes</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">result</span></div>
-
+    <span class="k">return</span> <span class="n">result</span>
 
 
 <div class="viewcode-block" id="estimate_sweep_size">
@@ -1116,13 +1109,22 @@
         <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span>
         <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">column_count</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">normalize_measures</span><span class="p">(</span><span class="n">measure</span><span class="p">)))</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span>
+    <span class="n">parameter_count</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
         <span class="nb">len</span><span class="p">(</span><span class="n">field_groups</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">selected_type</span><span class="p">,</span> <span class="p">()))</span>
         <span class="k">for</span> <span class="n">field_groups</span><span class="p">,</span> <span class="n">selected_type</span> <span class="ow">in</span> <span class="p">(</span>
             <span class="p">((</span><span class="n">SOURCE_FIELDS</span><span class="p">,</span> <span class="n">source_type</span><span class="p">),</span> <span class="p">(</span><span class="n">SCATTERER_FIELDS</span><span class="p">,</span> <span class="n">scatterer_type</span><span class="p">),</span> <span class="p">(</span><span class="n">DETECTOR_FIELDS</span><span class="p">,</span> <span class="n">detector_type</span><span class="p">))</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">selected_type</span> <span class="o">!=</span> <span class="s2">"None"</span>
     <span class="p">)</span>
+    <span class="k">return</span> <span class="n">_estimate_result_from_shape</span><span class="p">(</span>
+        <span class="n">row_count</span><span class="o">=</span><span class="n">row_count</span><span class="p">,</span> <span class="n">measure_count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">normalize_measures</span><span class="p">(</span><span class="n">measure</span><span class="p">)),</span> <span class="n">parameter_count</span><span class="o">=</span><span class="n">parameter_count</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_estimate_result_from_shape</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">row_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">measure_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">parameter_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ResultSizeEstimate</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Estimate payload cost from scan dimensions."""</span>
+    <span class="n">column_count</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">measure_count</span><span class="p">)</span> <span class="o">+</span> <span class="n">parameter_count</span>
     <span class="c1"># A conservative JSON estimate: numeric values, units, column names, and</span>
     <span class="c1"># separators. The actual serialized size is checked after computation too.</span>
     <span class="n">estimated_bytes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row_count</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">column_count</span> <span class="o">*</span> <span class="mi">32</span><span class="p">))</span>
@@ -1131,8 +1133,7 @@
         <span class="n">columns</span><span class="o">=</span><span class="n">column_count</span><span class="p">,</span>
         <span class="n">estimated_bytes</span><span class="o">=</span><span class="n">estimated_bytes</span><span class="p">,</span>
         <span class="n">warning</span><span class="o">=</span><span class="n">estimated_bytes</span> <span class="o">&gt;=</span> <span class="n">RESULT_PAYLOAD_WARNING_BYTES</span><span class="p">,</span>
-    <span class="p">)</span></div>
-
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="validate_experiment_inputs">
@@ -1148,6 +1149,46 @@
     <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ValidationIssue</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Validate all experiment fields and return actionable user-facing issues."""</span>
+    <span class="n">issues</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_normalize_experiment</span><span class="p">(</span><span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span> <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span> <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span> <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="n">measure</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">issues</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">prepare_experiment</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">source_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">source_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">scatterer_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">scatterer_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">detector_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">detector_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PreparedExperiment</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Validate and construct the inputs before a scan enters the queue."""</span>
+    <span class="n">issues</span><span class="p">,</span> <span class="n">sections</span> <span class="o">=</span> <span class="n">_normalize_experiment</span><span class="p">(</span><span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span> <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span> <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span> <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="n">measure</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">issues</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ExperimentValidationError</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">PreparedExperiment</span><span class="p">(</span>
+        <span class="n">source_set</span><span class="o">=</span><span class="n">SOURCE_TYPES</span><span class="p">[</span><span class="n">source_type</span><span class="p">](</span><span class="o">**</span><span class="n">sections</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span>
+        <span class="n">scatterer_set</span><span class="o">=</span><span class="n">SCATTERER_TYPES</span><span class="p">[</span><span class="n">scatterer_type</span><span class="p">](</span><span class="o">**</span><span class="n">sections</span><span class="p">[</span><span class="s2">"scatterer"</span><span class="p">]),</span>
+        <span class="n">detector_set</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">detector_type</span> <span class="o">==</span> <span class="s2">"None"</span> <span class="k">else</span> <span class="n">DETECTOR_TYPES</span><span class="p">[</span><span class="n">detector_type</span><span class="p">](</span><span class="o">**</span><span class="n">sections</span><span class="p">[</span><span class="s2">"detector"</span><span class="p">]),</span>
+        <span class="n">measures</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">normalize_measures</span><span class="p">(</span><span class="n">measure</span><span class="p">)),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_normalize_experiment</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">source_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">source_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">scatterer_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">scatterer_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">detector_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">detector_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">ValidationIssue</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]:</span>
+<span class="w">    </span><span class="sd">"""Parse each field once and validate the resulting scan size."""</span>
+    <span class="n">normalized</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">cardinalities</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">issues</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ValidationIssue</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">sections</span> <span class="o">=</span> <span class="p">(</span>
         <span class="p">(</span><span class="s2">"source"</span><span class="p">,</span> <span class="n">SOURCE_FIELDS</span><span class="p">,</span> <span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="p">),</span>
@@ -1162,6 +1203,7 @@
             <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="n">section_name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Unknown configuration '</span><span class="si">{</span><span class="n">selected_type</span><span class="si">}</span><span class="s2">'."</span><span class="p">))</span>
             <span class="k">continue</span>
 
+        <span class="n">parsed_fields</span> <span class="o">=</span> <span class="n">normalized</span><span class="p">[</span><span class="n">section_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">field_specs</span><span class="p">:</span>
             <span class="n">raw_value</span> <span class="o">=</span> <span class="n">raw_values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">default</span><span class="p">)</span>
             <span class="n">empty</span> <span class="o">=</span> <span class="n">raw_value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">raw_value</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="s2">""</span>
@@ -1174,6 +1216,8 @@
                 <span class="n">parsed_value</span> <span class="o">=</span> <span class="n">_parse_field_value</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="n">raw_value</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">_POSITIVE_FIELDS</span><span class="p">:</span>
                     <span class="n">_validate_positive_field</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">parsed_value</span><span class="p">)</span>
+                <span class="n">parsed_fields</span><span class="p">[</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">parsed_value</span>
+                <span class="n">cardinalities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">_value_cardinality</span><span class="p">(</span><span class="n">parsed_value</span><span class="p">)))</span>
             <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
                 <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)))</span>
 
@@ -1187,14 +1231,7 @@
                 <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="s2">"measure"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">selected_measure</span><span class="si">}</span><span class="s2">' is not available for this configuration."</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">issues</span><span class="p">:</span>
-        <span class="n">sweep_size</span> <span class="o">=</span> <span class="n">estimate_sweep_size</span><span class="p">(</span>
-            <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span>
-            <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span>
-            <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span>
-            <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span>
-            <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span>
-            <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="n">sweep_size</span> <span class="o">=</span> <span class="n">prod</span><span class="p">(</span><span class="n">cardinalities</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">sweep_size</span> <span class="o">&gt;</span> <span class="n">MAX_SWEEP_COMBINATIONS</span><span class="p">:</span>
             <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="n">ValidationIssue</span><span class="p">(</span>
@@ -1203,14 +1240,9 @@
                 <span class="p">)</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">result_estimate</span> <span class="o">=</span> <span class="n">estimate_result_size</span><span class="p">(</span>
-                <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span>
-                <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span>
-                <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span>
-                <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span>
-                <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span>
-                <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span>
-                <span class="n">measure</span><span class="o">=</span><span class="n">measures</span><span class="p">,</span>
+            <span class="n">result_estimate</span> <span class="o">=</span> <span class="n">_estimate_result_from_shape</span><span class="p">(</span>
+                <span class="n">row_count</span><span class="o">=</span><span class="n">sweep_size</span><span class="p">,</span> <span class="n">measure_count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">measures</span><span class="p">),</span>
+                <span class="n">parameter_count</span><span class="o">=</span><span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">selected</span><span class="p">])</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">selected</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">sections</span><span class="p">),</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">result_estimate</span><span class="o">.</span><span class="n">estimated_bytes</span> <span class="o">&gt;</span> <span class="n">MAX_RESULT_PAYLOAD_BYTES</span><span class="p">:</span>
                 <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -1227,8 +1259,7 @@
                     <span class="n">result_estimate</span><span class="o">.</span><span class="n">estimated_bytes</span><span class="p">,</span>
                 <span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">issues</span></div>
-
+    <span class="k">return</span> <span class="n">issues</span><span class="p">,</span> <span class="n">normalized</span>
 
 
 <div class="viewcode-block" id="export_result_to_csv">
@@ -1753,8 +1784,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
