@@ -48,10 +48,10 @@ browser = [
 ]
 dev = ["martinpdes-maintenance[quality]==0.2.4"]
 docs = [
-    "MartinPdeS-docs>=0.4.0,<0.5",
+    "MartinPdeS-docs==0.6.1",
 ]
 documentation = [
-    "MartinPdeS-docs>=0.4.0,<0.5",
+    "MartinPdeS-docs==0.6.1",
 ]
 
 [tool.setuptools.packages.find]
