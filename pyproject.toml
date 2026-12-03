@@ -41,12 +41,12 @@ Repository = "https://github.com/MartinPdeS/PyMieSimX"
 pymiesimx = "PyMieSimX.__main__:main"
 
 [project.optional-dependencies]
-release = ["martinpdes-maintenance==0.2.3"]
-testing = ["martinpdes-maintenance[testing]==0.2.3"]
+release = ["martinpdes-maintenance==0.2.4"]
+testing = ["martinpdes-maintenance[testing]==0.2.4"]
 browser = [
     "dash[testing]>=4.1,<5",
 ]
-dev = ["martinpdes-maintenance[quality]==0.2.3"]
+dev = ["martinpdes-maintenance[quality]==0.2.4"]
 docs = [
     "MartinPdeS-docs>=0.4.0,<0.5",
 ]
