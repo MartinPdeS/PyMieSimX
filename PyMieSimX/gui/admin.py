@@ -2,18 +2,19 @@
 
 import hmac
 import os
-from collections import deque
+from collections import Counter, defaultdict, deque
 from threading import Lock
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
-from dash import dcc, html
+from uuid import uuid4
+from dash import dash_table, dcc, html
+from plotly import graph_objects as go
 from flask import Response, has_request_context, redirect, request
 from itsdangerous import BadData, URLSafeTimedSerializer
-
 from PyMieSimX.gui import usage_metrics
 from PyMieSimX.gui.components import Card
-from PyMieSimX.gui.visit_location import request_location
+from PyMieSimX.gui.visit_location import request_connection
 
 
 ADMIN_TOKEN_ENV_VAR = "PYMIESIMX_ADMIN_TOKEN"
@@ -25,41 +26,128 @@ REFRESH_INTERVAL_MILLISECONDS = 30_000
 _PUBLIC_PAGES = frozenset({
     "/", "/experiment", "/single", "/population", "/examples", "/documentation", "/settings",
 })
-_recent_visits: deque[tuple[str, str, str]] = deque(maxlen=200)
+_recent_visits: deque[usage_metrics.PageVisit] = deque(maxlen=200)
 _recent_visits_lock = Lock()
 
 
 def record_page_visit(*, route: str) -> None:
-    """Keep a bounded history of public page visits for this process."""
-    if route in _PUBLIC_PAGES:
-        visited_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-        location = request_location()
-        with _recent_visits_lock:
-            _recent_visits.appendleft((visited_at, route, location))
-        usage_metrics.save_page_visit(route=route, location=location)
-
-
-def build_recent_visits() -> html.Div:
-    """Render the latest public page visits without collecting visitor identifiers."""
-    shared_visits = usage_metrics.load_page_visits()
-    with _recent_visits_lock:
-        visits = tuple(_recent_visits if shared_visits is None else shared_visits)
-    if not visits:
-        return html.Div("No public page visits recorded.")
-    return html.Div(
-        html.Table([
-            html.Thead(html.Tr([html.Th("Visited at"), html.Th("Page"), html.Th("Location")])),
-            html.Tbody([
-                html.Tr([
-                    html.Td(visited_at),
-                    html.Td(route),
-                    html.Td(location or "Unavailable"),
-                ])
-                for visited_at, route, location in visits
-            ]),
-        ], className="admin-activity-table"),
-        className="admin-activity-scroll",
+    """Record a public-page visit in the process history and shared storage."""
+    if route not in _PUBLIC_PAGES:
+        return
+    address, location, organization = request_connection()
+    user_agent = request.headers.get("User-Agent", "")[:1024] if address else ""
+    visit = usage_metrics.PageVisit(
+        visit_id=uuid4().hex,
+        visited_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+        route=route,
+        location=location,
+        ip_address=address,
+        organization=organization,
+        user_agent=user_agent,
     )
+    with _recent_visits_lock:
+        _recent_visits.appendleft(visit)
+    usage_metrics.save_page_visit(route=route, location=location, ip_address=address, organization=organization, user_agent=user_agent)
+
+
+def activity_values(*, theme: str) -> tuple[str, str, str, str, go.Figure, go.Figure, list[dict[str, str]]]:
+    """Build traffic summaries and table rows from the same retained visit history."""
+    visits = usage_metrics.load_page_visits()
+    if visits is None:
+        with _recent_visits_lock:
+            visits = list(_recent_visits)
+
+    visit_counts: Counter[str] = Counter()
+    unique_by_date: dict[str, set[str]] = defaultdict(set)
+    unique_addresses: set[str] = set()
+    page_counts: Counter[str] = Counter()
+    rows = []
+    for visit in visits:
+        date = visit.visited_at[:10]
+        visit_counts[date] += 1
+        page_counts[visit.route] += 1
+        if visit.ip_address:
+            unique_by_date[date].add(visit.ip_address)
+            unique_addresses.add(visit.ip_address)
+        rows.append({
+            "id": visit.visit_id,
+            "visited_at": visit.visited_at,
+            "location": visit.location if visit.location and visit.location != "Unavailable" else "N/A",
+            "ip_address": visit.ip_address or "N/A",
+            "path": visit.route,
+            "details": "View details",
+            "organization": visit.organization or "N/A",
+            "user_agent": visit.user_agent or "N/A",
+        })
+
+    dates = sorted(visit_counts)
+    traffic = go.Figure()
+    traffic.add_bar(x=dates, y=[visit_counts[date] for date in dates], name="Visits", marker_color="#0d6efd")
+    traffic.add_scatter(
+        x=dates, y=[len(unique_by_date[date]) for date in dates],
+        name="Unique visitors", mode="lines+markers", line={"color": "#20c997"},
+    )
+    traffic.update_layout(xaxis_title="Date (UTC)", yaxis_title="Visits", legend={"orientation": "h", "y": 1.15})
+    traffic.update_xaxes(type="category")
+    page_totals = list(reversed(page_counts.most_common()))
+    pages = go.Figure(go.Bar(
+        x=[count for _, count in page_totals], y=[path for path, _ in page_totals],
+        orientation="h", marker_color="#0d6efd",
+    ))
+    pages.update_layout(xaxis_title="Visits", yaxis_title="Page")
+    for figure in (traffic, pages):
+        figure.update_layout(
+            template="plotly_dark" if theme == "dark" else "plotly_white",
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            margin={"l": 60, "r": 30, "t": 45, "b": 50},
+        )
+        if not visits:
+            figure.add_annotation(text="No visits recorded yet.", x=0.5, y=0.5, xref="paper", yref="paper", showarrow=False)
+
+    today = datetime.now(timezone.utc).date().isoformat()
+    return (
+        str(len(visits)), str(len(unique_addresses)), str(visit_counts[today]), str(len(unique_by_date[today])),
+        traffic, pages, rows,
+    )
+
+
+def build_recent_visits(*, rows: list[dict[str, str]]) -> dash_table.DataTable:
+    """Render a sortable table of the most recent page visits."""
+    return dash_table.DataTable(
+        id="admin-recent-visits-table",
+        columns=[
+            {"name": "Time (UTC)", "id": "visited_at"},
+            {"name": "Location", "id": "location"},
+            {"name": "IP address", "id": "ip_address"},
+            {"name": "Page", "id": "path"},
+            {"name": "Details", "id": "details"},
+        ],
+        data=rows,
+        page_size=200,
+        sort_action="native",
+        style_table={"maxHeight": "32rem", "overflow": "auto"},
+        style_cell={
+            "textAlign": "left", "fontFamily": "inherit", "padding": "8px 12px",
+            "color": "var(--ink)", "backgroundColor": "var(--panel)", "border": "1px solid var(--line)",
+        },
+        style_header={"fontWeight": "700"},
+        style_cell_conditional=[
+            {"if": {"column_id": "details"}, "cursor": "pointer", "textDecoration": "underline"},
+        ],
+    )
+
+
+def build_visit_details(*, row: dict[str, str]) -> list:
+    """Render connection metadata for the selected visit."""
+    return [
+        html.H2(f"Visit details · {row['visited_at']} UTC", id="admin-visit-title"),
+        html.Dl([
+            html.Dt("Location"), html.Dd(row["location"]),
+            html.Dt("IP address"), html.Dd(row["ip_address"]),
+            html.Dt("Organization"), html.Dd(row["organization"]),
+            html.Dt("User agent"), html.Dd(row["user_agent"]),
+        ]),
+    ]
 
 
 @dataclass(frozen=True)
@@ -170,7 +258,7 @@ def dashboard_values(data: AdminDashboardData) -> tuple[str, str, str, str]:
     )
 
 
-def build_admin_page(token: str | None = None) -> html.Div:
+def build_admin_page(token: str | None = None, *, theme: str = "light") -> html.Div:
     """Build the hidden dashboard or an intentionally generic denial page."""
     if not has_admin_session() and not is_admin_access_granted(token):
         return html.Div(
@@ -185,7 +273,12 @@ def build_admin_page(token: str | None = None) -> html.Div:
         )
 
     values = dashboard_values(collect_admin_dashboard_data())
+    total_visits, unique_visitors, visits_today, unique_today, traffic, pages, rows = activity_values(theme=theme)
     tiles = (
+        ("admin-total-visits", total_visits, "Total visits"),
+        ("admin-unique-visitors", unique_visitors, "Unique visitors"),
+        ("admin-visits-today", visits_today, "Visits today"),
+        ("admin-unique-visitors-today", unique_today, "Unique visitors today"),
         ("admin-home-page-visits", values[0], "Home page visits"),
         ("admin-experiment-runs", values[1], "Parameter sweeps"),
         ("admin-single-runs", values[2], "Particle explorations"),
@@ -198,7 +291,7 @@ def build_admin_page(token: str | None = None) -> html.Div:
                 className="admin-header",
                 children=[
                     html.H1("Administration"),
-                    html.P("Server-side PyMieSimX usage metrics.", className="admin-description"),
+                    html.P("Traffic summaries use the latest 200 recorded visits.", className="admin-description"),
                     html.Div(
                         [
                             html.Span(values[3], id="admin-last-updated"),
@@ -222,11 +315,24 @@ def build_admin_page(token: str | None = None) -> html.Div:
                 className="admin-metric-grid",
             ),
             html.Section([
+                html.Header(html.H2("Traffic")),
+                dcc.Graph(id="admin-visits-over-time-graph", figure=traffic, config={"displayModeBar": False}),
+            ], className="admin-activity-card"),
+            html.Section([
+                html.Header(html.H2("Pages")),
+                dcc.Graph(id="admin-page-breakdown-graph", figure=pages, config={"displayModeBar": False}),
+            ], className="admin-activity-card"),
+            html.Section([
                 html.Header([
                     html.H2("Recent activity"),
                     html.P("Latest 200 public page visits. Without PostgreSQL, activity is limited to the current server process."),
                 ]),
-                html.Div(build_recent_visits(), id="admin-recent-visits"),
+                html.Div(build_recent_visits(rows=rows), id="admin-recent-visits"),
+                html.Dialog(
+                    [html.Div(id="admin-visit-details-content"), html.Button("Close", id="admin-close-visit", className="admin-refresh")],
+                    id="admin-visit-details", className="admin-visit-details", open=False,
+                    **{"aria-labelledby": "admin-visit-title"},
+                ),
             ], className="admin-activity-card"),
         ],
     )

@@ -1,10 +1,11 @@
 """Regression tests for inline visit locations and trusted proxy resolution."""
 
+from collections import deque
 from io import BytesIO
 from unittest.mock import Mock
 from flask import Flask
-from PyMieSimX.gui import admin, visit_location
-from PyMieSimX.gui.visit_location import request_location
+from PyMieSimX.gui import admin, usage_metrics, visit_location
+from PyMieSimX.gui.visit_location import request_connection, request_location
 
 
 def test_lookup_uses_trusted_proxy_and_formats_partial_location(*, monkeypatch):
@@ -35,15 +36,56 @@ def test_private_visits_and_failed_lookups(*, monkeypatch):
         assert request_location() == "Unavailable"
     lookup.assert_not_called()
     with app.test_request_context(environ_base={"REMOTE_ADDR": "8.8.8.8"}):
-        assert request_location() == "Unavailable"
+        assert request_connection() == ("8.8.8.8", "Unavailable", "")
         assert request_location() == "England"
     assert lookup.call_args.args[0].get_header("Authorization") is None
 
 
-def test_activity_displays_locations_including_legacy_rows(*, monkeypatch):
-    """Display the available location and the fallback directly in table cells."""
-    visits = [("now", "/", "London, GB"), ("earlier", "/single", None)]
-    monkeypatch.setattr(admin.usage_metrics, "load_page_visits", lambda: visits)
-    header, body = admin.build_recent_visits().children.children
-    assert [cell.children for cell in header.children.children] == ["Visited at", "Page", "Location"]
-    assert [row.children[-1].children for row in body.children] == ["London, GB", "Unavailable"]
+def test_activity_displays_connections_including_legacy_rows(*, monkeypatch):
+    """Match the RosettaX headers and keep visits with missing metadata visible."""
+    visits = [
+        usage_metrics.PageVisit(
+            visit_id="2", visited_at="2026-01-02 12:00:00", route="/",
+            location="London, GB", ip_address="81.2.69.160",
+            organization="Example network", user_agent="Example browser",
+        ),
+        usage_metrics.PageVisit(visit_id="1", visited_at="2026-01-01 10:00:00", route="/single"),
+    ]
+    monkeypatch.setattr(usage_metrics, "load_page_visits", lambda: visits)
+    total, unique_visitors, _, _, traffic, pages, rows = admin.activity_values(theme="dark")
+    table = admin.build_recent_visits(rows=rows)
+    assert [column["name"] for column in table.columns] == ["Time (UTC)", "Location", "IP address", "Page", "Details"]
+    assert table.sort_action == "native"
+    assert [row["location"] for row in table.data] == ["London, GB", "N/A"]
+    assert [row["ip_address"] for row in table.data] == ["81.2.69.160", "N/A"]
+    assert (total, unique_visitors) == ("2", "1")
+    assert list(traffic.data[0].y) == [1, 1]
+    assert list(traffic.data[1].y) == [0, 1]
+    assert set(pages.data[0].y) == {"/", "/single"}
+    details = admin.build_visit_details(row=table.data[0])
+    assert [definition.children for definition in details[1].children[1::2]] == [
+        "London, GB", "81.2.69.160", "Example network", "Example browser",
+    ]
+
+
+def test_record_page_visit_preserves_connection_in_both_backends(*, monkeypatch):
+    """Store the same public IP, organization and user agent in both visit histories."""
+    visit_location._lookup_location.cache_clear()
+    monkeypatch.setattr(visit_location, "urlopen", Mock(return_value=BytesIO(
+        b'{"city":"London","country":"GB","org":"Example network"}',
+    )))
+    monkeypatch.setenv("PYMIESIMX_TRUSTED_PROXY_COUNT", "0")
+    save_visit = Mock()
+    monkeypatch.setattr(usage_metrics, "save_page_visit", save_visit)
+    monkeypatch.setattr(admin, "_recent_visits", deque(maxlen=200))
+    app = Flask(__name__)
+    with app.test_request_context(environ_base={"REMOTE_ADDR": "81.2.69.160"}, headers={"User-Agent": "Example browser"}):
+        admin.record_page_visit(route="/single")
+        admin.record_page_visit(route="/admin")
+    save_visit.assert_called_once_with(
+        route="/single", location="London, GB", ip_address="81.2.69.160",
+        organization="Example network", user_agent="Example browser",
+    )
+    visit, = admin._recent_visits
+    assert (visit.ip_address, visit.organization, visit.user_agent) == ("81.2.69.160", "Example network", "Example browser")
+    visit_location._lookup_location.cache_clear()

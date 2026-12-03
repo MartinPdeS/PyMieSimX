@@ -51,6 +51,9 @@ def test_admin_layout_is_hidden_without_valid_token(monkeypatch):
     assert "admin-experiment-runs" in allowed_ids
     assert "admin-single-runs" in allowed_ids
     assert "admin-refresh-button" in allowed_ids
+    assert "admin-visits-over-time-graph" in allowed_ids
+    assert "admin-page-breakdown-graph" in allowed_ids
+    assert "admin-recent-visits-table" in allowed_ids
 
 
 def test_admin_dashboard_loads_metrics_and_rechecks_token(monkeypatch):
@@ -65,14 +68,14 @@ def test_admin_dashboard_loads_metrics_and_rechecks_token(monkeypatch):
     refresh = _callback(application, "_refresh_admin_dashboard")
     activity = _callback(application, "_refresh_admin_activity")
     assert refresh(0, 0) == (no_update,) * 4
-    assert activity(0, 0) is no_update
+    assert activity(0, 0, None) == (no_update,) * 7
     with application.server.test_client() as client:
         client.post("/admin/login", data={"token": "secret-token"})
         client.get("/admin")
         assert refresh(0, 0)[:3] == ("12", "5", "7")
-        assert activity(0, 0) is not no_update
+        assert isinstance(activity(0, 0, None)[-1], list)
         monkeypatch.setenv(ADMIN_TOKEN_ENV_VAR, "rotated")
-        assert activity(0, 0) is no_update
+        assert activity(0, 0, None) == (no_update,) * 7
 
 
 def test_admin_sign_in_and_redirect(monkeypatch):

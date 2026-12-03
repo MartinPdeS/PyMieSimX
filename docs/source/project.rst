@@ -44,11 +44,18 @@ Then open ``/admin`` and enter the token on the sign-in page. A successful
 sign-in grants access for 30 minutes. The page is intentionally absent
 from the public sidebar and refreshes its counters every 30 seconds.
 
-Recent activity shows the visit time, page and approximate location.
-PyMieSimX sends the visitor's public IP address to IPinfo and displays the
-available city, region and country. It caches lookups in server memory.
-The visit history stores the resulting location. Local visits and failed
-lookups display as unavailable.
+Recent activity shows the UTC time, approximate location, public IP address,
+and page for the latest 200 visits. Select **View details** for the network
+organization and browser user agent. Traffic charts and unique visitor counts
+use these retained visits, with unique visitors counted by distinct public IP
+address. Earlier records without connection details display ``N/A``.
+
+The visit history stores the public IP address, approximate location, network
+organization, and browser user agent for requests with a resolvable public IP
+address. PyMieSimX sends the public IP address to IPinfo to look up the city,
+region, country, and network organization, and caches the result in server
+memory. The history is shared between workers when PostgreSQL is configured
+and is otherwise held in the current process's memory.
 
 On Render, optionally set ``PYMIESIMX_IPINFO_TOKEN`` to use your IPinfo
 account and redeploy. The lookup also runs without a token.

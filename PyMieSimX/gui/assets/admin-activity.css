@@ -56,11 +56,20 @@
 .admin-activity-card h2 { margin: 0; font-size: 1.05rem; }
 .admin-activity-card p { margin: .3rem 0 0; font-size: .9rem; color: var(--muted); }
 #admin-recent-visits { padding: 1rem; }
-.admin-activity-scroll { max-height: 32rem; overflow: auto; }
-.admin-activity-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-.admin-activity-table :is(th, td) {
-    padding: .55rem .7rem;
-    text-align: left;
-    vertical-align: top;
-    border-bottom: 1px solid var(--line);
+.admin-visit-details[open] {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: min(32rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow: auto;
+    margin: auto;
+    padding: 1.25rem;
+    color: var(--ink);
+    background: var(--panel-strong);
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .45);
 }
+.admin-visit-details dt { font-weight: 700; }
+.admin-visit-details dd { margin: 0 0 .65rem; overflow-wrap: anywhere; }

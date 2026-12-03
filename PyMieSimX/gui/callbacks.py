@@ -32,7 +32,7 @@ from PyMieSimX.gui.validation import normalize_measures
 from PyMieSimX.gui import usage_metrics
 from PyMieSimX.gui.sharing import register_sharing_callbacks, read_simulation, shared_setup, shared_plot_settings, restore_controls
 from PyMieSimX.gui.admin import (
-    build_admin_page, build_recent_visits, collect_admin_dashboard_data, dashboard_values,
+    activity_values, build_admin_page, build_visit_details, collect_admin_dashboard_data, dashboard_values,
     has_admin_session, record_page_visit,
 )
 from PyMieSimX.gui.services import (
@@ -222,7 +222,8 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         if route == "/admin":
             if not has_admin_session():
                 return dcc.Location(id="admin-sign-in-redirect", href="/admin/login", refresh=True), *active.values(), home_visits
-            return build_page_with_footer(build_admin_page()), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
+            admin_page = build_admin_page(theme=(theme_store or {}).get("theme", "light"))
+            return build_page_with_footer(admin_page), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
         if route == "/examples":
             active["examples"] += " active"
             return build_page_with_footer(build_examples_page()), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
@@ -271,16 +272,45 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         return dashboard_values(collect_admin_dashboard_data())
 
     @app.callback(
-        Output("admin-recent-visits", "children"),
+        Output("admin-total-visits", "children"),
+        Output("admin-unique-visitors", "children"),
+        Output("admin-visits-today", "children"),
+        Output("admin-unique-visitors-today", "children"),
+        Output("admin-visits-over-time-graph", "figure"),
+        Output("admin-page-breakdown-graph", "figure"),
+        Output("admin-recent-visits-table", "data"),
         Input("admin-refresh-interval", "n_intervals"),
         Input("admin-refresh-button", "n_clicks"),
+        State("theme-store", "data"),
         prevent_initial_call=True,
     )
-    def _refresh_admin_activity(_n_intervals: int, _n_clicks: int):
-        """Refresh the visit history for authenticated administrators."""
+    def _refresh_admin_activity(_n_intervals: int, _n_clicks: int, theme_store: dict | None):
+        """Refresh retained visit analytics for authenticated administrators."""
         if not has_admin_session():
-            return no_update
-        return build_recent_visits()
+            return (no_update,) * 7
+        return activity_values(theme=(theme_store or {}).get("theme", "light"))
+
+    @app.callback(
+        Output("admin-visit-details-content", "children"),
+        Output("admin-visit-details", "open"),
+        Output("admin-recent-visits-table", "active_cell"),
+        Input("admin-recent-visits-table", "active_cell"),
+        Input("admin-close-visit", "n_clicks"),
+        State("admin-recent-visits-table", "data"),
+        prevent_initial_call=True,
+    )
+    def _show_admin_visit_details(active_cell: dict | None, _n_clicks: int | None, rows: list[dict[str, str]]):
+        """Resolve the selected visit by ID so sorting preserves its details."""
+        if not has_admin_session():
+            return no_update, no_update, no_update
+        if ctx.triggered_id == "admin-close-visit":
+            return no_update, False, None
+        if active_cell and active_cell.get("column_id") == "details":
+            row_id = active_cell.get("row_id")
+            selected = next((row for row in rows if row["id"] == row_id), None)
+            if selected is not None:
+                return build_visit_details(row=selected), True, None
+        return no_update, no_update, no_update
 
     @app.callback(
         Output("plot-settings-store", "data"),

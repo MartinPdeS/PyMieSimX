@@ -94,14 +94,40 @@ def _update(*, home_page_visit_delta: int, experiment_run_delta: int, single_run
     return UsageMetrics()
 
 
-def save_page_visit(*, route: str, location: str = "Unavailable") -> None:
+@dataclass(frozen=True, kw_only=True)
+class PageVisit:
+    """A retained public-page visit with optional connection metadata."""
+
+    visit_id: str
+    visited_at: str
+    route: str
+    location: str | None = None
+    ip_address: str | None = None
+    organization: str | None = None
+    user_agent: str | None = None
+
+
+def save_page_visit(
+    *,
+    route: str,
+    location: str = "Unavailable",
+    ip_address: str = "",
+    organization: str = "",
+    user_agent: str = "",
+) -> None:
     """Record a public page visit when shared storage is configured."""
     if not _use_postgres_backend():
         return
     try:
         with _connect_postgres() as connection, connection.cursor() as cursor:
             _ensure_activity_table(cursor)
-            cursor.execute("INSERT INTO pymiesimx_page_visits (route, location) VALUES (%s, %s)", (route, location))
+            cursor.execute(
+                """
+                INSERT INTO pymiesimx_page_visits (route, location, ip_address, organization, user_agent)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (route, location, ip_address or None, organization or None, user_agent or None),
+            )
             cursor.execute("""
                 DELETE FROM pymiesimx_page_visits
                 WHERE id < (SELECT id FROM pymiesimx_page_visits ORDER BY id DESC OFFSET 199 LIMIT 1)
@@ -110,7 +136,7 @@ def save_page_visit(*, route: str, location: str = "Unavailable") -> None:
         LOGGER.exception("Failed to record shared PyMieSimX page activity.")
 
 
-def load_page_visits() -> list[tuple[str, str, str | None]] | None:
+def load_page_visits() -> list[PageVisit] | None:
     """Return shared activity, or None when shared storage is unavailable."""
     if not _use_postgres_backend():
         return None
@@ -118,32 +144,49 @@ def load_page_visits() -> list[tuple[str, str, str | None]] | None:
         with _connect_postgres() as connection, connection.cursor() as cursor:
             _ensure_activity_table(cursor)
             cursor.execute("""
-                SELECT to_char(visited_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') || ' UTC', route, location
+                SELECT id, to_char(visited_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'),
+                       route, location, ip_address, organization, user_agent
                 FROM pymiesimx_page_visits ORDER BY id DESC LIMIT 200
                 """)
-            return cursor.fetchall()
+            return [
+                PageVisit(
+                    visit_id=f"database-{visit_id}", visited_at=visited_at, route=route,
+                    location=location, ip_address=ip_address, organization=organization,
+                    user_agent=user_agent,
+                )
+                for visit_id, visited_at, route, location, ip_address, organization, user_agent in cursor.fetchall()
+            ]
     except Exception:
         LOGGER.exception("Failed to read shared PyMieSimX page activity.")
         return None
 
 
 def _ensure_activity_table(cursor: Any) -> None:
-    """Create shared activity storage on first use."""
+    """Create or upgrade shared activity storage when needed."""
+    cursor.execute("""
+        SELECT COUNT(*) FROM pg_attribute
+        WHERE attrelid = to_regclass('pymiesimx_page_visits') AND NOT attisdropped
+          AND attname IN ('location', 'ip_address', 'organization', 'user_agent')
+        """)
+    if cursor.fetchone()[0] == 4:
+        return
+
+    # Multiple web workers can encounter an old schema on their first request.
+    cursor.execute("SELECT pg_advisory_xact_lock(hashtext('pymiesimx_page_visits_schema'))")
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS pymiesimx_page_visits (
             id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
             route TEXT NOT NULL,
-            location TEXT,
             visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
         """)
-
     cursor.execute("""
-        SELECT 1 FROM pg_attribute
-        WHERE attrelid = 'pymiesimx_page_visits'::regclass AND attname = 'location' AND NOT attisdropped
+        ALTER TABLE pymiesimx_page_visits
+            ADD COLUMN IF NOT EXISTS location TEXT,
+            ADD COLUMN IF NOT EXISTS ip_address TEXT,
+            ADD COLUMN IF NOT EXISTS organization TEXT,
+            ADD COLUMN IF NOT EXISTS user_agent TEXT
         """)
-    if cursor.fetchone() is None:
-        cursor.execute("ALTER TABLE pymiesimx_page_visits ADD COLUMN IF NOT EXISTS location TEXT")
 
 
 def _use_postgres_backend() -> bool:
