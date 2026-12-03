@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Project &#8212; PyMieSimX 0.5.0 documentation</title>
+    <title>Project &#8212; PyMieSimX 0.5.1 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=70f82a29"></script>
+    <script src="_static/documentation_options.js?v=d9b85e4f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -48,7 +48,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.0" />
+  <meta name="docsearch:version" content="0.5.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -552,11 +552,17 @@ page. Configure a server-side token with:</p>
 <p>Then open <code class="docutils literal notranslate"><span class="pre">/admin</span></code> and enter the token on the sign-in page. A successful
 sign-in grants access for 30 minutes. The page is intentionally absent
 from the public sidebar and refreshes its counters every 30 seconds.</p>
-<p>Recent activity shows the visit time, page and approximate location.
-PyMieSimX sends the visitor’s public IP address to IPinfo and displays the
-available city, region and country. It caches lookups in server memory.
-The visit history stores the resulting location. Local visits and failed
-lookups display as unavailable.</p>
+<p>Recent activity shows the UTC time, approximate location, public IP address,
+and page for the latest 200 visits. Select <strong>View details</strong> for the network
+organization and browser user agent. Traffic charts and unique visitor counts
+use these retained visits, with unique visitors counted by distinct public IP
+address. Earlier records without connection details display <code class="docutils literal notranslate"><span class="pre">N/A</span></code>.</p>
+<p>The visit history stores the public IP address, approximate location, network
+organization, and browser user agent for requests with a resolvable public IP
+address. PyMieSimX sends the public IP address to IPinfo to look up the city,
+region, country, and network organization, and caches the result in server
+memory. The history is shared between workers when PostgreSQL is configured
+and is otherwise held in the current process’s memory.</p>
 <p>On Render, optionally set <code class="docutils literal notranslate"><span class="pre">PYMIESIMX_IPINFO_TOKEN</span></code> to use your IPinfo
 account and redeploy. The lookup also runs without a token.</p>
 <p>Behind a reverse proxy, set <code class="docutils literal notranslate"><span class="pre">PYMIESIMX_TRUSTED_PROXY_COUNT</span></code> to the number
@@ -630,7 +636,7 @@ RosettaX on port 8050. To enable the admin page, export
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/PyMieSimX/edit/v0.5.0/docs/source/project.rst">
+    <a href="https://github.com/MartinPdeS/PyMieSimX/edit/v0.5.1/docs/source/project.rst">
       <i class="fa-solid fa-pencil"></i>
       
       
