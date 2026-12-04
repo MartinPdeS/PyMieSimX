@@ -10,7 +10,7 @@ The Conda recipe is at `conda.recipe/meta.yaml`. Do not commit build artefacts, 
 
 Edit `readme.yml` for project prose and `docs/examples/sphere_efficiency.py` for
 the example shared with the getting-started guide. From the checkout, use pip
-25.1 or newer to install the pinned generator:
+25.1 or newer to install the generator:
 
 ```sh
 python -m pip install --group readme
@@ -24,10 +24,10 @@ Commit the generated README alongside its inputs.
 ## Shared release versioning
 
 Versions are explicit in `[project].version`; builds never derive versions from
-Git. Install the pinned release tool in the interpreter used by Make:
+Git. Install the release tool in the interpreter used by Make:
 
 ```sh
-python -m pip install "martinpdes-maintenance==0.2.4"
+python -m pip install "martinpdes-maintenance"
 make release-check PYTHON=python
 ```
 
