@@ -1,0 +1,237 @@
+<div id="pymiesimx-tab-alternatives" class="viz-carousel" aria-label="PyMieSimX setup designs">
+  <section class="pm-stage" data-variant="Setup toolbar" aria-label="Setup toolbar">
+    <div class="pm-app pm-toolbar"></div>
+  </section>
+  <section class="pm-stage" data-variant="Labeled side rail" aria-label="Labeled side rail" hidden>
+    <div class="pm-app pm-rail"></div>
+  </section>
+  <section class="pm-stage" data-variant="Pinned inspector" aria-label="Pinned inspector" hidden>
+    <div class="pm-app pm-inspector"></div>
+  </section>
+</div>
+<template id="pm-tab-alternatives-shell">
+  <aside class="pm-global" aria-label="PyMieSimX navigation">
+    <div class="pm-brand">PyMieSim<span>X</span></div>
+    <div>Home</div>
+    <div>Single Scatterer</div>
+    <div aria-current="page"><i data-lucide="scan-line" aria-hidden="true"></i> Parameter Scan</div>
+    <div>Ensemble Optics</div>
+    <div>Examples</div>
+  </aside>
+  <main class="pm-main">
+    <header class="pm-header"><h2>Parameter Scan</h2><p>Compare scattering across a parameter sweep</p></header>
+    <div class="pm-workspace">
+      <div class="pm-setup" aria-label="Simulation setup controls">
+        <h3>Simulation setup</h3>
+        <div class="pm-buttons"></div>
+      </div>
+      <section class="pm-panel" aria-label="Selected settings"></section>
+      <section class="pm-results" aria-label="Results preview">
+        <div class="pm-runbar">
+          <button type="button" class="pm-run" disabled><i data-lucide="play" aria-hidden="true"></i> Run</button>
+          <button type="button" disabled>Export CSV</button>
+          <span>Example result</span>
+        </div>
+        <figure class="pm-chart" aria-label="Illustrative plot of scattering efficiency versus particle diameter">
+          <figcaption>Scattering efficiency, Qsca</figcaption>
+          <div class="pm-plot" aria-hidden="true">
+            <svg width="100%" height="100%" viewBox="0 0 400 160" preserveAspectRatio="none">
+              <path class="pm-grid" d="M0 40H400 M0 80H400 M0 120H400 M100 0V160 M200 0V160 M300 0V160"/>
+              <path class="pm-curve" d="M0 153 C38 151 62 146 84 127 S121 58 154 52 S189 75 213 57 S243 23 265 34 S290 59 309 44 S339 27 354 39 S379 46 400 29"/>
+            </svg>
+          </div>
+          <div class="pm-ticks" aria-hidden="true"><span>100</span><span>300</span><span>500</span><span>700</span><span>900</span></div>
+          <div class="pm-x-label">Diameter (nm)</div>
+        </figure>
+      </section>
+    </div>
+  </main>
+</template>
+<style>
+  #pymiesimx-tab-alternatives .pm-stage { min-height: 490px; }
+  #pymiesimx-tab-alternatives .pm-app {
+    color-scheme: inherit;
+    --pm-bg: light-dark(#f4f6f9, #171d26);
+    --pm-paper: light-dark(#fff, #202936);
+    --pm-text: light-dark(#233346, #e8eef5);
+    --pm-muted: light-dark(#546477, #aebccd);
+    --pm-line: light-dark(#dce3eb, #455367);
+    --pm-accent: light-dark(#315d99, #a6caff);
+    --pm-active: light-dark(#e8f0fc, #2c4260);
+    --pm-run: light-dark(#2f4358, #d0e1f6);
+    --pm-run-text: light-dark(#fff, #182739);
+    --pm-source: light-dark(#8a6217, #f3d172);
+    --pm-scatterer: light-dark(#345f9d, #a6caff);
+    --pm-detector: light-dark(#226d73, #8ad5dd);
+    --pm-plot-options: light-dark(#704499, #d7b4ff);
+    display: grid;
+    grid-template-columns: 152px minmax(0, 1fr);
+    min-height: 480px;
+    border: 1px solid var(--pm-line);
+    border-radius: 12px;
+    background: var(--pm-bg);
+    color: var(--pm-text);
+    font: 14px/1.35 system-ui, sans-serif;
+  }
+  #pymiesimx-tab-alternatives .pm-global {
+    border-inline-end: 1px solid var(--pm-line);
+    border-radius: 12px 0 0 12px;
+    padding: 18px 8px;
+    background: var(--pm-paper);
+  }
+  #pymiesimx-tab-alternatives .pm-global > div { padding: 8px; border-radius: 6px; font-size: 12px; }
+  #pymiesimx-tab-alternatives .pm-global .pm-brand { margin-bottom: 12px; font-size: 17px; font-weight: 700; }
+  #pymiesimx-tab-alternatives .pm-brand span { color: var(--pm-accent); }
+  #pymiesimx-tab-alternatives .pm-global [aria-current] { background: var(--pm-run); color: var(--pm-run-text); font-weight: 600; }
+  #pymiesimx-tab-alternatives .pm-main { min-width: 0; padding: 18px; }
+  #pymiesimx-tab-alternatives .pm-header { margin-bottom: 16px; }
+  #pymiesimx-tab-alternatives .pm-header h2 { font: 650 22px/1.2 system-ui, sans-serif; color: var(--pm-text); margin: 0 0 4px; }
+  #pymiesimx-tab-alternatives .pm-header p { color: var(--pm-muted); margin: 0; }
+  #pymiesimx-tab-alternatives .pm-app [data-lucide], #pymiesimx-tab-alternatives .pm-app .lucide { vertical-align: -3px; }
+  #pymiesimx-tab-alternatives .pm-workspace { position: relative; display: grid; align-items: start; gap: 12px; }
+  #pymiesimx-tab-alternatives .pm-setup, #pymiesimx-tab-alternatives .pm-panel, #pymiesimx-tab-alternatives .pm-chart {
+    min-width: 0; border: 1px solid var(--pm-line); border-radius: 8px; background: var(--pm-paper); padding: 12px;
+  }
+  #pymiesimx-tab-alternatives .pm-app h3 { margin: 0 0 8px; color: var(--pm-text); font: 650 13px/1.35 system-ui, sans-serif; }
+  #pymiesimx-tab-alternatives .pm-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  #pymiesimx-tab-alternatives .pm-app button {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 38px; min-width: 0;
+    padding: 6px 8px; border: 1px solid var(--pm-line); border-radius: 6px;
+    background: var(--pm-paper); color: var(--pm-text); font: 600 12px/1.3 system-ui, sans-serif; text-align: start;
+  }
+  #pymiesimx-tab-alternatives .pm-app button:enabled:hover,
+  #pymiesimx-tab-alternatives .pm-app button[aria-expanded="true"] { border-color: var(--pm-accent); background: var(--pm-active); }
+  #pymiesimx-tab-alternatives .pm-choice > :is(i, svg) { flex-shrink: 0; color: var(--pm-section); }
+  #pymiesimx-tab-alternatives .pm-summary { display: block; font-size: 11px; color: var(--pm-muted); font-weight: 400; }
+  #pymiesimx-tab-alternatives [data-summaries="false"] .pm-summary { display: none; }
+  #pymiesimx-tab-alternatives .pm-source { --pm-section: var(--pm-source); }
+  #pymiesimx-tab-alternatives .pm-scatterer { --pm-section: var(--pm-scatterer); }
+  #pymiesimx-tab-alternatives .pm-detector { --pm-section: var(--pm-detector); }
+  #pymiesimx-tab-alternatives .pm-plot-options { --pm-section: var(--pm-plot-options); }
+  #pymiesimx-tab-alternatives .pm-panel { border-inline-start: 3px solid var(--pm-section); }
+  #pymiesimx-tab-alternatives .pm-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+  #pymiesimx-tab-alternatives .pm-panel-heading h3 { margin: 0; }
+  #pymiesimx-tab-alternatives .pm-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #pymiesimx-tab-alternatives .pm-fields label { display: grid; gap: 3px; color: var(--pm-muted); font-size: 11px; }
+  #pymiesimx-tab-alternatives .pm-fields input {
+    box-sizing: border-box; width: 100%; padding: 5px 7px; color: var(--pm-text); background: var(--pm-bg);
+    border: 1px solid var(--pm-line); border-radius: 5px; font: 13px/1.35 system-ui, sans-serif;
+  }
+  #pymiesimx-tab-alternatives .pm-results { min-width: 0; }
+  #pymiesimx-tab-alternatives .pm-runbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  #pymiesimx-tab-alternatives .pm-runbar .pm-run { background: var(--pm-run); color: var(--pm-run-text); }
+  #pymiesimx-tab-alternatives .pm-runbar span { margin-inline-start: auto; font-size: 11px; color: var(--pm-muted); }
+  #pymiesimx-tab-alternatives .pm-chart { margin: 0; font-size: 11px; }
+  #pymiesimx-tab-alternatives .pm-chart figcaption { margin-bottom: 6px; font-weight: 600; }
+  #pymiesimx-tab-alternatives .pm-plot {
+    height: 128px; color: var(--pm-accent); border-inline-start: 1px solid var(--pm-line); border-bottom: 1px solid var(--pm-line);
+  }
+  #pymiesimx-tab-alternatives .pm-plot path { fill: none; vector-effect: non-scaling-stroke; }
+  #pymiesimx-tab-alternatives .pm-grid { stroke: var(--pm-line); }
+  #pymiesimx-tab-alternatives .pm-curve { stroke: currentColor; stroke-width: 2; }
+  #pymiesimx-tab-alternatives .pm-ticks { display: flex; justify-content: space-between; margin-block: 4px; }
+  #pymiesimx-tab-alternatives .pm-x-label { text-align: center; color: var(--pm-muted); }
+  #pymiesimx-tab-alternatives .pm-rail .pm-workspace { grid-template-columns: minmax(0, 1fr) 148px; }
+  #pymiesimx-tab-alternatives .pm-rail .pm-setup { grid-column: 2; grid-row: 1; }
+  #pymiesimx-tab-alternatives .pm-rail .pm-results { grid-column: 1; grid-row: 1; }
+  #pymiesimx-tab-alternatives .pm-rail .pm-panel {
+    position: absolute; z-index: 1; inset-inline-end: 160px; inset-block-start: 0; width: min(230px, calc(100% - 180px));
+    box-shadow: 0 8px 26px light-dark(#283d5530, #0008);
+  }
+  #pymiesimx-tab-alternatives .pm-rail :is(.pm-buttons, .pm-fields) { grid-template-columns: minmax(0, 1fr); }
+  #pymiesimx-tab-alternatives .pm-inspector .pm-workspace { grid-template-columns: 218px minmax(0, 1fr); }
+  #pymiesimx-tab-alternatives .pm-inspector .pm-setup { grid-column: 1; grid-row: 1; }
+  #pymiesimx-tab-alternatives .pm-inspector .pm-results { grid-column: 2; grid-row: 1; }
+  #pymiesimx-tab-alternatives .pm-inspector .pm-buttons { grid-template-columns: minmax(0, 1fr); }
+  #pymiesimx-tab-alternatives .pm-inspector .pm-panel { padding: 8px; }
+  #pymiesimx-tab-alternatives .pm-inspector .pm-panel-heading { display: none; }
+  #pymiesimx-tab-alternatives .pm-inspector .pm-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pymiesimx-tab-alternatives .pm-app [hidden] { display: none; }
+  @media (max-width: 730px) {
+    #pymiesimx-tab-alternatives .pm-app { grid-template-columns: minmax(0, 1fr); }
+    #pymiesimx-tab-alternatives .pm-global { display: none; }
+  }
+  @media (max-width: 540px) {
+    #pymiesimx-tab-alternatives .pm-stage { min-height: 700px; }
+    #pymiesimx-tab-alternatives .pm-main { padding: 12px; }
+    #pymiesimx-tab-alternatives .pm-app .pm-workspace { grid-template-columns: minmax(0, 1fr); }
+    #pymiesimx-tab-alternatives .pm-app :is(.pm-setup, .pm-results) { grid-column: auto; grid-row: auto; }
+    #pymiesimx-tab-alternatives .pm-app .pm-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #pymiesimx-tab-alternatives .pm-inspector .pm-panel { grid-column: 1 / -1; }
+    #pymiesimx-tab-alternatives .pm-rail .pm-panel { position: static; width: auto; box-shadow: none; }
+    #pymiesimx-tab-alternatives .pm-rail .pm-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (pointer: coarse) {
+    #pymiesimx-tab-alternatives .pm-app button { min-height: 44px; }
+  }
+</style>
+<script>
+(() => {
+  const root = document.getElementById("pymiesimx-tab-alternatives");
+  const shell = document.getElementById("pm-tab-alternatives-shell");
+  const sections = [
+    { key: "source", label: "Source", icon: "sun", summary: "Plane wave", fields: [["Type", "Plane wave"], ["Wavelength (nm)", "532"], ["Polarization (°)", "0"]] },
+    { key: "scatterer", label: "Scatterer", icon: "circle-dot", summary: "Sphere", fields: [["Type", "Sphere"], ["Diameter (nm)", "100 → 900"], ["Index", "1.50"]] },
+    { key: "detector", label: "Detector", icon: "aperture", summary: "None", fields: [["Type", "No detector"]] },
+    { key: "plot-options", label: "Plot options", icon: "chart-line", summary: "Linear axes", fields: [["X scale", "Linear"], ["Y scale", "Linear"]] },
+  ];
+
+  root.querySelectorAll(".pm-app").forEach((app, index) => {
+    app.append(shell.content.cloneNode(true));
+    const setup = app.querySelector(".pm-setup");
+    const buttons = app.querySelector(".pm-buttons");
+    const panel = app.querySelector(".pm-panel");
+    const inspector = app.classList.contains("pm-inspector");
+    const state = { summaries: true };
+    const triggers = new Map();
+    let active = null;
+    panel.id = "pm-settings-" + index;
+
+    function selectSection(section, restoreFocus = false) {
+      const previous = active;
+      active = section;
+      for (const [key, trigger] of triggers) {
+        trigger.setAttribute("aria-expanded", String(key === section?.key));
+      }
+      panel.hidden = !section;
+      if (!section) {
+        if (restoreFocus && previous) triggers.get(previous.key).focus();
+        return;
+      }
+      panel.className = "pm-panel pm-" + section.key;
+      panel.setAttribute("aria-label", section.label + " settings");
+      panel.innerHTML = `
+        <div class="pm-panel-heading">
+          <h3>${section.label}</h3>
+          <button type="button" class="cursor-interaction" aria-label="Close ${section.label} settings">Close</button>
+        </div>
+        <div class="pm-fields">${section.fields.map(([label, value]) =>
+          `<label>${label}<input readonly value="${value}"></label>`
+        ).join("")}</div>`;
+      panel.querySelector("button").addEventListener("click", () => selectSection(null, true));
+      if (inspector) triggers.get(section.key).after(panel);
+    }
+
+    for (const section of sections) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "pm-choice cursor-interaction pm-" + section.key;
+      button.setAttribute("aria-controls", panel.id);
+      button.innerHTML = `<i data-lucide="${section.icon}" aria-hidden="true"></i><span>${section.label}<span class="pm-summary">${section.summary}</span></span>`;
+      button.addEventListener("click", () => selectSection(active === section ? null : section));
+      buttons.append(button);
+      triggers.set(section.key, button);
+    }
+    app.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && active) selectSection(null, true);
+    });
+    selectSection(inspector ? sections[0] : null);
+    setup.dataset.summaries = String(state.summaries);
+    if (globalThis.Tweak) {
+      const tweak = new Tweak({ container: setup, onChange: () => { setup.dataset.summaries = String(state.summaries); } });
+      tweak.addToggle(state, "summaries", { label: "Show setup summaries" });
+    }
+  });
+  if (globalThis.lucide) globalThis.lucide.createIcons({ attrs: { width: 16, height: 16 } });
+})();
+</script>
