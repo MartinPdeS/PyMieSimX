@@ -389,10 +389,9 @@ def _population_control(dash_duo, selector):
 @pytest.mark.parametrize("viewport", [(1440, 1000), (390, 844)], ids=["desktop", "mobile"])
 def test_population_optics_preview_validation_compute_and_export(dash_duo, viewport):
     dash_duo.driver.set_window_size(*viewport)
-    if viewport[0] < 500:
-        dash_duo.driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
-            "width": viewport[0], "height": viewport[1], "deviceScaleFactor": 1, "mobile": False,
-        })
+    dash_duo.driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+        "width": viewport[0], "height": viewport[1], "deviceScaleFactor": 1, "mobile": False,
+    })
     assert dash_duo.driver.execute_script("return window.innerWidth") == viewport[0]
     dash_duo.start_server(create_dash_app())
     dash_duo.find_element("#sidebar-link-population").click()
