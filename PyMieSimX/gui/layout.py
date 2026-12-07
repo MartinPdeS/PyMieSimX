@@ -406,7 +406,7 @@ def render_fields(section: str, section_type: str):
     if not field_specs:
         return html.Div()
 
-    return html.Div(className="field-grid", children=[render_field(section, field_spec) for field_spec in field_specs])
+    return html.Div(className="field-grid setup-field-grid", children=[render_field(section, field_spec) for field_spec in field_specs])
 
 
 def render_field(section: str, field_spec: FieldSpec):

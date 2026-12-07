@@ -109,7 +109,8 @@ def test_material_mode_keeps_parameter_boxes_aligned(dash_duo):
             "const input = [...field.querySelectorAll('.field-input, .material-name-select')]"
             ".find(control => control.getClientRects().length);"
             "const rect = input.getBoundingClientRect();"
-            "return [rect.top, rect.height, field.querySelector('.material-mode-toggle')?.getBoundingClientRect().top];"
+            "const toggle = field.querySelector('.material-mode-toggle')?.getBoundingClientRect();"
+            "return [rect.top + scrollY, rect.height, toggle ? toggle.top + scrollY : null];"
             "});"
         )
 
@@ -407,7 +408,7 @@ def test_population_optics_preview_validation_compute_and_export(dash_duo, viewp
     assert dash_duo.find_element("#population-panel-distribution").is_displayed()
     assert not dash_duo.find_element("#population-panel-particle").is_displayed()
     # The active tab collapses the panel, and reopening preserves the inputs.
-    dash_duo.find_element("#population-tab-distribution").click()
+    _scroll_to_clickable(dash_duo, dash_duo.find_element("#population-tab-distribution")).click()
     dash_duo.wait_for_class_to_equal("#population-right-sidebar", "simulation-setup-panels")
     assert not width.is_displayed()
     _population_control(dash_duo, "#population-width")
@@ -459,11 +460,12 @@ def test_population_optics_preview_validation_compute_and_export(dash_duo, viewp
     _population_control(dash_duo, "#population-compute").click()
     WebDriverWait(dash_duo.driver, 20).until(lambda driver: "Completed" in dash_duo.find_element("#population-status").text)
     assert "volume_fraction" in dash_duo.find_element("#population-results").text
-    dash_duo.find_element("#population-tab-model").click()
+    model_tab = dash_duo.find_element("#population-tab-model")
+    _scroll_to_clickable(dash_duo, model_tab).click()
     dash_duo.wait_for_contains_class("#population-right-sidebar", "open")
     assert "independent scattering" in dash_duo.find_element("#population-panel-model").text
     assert not dash_duo.find_element("#population-panel-concentration").is_displayed()
-    dash_duo.find_element("#population-tab-model").click()
+    _scroll_to_clickable(dash_duo, model_tab).click()
     dash_duo.wait_for_class_to_equal("#population-right-sidebar", "simulation-setup-panels")
     assert dash_duo.driver.execute_script("return document.documentElement.scrollWidth <= window.innerWidth")
     assert dash_duo.get_logs() == []

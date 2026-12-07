@@ -288,6 +288,13 @@ body {
     }
 }
 
+@media (max-width: 380px) {
+    .simulation-setup-tab {
+        column-gap: 4px;
+        padding-inline: 6px;
+    }
+}
+
 .sidebar-section-body {
     display: grid;
     gap: 14px;
@@ -338,6 +345,22 @@ body {
 
 .simulation-setup-panel .field-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.simulation-setup-panel .setup-field-grid {
+    row-gap: 0;
+}
+
+/* Share the label and input tracks so wrapped labels keep the boxes aligned. */
+.setup-field-grid > .field-block {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    padding-bottom: 14px;
+}
+
+.setup-field-grid > .field-block > .field-error {
+    grid-row: 4;
 }
 
 .simulation-setup-panel .plot-options-grid {
