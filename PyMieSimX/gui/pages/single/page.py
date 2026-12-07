@@ -6,7 +6,7 @@ from PyMieSimX.gui.components.run_toolbar import run_toolbar
 from PyMieSimX.gui.components.cards import workspace_header
 
 from PyMieSimX.gui.defaults import DEFAULT_WORKSPACE_SETTINGS
-from PyMieSimX.gui.layout import PLOT_CONFIG, _plot_options_card, build_plot_options_sidebar, build_tabbed_sidebar
+from PyMieSimX.gui.layout import PLOT_CONFIG, _plot_options_card, build_plot_options_sidebar, build_setup_toolbar
 
 from .sections import build_representation_section, build_scatterer_section, build_source_section
 
@@ -21,6 +21,15 @@ def build_single_page(plot_settings: dict | None = None, simulation: dict | None
         className="tab-content-stack single-tab-content",
         children=[
             workspace_header("Explore scattering from a single particle", "Configure the source and scatterer to explore nanoparticle Mie scattering, angular patterns, polarization, and fields."),
+            dcc.Store(id="single-right-sidebar-active", data=None),
+            build_setup_toolbar(
+                panel_group_id="single-right-sidebar",
+                tabs=[
+                    {"tab_id": "single-tab-source", "panel_id": "single-panel-source", "label": "Source", "color": "yellow", "content": build_source_section()},
+                    {"tab_id": "single-tab-scatterer", "panel_id": "single-panel-scatterer", "label": "Scatterer", "color": "blue", "content": build_scatterer_section()},
+                    {"tab_id": "single-tab-plot-options", "panel_id": "single-panel-plot-options", "label": "Plot options", "summary": "Display settings", "color": "purple", "content": build_plot_options_sidebar("single-plot-options-container", initial_plot_options)},
+                ],
+            ),
             html.Section(
                 className="single-workspace",
                 children=[
@@ -32,15 +41,6 @@ def build_single_page(plot_settings: dict | None = None, simulation: dict | None
                             html.Section(className="panel graph-panel single-graph-panel", children=[dcc.Loading(id="single-graph-loading", type="circle", color="#4f8df7", custom_spinner=html.Div("Computing…", className="plot-computing-indicator"), delay_show=150, delay_hide=150, children=dcc.Graph(id="single-graph", config=PLOT_CONFIG))]),
                         ],
                     ),
-                ],
-            ),
-            dcc.Store(id="single-right-sidebar-active", data=None),
-            build_tabbed_sidebar(
-                "single-right-sidebar",
-                [
-                    {"tab_id": "single-tab-source", "panel_id": "single-panel-source", "label": "Source", "color": "yellow", "content": build_source_section(), "active": False},
-                    {"tab_id": "single-tab-scatterer", "panel_id": "single-panel-scatterer", "label": "Scatterer", "color": "blue", "content": build_scatterer_section(), "active": False},
-                    {"tab_id": "single-tab-plot-options", "panel_id": "single-panel-plot-options", "label": "Plot options", "color": "purple", "content": build_plot_options_sidebar("single-plot-options-container", initial_plot_options), "active": False},
                 ],
             ),
         ],

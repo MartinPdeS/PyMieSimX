@@ -24,20 +24,14 @@ def isolated_experiment_jobs(dash_duo, monkeypatch):
     manager._executor.shutdown(wait=True)
 
 
-def _wait_for_sidebar_transition(dash_duo, sidebar_id="experiment-right-sidebar"):
-    """Wait for the panel to settle before clicking its controls or the page."""
-    WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: driver.execute_script(
-            "return document.getElementById(arguments[0]).getAnimations()"
-            ".every(animation => animation.playState !== 'running')", sidebar_id,
-        )
-    )
-
-
 @pytest.mark.parametrize("viewport", [(1440, 1000), (1280, 900), (390, 844), (320, 740)],
                          ids=["desktop", "compact-desktop", "mobile", "small-mobile"])
 def test_workspace_cards_and_action_buttons_align_across_pages(dash_duo, viewport):
     dash_duo.driver.set_window_size(*viewport)
+    if viewport[0] < 500:
+        dash_duo.driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+            "width": viewport[0], "height": viewport[1], "deviceScaleFactor": 1, "mobile": False,
+        })
     dash_duo.start_server(create_dash_app())
     geometries = []
     for route in ("single", "experiment", "population"):
@@ -47,18 +41,91 @@ def test_workspace_cards_and_action_buttons_align_across_pages(dash_duo, viewpor
         geometry = WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script(
             "if (document.fonts.status !== 'loaded') return null;"
             "const card = document.querySelector('.workspace-header').getBoundingClientRect();"
+            "const setup = document.querySelector('.simulation-setup').getBoundingClientRect();"
+            "const tabs = Array.from(document.querySelectorAll('.simulation-setup-tab'));"
             "const buttons = Array.from(document.querySelectorAll('.graph-toolbar .toolbar-button'))"
             ".filter(button => getComputedStyle(button).display !== 'none');"
             "return {top: card.top, height: card.height, bottom: card.bottom,"
+            "setupTop: setup.top, setupBottom: setup.bottom,"
+            "tabs: tabs.map(tab => {const rect = tab.getBoundingClientRect();"
+            "return {left: rect.left, right: rect.right, top: rect.top, height: rect.height,"
+            "writingMode: getComputedStyle(tab).writingMode, expanded: tab.getAttribute('aria-expanded')};}),"
             "buttons: buttons.map(button => button.getBoundingClientRect().top)};"
         ))
         assert len(geometry["buttons"]) == 3
-        assert min(geometry["buttons"]) >= geometry["bottom"]
+        assert geometry["bottom"] <= geometry["setupTop"] <= geometry["setupBottom"] <= min(geometry["buttons"])
+        assert len(geometry["tabs"]) == (3 if route == "single" else 4)
+        assert len({tab["top"] for tab in geometry["tabs"]}) == (2 if viewport[0] <= 700 else 1)
+        for tab in geometry["tabs"]:
+            assert 0 <= tab["left"] < tab["right"] <= viewport[0]
+            assert tab["height"] >= 44
+            assert tab["writingMode"] == "horizontal-tb"
+            assert tab["expanded"] == "false"
         geometries.append(geometry)
     for geometry in geometries[1:]:
         assert geometry["top"] == pytest.approx(geometries[0]["top"], abs=1)
         assert geometry["height"] == pytest.approx(geometries[0]["height"], abs=1)
         assert geometry["buttons"] == pytest.approx(geometries[0]["buttons"], abs=1)
+    assert dash_duo.get_logs() == []
+
+
+def test_setup_summary_tracks_the_selected_source(dash_duo):
+    """Keep the live source summary visible after the configuration closes."""
+    dash_duo.driver.set_window_size(1440, 1000)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(f"{dash_duo.server_url}/experiment")
+    dash_duo.wait_for_text_to_equal("#experiment-tab-source-summary", "Plane wave")
+    dash_duo.find_element("#experiment-tab-source").click()
+    dash_duo.wait_for_element("#experiment-tab-source[aria-expanded='true']")
+    dash_duo.wait_for_element("#source-type")
+    dash_duo.select_dcc_dropdown("#source-type", "Gaussian")
+    dash_duo.wait_for_text_to_equal("#experiment-tab-source-summary", "Gaussian")
+    dash_duo.find_element("#experiment-tab-scatterer").click()
+    dash_duo.wait_for_element("#experiment-tab-source[aria-expanded='false']")
+    dash_duo.wait_for_element("#experiment-tab-scatterer[aria-expanded='true']")
+    dash_duo.wait_for_element("#scatterer-type")
+    assert not dash_duo.find_element("#experiment-panel-source").is_displayed()
+    dash_duo.find_element("#experiment-tab-scatterer").click()
+    dash_duo.wait_for_element("#experiment-tab-scatterer[aria-expanded='false']")
+    assert dash_duo.find_element("#experiment-tab-source-summary").text == "Gaussian"
+    assert dash_duo.get_logs() == []
+
+
+def test_material_mode_keeps_parameter_boxes_aligned(dash_duo):
+    """Keep scalar inputs and both material modes on the same baseline."""
+    dash_duo.driver.set_window_size(1440, 1000)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(f"{dash_duo.server_url}/experiment")
+    dash_duo.wait_for_element("#experiment-tab-scatterer").click()
+    dash_duo.wait_for_element("#scatterer-type")
+    dash_duo.select_dcc_dropdown("#scatterer-type", "CoreShell")
+    dash_duo.wait_for_text_to_equal("#experiment-tab-scatterer-summary", "Core–shell")
+    dash_duo.wait_for_element("#scatterer-fields .material-mode-toggle")
+
+    def row_geometry():
+        return dash_duo.driver.execute_script(
+            "return [...document.querySelectorAll('#scatterer-fields .field-grid > .field-block')]"
+            ".slice(0, 4).map(field => {"
+            "const input = [...field.querySelectorAll('.field-input, .material-name-select')]"
+            ".find(control => control.getClientRects().length);"
+            "const rect = input.getBoundingClientRect();"
+            "return [rect.top, rect.height, field.querySelector('.material-mode-toggle')?.getBoundingClientRect().top];"
+            "});"
+        )
+
+    before = row_geometry()
+    assert len(before) == 4
+    for top, height, switch_top in before:
+        assert (top, height) == pytest.approx(before[0][:2], abs=1)
+        if switch_top is not None:
+            assert switch_top > top + height
+
+    selector = "#scatterer-fields .field-block:nth-child(3)"
+    dash_duo.find_element(f"{selector} .material-mode-toggle").click()
+    dash_duo.wait_for_element(f"{selector} .material-name-select")
+    after = row_geometry()
+    for before_field, after_field in zip(before, after):
+        assert after_field[:2] == pytest.approx(before_field[:2], abs=1)
     assert dash_duo.get_logs() == []
 
 
@@ -200,7 +267,6 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     dash_duo.wait_for_text_to_equal("#experiment-run-status", "Ready to run")
     dash_duo.wait_for_element("#experiment-tab-source").click()
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
-    _wait_for_sidebar_transition(dash_duo)
     field = dash_duo.wait_for_element("#source-fields .field-input")
 
     input_element = field if field.tag_name == "input" else field.find_element("css selector", "input")
@@ -209,23 +275,20 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     input_element.send_keys("-1", Keys.ENTER)
     dash_duo.wait_for_element("#source-fields .field-input-invalid")
     dash_duo.find_element("#experiment-tab-source").click()
-    dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "right-sidebar-panel")
-    _wait_for_sidebar_transition(dash_duo)
+    dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
     dash_duo.find_element("#run-experiment-button").click()
     dash_duo.wait_for_element("#experiment-run-status .status-banner.error")
     assert "wavelength" in dash_duo.find_element("#experiment-run-status").text
 
-    dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "right-sidebar-panel")
+    dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
     dash_duo.find_element("#experiment-tab-source").click()
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
-    _wait_for_sidebar_transition(dash_duo)
     input_element.click()
     input_element.clear()
     input_element.send_keys("600:700:3", Keys.ENTER)
     dash_duo.wait_for_no_elements("#source-fields .field-input-invalid")
     dash_duo.find_element("#experiment-tab-source").click()
-    dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "right-sidebar-panel")
-    _wait_for_sidebar_transition(dash_duo)
+    dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
     for measure in ("Qabs", "Qext"):
         dash_duo.select_dcc_dropdown("#measure-select", measure)
         dash_duo.driver.switch_to.active_element.send_keys(Keys.ESCAPE)
@@ -261,11 +324,9 @@ def test_particle_explorer_downloads_csv(dash_duo, representation, projection, c
     if projection:
         dash_duo.find_element("#single-tab-plot-options").click()
         dash_duo.wait_for_contains_class("#single-right-sidebar", "open")
-        _wait_for_sidebar_transition(dash_duo, "single-right-sidebar")
         dash_duo.select_dcc_dropdown("#single-projection", projection)
         dash_duo.find_element("#single-tab-plot-options").click()
-        dash_duo.wait_for_class_to_equal("#single-right-sidebar", "right-sidebar-panel")
-        _wait_for_sidebar_transition(dash_duo, "single-right-sidebar")
+        dash_duo.wait_for_class_to_equal("#single-right-sidebar", "simulation-setup-panels")
     sampling = dash_duo.find_element("#single-sampling")
     sampling.clear()
     sampling.send_keys("24", Keys.ENTER)
@@ -291,27 +352,8 @@ def test_particle_explorer_downloads_csv(dash_duo, representation, projection, c
     assert dash_duo.get_logs() == []
 
 
-def _population_control(dash_duo, selector):
-    """Open the correct side panel and wait for real hit testing before interaction."""
-    if selector in {"#population-compute", "#population-export"}:
-        active_tabs = dash_duo.find_elements(".population-page .sidebar-tab.active")
-        if active_tabs:
-            active_tabs[0].click()
-            dash_duo.wait_for_class_to_equal("#population-right-sidebar", "right-sidebar-panel")
-            _wait_for_sidebar_transition(dash_duo, "population-right-sidebar")
-    else:
-        if selector == "#population-wavelength" or selector.startswith(("#population-material-field", "#population-medium-field")):
-            panel = "particle"
-        elif selector.startswith("#population-concentration"):
-            panel = "concentration"
-        else:
-            panel = "distribution"
-        tab = dash_duo.find_element(f"#population-tab-{panel}")
-        if "active" not in tab.get_attribute("class").split():
-            tab.click()
-            dash_duo.wait_for_contains_class("#population-right-sidebar", "open")
-            _wait_for_sidebar_transition(dash_duo, "population-right-sidebar")
-    element = dash_duo.find_element(selector)
+def _scroll_to_clickable(dash_duo, element):
+    """Scroll to an element and wait until its center receives pointer events."""
     dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", element)
     WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script(
         "const e = arguments[0], r = e.getBoundingClientRect();"
@@ -319,6 +361,28 @@ def _population_control(dash_duo, selector):
         "return r.y >= 0 && r.bottom <= innerHeight && (hit === e || e.contains(hit));", element,
     ))
     return element
+
+
+def _population_control(dash_duo, selector):
+    """Open the matching setup panel and wait for real hit testing before interaction."""
+    if selector in {"#population-compute", "#population-export"}:
+        active_tabs = dash_duo.find_elements(".population-page .simulation-setup-tab[aria-expanded='true']")
+        if active_tabs:
+            _scroll_to_clickable(dash_duo, active_tabs[0]).click()
+            dash_duo.wait_for_class_to_equal("#population-right-sidebar", "simulation-setup-panels")
+    else:
+        if selector == "#population-wavelength" or selector.startswith(("#population-material-field", "#population-medium-field")):
+            panel = "particle"
+        elif selector.startswith("#population-concentration"):
+            panel = "concentration"
+        else:
+            panel = "distribution"
+        tab_selector = f"#population-tab-{panel}"
+        tab = dash_duo.find_element(tab_selector)
+        if tab.get_attribute("aria-expanded") != "true":
+            _scroll_to_clickable(dash_duo, tab).click()
+            dash_duo.wait_for_element(f"{tab_selector}[aria-expanded='true']")
+    return _scroll_to_clickable(dash_duo, dash_duo.find_element(selector))
 
 
 @pytest.mark.parametrize("viewport", [(1440, 1000), (390, 844)], ids=["desktop", "mobile"])
@@ -336,7 +400,7 @@ def test_population_optics_preview_validation_compute_and_export(dash_duo, viewp
     dash_duo.wait_for_element("#population-preview .barlayer .trace")
     assert dash_duo.find_element("#population-export").get_attribute("disabled")
     assert dash_duo.find_elements("#measure-select") == []
-    dash_duo.wait_for_class_to_equal("#population-right-sidebar", "right-sidebar-panel")
+    dash_duo.wait_for_class_to_equal("#population-right-sidebar", "simulation-setup-panels")
     assert not dash_duo.find_element("#population-wavelength").is_displayed()
     assert not dash_duo.find_element("#population-width").is_displayed()
     width = _population_control(dash_duo, "#population-width")
@@ -344,8 +408,7 @@ def test_population_optics_preview_validation_compute_and_export(dash_duo, viewp
     assert not dash_duo.find_element("#population-panel-particle").is_displayed()
     # The active tab collapses the panel, and reopening preserves the inputs.
     dash_duo.find_element("#population-tab-distribution").click()
-    dash_duo.wait_for_class_to_equal("#population-right-sidebar", "right-sidebar-panel")
-    _wait_for_sidebar_transition(dash_duo, "population-right-sidebar")
+    dash_duo.wait_for_class_to_equal("#population-right-sidebar", "simulation-setup-panels")
     assert not width.is_displayed()
     _population_control(dash_duo, "#population-width")
     assert width.get_attribute("value") == "1.2"
@@ -398,12 +461,10 @@ def test_population_optics_preview_validation_compute_and_export(dash_duo, viewp
     assert "volume_fraction" in dash_duo.find_element("#population-results").text
     dash_duo.find_element("#population-tab-model").click()
     dash_duo.wait_for_contains_class("#population-right-sidebar", "open")
-    _wait_for_sidebar_transition(dash_duo, "population-right-sidebar")
     assert "independent scattering" in dash_duo.find_element("#population-panel-model").text
     assert not dash_duo.find_element("#population-panel-concentration").is_displayed()
     dash_duo.find_element("#population-tab-model").click()
-    dash_duo.wait_for_class_to_equal("#population-right-sidebar", "right-sidebar-panel")
-    _wait_for_sidebar_transition(dash_duo, "population-right-sidebar")
+    dash_duo.wait_for_class_to_equal("#population-right-sidebar", "simulation-setup-panels")
     assert dash_duo.driver.execute_script("return document.documentElement.scrollWidth <= window.innerWidth")
     assert dash_duo.get_logs() == []
 
@@ -475,10 +536,12 @@ def test_ensemble_optical_material_toggles_preserve_ri_and_compute_named_materia
         WebDriverWait(dash_duo.driver, 10).until(lambda driver: dash_duo.find_element(dropdown_selector).is_displayed())
         assert not ri_input.is_displayed()
         options = material_dropdown_options(medium=name == "medium")
-        option = next(option for option in options if option["label"].startswith("Water")) if name == "medium" else options[0]
+        # Pick a different value so Dash commits a selection and closes the menu.
+        option = next(option for option in options if option["label"].startswith("Water")) if name == "medium" else options[1]
         _population_control(dash_duo, dropdown_selector)
         dash_duo.select_dcc_dropdown(dropdown_selector, option["label"])
         WebDriverWait(dash_duo.driver, 10).until(lambda driver: ri_input.get_attribute("value") == option["value"])
+        dash_duo.wait_for_element(f"{dropdown_selector}[aria-expanded='false']")
         assert not dash_duo.find_elements(f"{wrapper} .field-input-invalid")
         _population_control(dash_duo, toggle_selector).click()
         dash_duo.wait_for_contains_class(toggle_selector, "is-index")
@@ -591,7 +654,6 @@ def test_shared_sweep_restores_saved_inputs_and_runs_once(dash_duo, viewport, is
     dash_duo.driver.get(dash_duo.server_url + "/experiment")
     dash_duo.wait_for_element("#experiment-tab-source").click()
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
-    _wait_for_sidebar_transition(dash_duo)
     field = dash_duo.driver.find_element("xpath", "//input[@id='" + _shared_field_id("source", "wavelength") + "']")
     field.clear()
     field.send_keys("777", Keys.TAB)
@@ -638,7 +700,6 @@ def test_shared_single_setup_runs_once_with_restored_projection_and_remains_edit
     assert copied["controls"].items() >= controls.items()
     dash_duo.find_element("#single-tab-plot-options").click()
     dash_duo.wait_for_contains_class("#single-right-sidebar", "open")
-    _wait_for_sidebar_transition(dash_duo, "single-right-sidebar")
     font = dash_duo.find_element("#plot-single-font-size")
     font.clear()
     font.send_keys("25", Keys.TAB)
@@ -647,8 +708,7 @@ def test_shared_single_setup_runs_once_with_restored_projection_and_remains_edit
         lambda _: dash_duo.find_element("#plot-single-font-size").get_attribute("value") == "25"
     )
     dash_duo.find_element("#single-tab-plot-options").click()
-    dash_duo.wait_for_class_to_equal("#single-right-sidebar", "right-sidebar-panel")
-    _wait_for_sidebar_transition(dash_duo, "single-right-sidebar")
+    dash_duo.wait_for_class_to_equal("#single-right-sidebar", "simulation-setup-panels")
     assert len(runs) == 1
     dash_duo.find_element("#run-single-button").click()
     WebDriverWait(dash_duo.driver, 30).until(lambda _: len(runs) == 2 and dash_duo.find_element("#run-single-button").is_enabled())
@@ -736,15 +796,13 @@ def test_shared_auto_run_validation_error_recovers_without_repeating(dash_duo, i
     assert not isolated_experiment_jobs._jobs
     dash_duo.find_element("#experiment-tab-source").click()
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
-    _wait_for_sidebar_transition(dash_duo)
     field = dash_duo.driver.find_element("xpath", "//input[@id='" + _shared_field_id("source", "wavelength") + "']")
     field.clear()
     field.send_keys("650", Keys.TAB)
     dash_duo.wait_for_no_elements("#source-fields .field-input-invalid")
     assert not isolated_experiment_jobs._jobs
     dash_duo.find_element("#experiment-tab-source").click()
-    dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "right-sidebar-panel")
-    _wait_for_sidebar_transition(dash_duo)
+    dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
     dash_duo.find_element("#run-experiment-button").click()
     WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.find_element("#export-csv").is_enabled())
     assert len(isolated_experiment_jobs._jobs) == 1
@@ -759,14 +817,13 @@ def test_shared_auto_run_validation_error_recovers_without_repeating(dash_duo, i
         ("population", "population-tab-particle", "population-right-sidebar", "population-compute", "population-status"),
     ],
 )
-def test_sidebar_stays_open_on_run_and_closes_on_background(dash_duo, route, tab, sidebar, run, status):
+def test_setup_panel_stays_open_on_run_and_closes_on_background(dash_duo, route, tab, sidebar, run, status):
     """Running keeps the configuration open; clicking page background dismisses it."""
     dash_duo.driver.set_window_size(1440, 1000)
     dash_duo.start_server(create_dash_app())
     dash_duo.driver.get(f"{dash_duo.server_url}/{route}")
     dash_duo.wait_for_element(f"#{tab}").click()
     dash_duo.wait_for_contains_class(f"#{sidebar}", "open")
-    _wait_for_sidebar_transition(dash_duo, sidebar)
     button_positions = "return [...document.querySelectorAll('.graph-toolbar button')].map(button => button.getBoundingClientRect().left)"
     initial_positions = dash_duo.driver.execute_script(button_positions)
     assert len(initial_positions) == 3
@@ -781,4 +838,4 @@ def test_sidebar_stays_open_on_run_and_closes_on_background(dash_duo, route, tab
     )
     assert dash_duo.driver.execute_script(button_positions) == pytest.approx(initial_positions, abs=1)
     dash_duo.find_element(".workspace-header").click()
-    dash_duo.wait_for_class_to_equal(f"#{sidebar}", "right-sidebar-panel")
+    dash_duo.wait_for_class_to_equal(f"#{sidebar}", "simulation-setup-panels")

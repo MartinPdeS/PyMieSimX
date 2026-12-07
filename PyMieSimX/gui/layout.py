@@ -126,41 +126,63 @@ def _plot_options_card(prefix: str, settings: dict, representation: str | None =
 
 
 def build_plot_options_sidebar(container_id: str, initial_card):
-    """Wrap a plot-options container so it can be dropped into a tabbed sidebar panel."""
+    """Wrap the plot-options card in its callback target."""
     return html.Div(id=container_id, children=[initial_card])
 
 
-def build_tabbed_sidebar(sidebar_id: str, tabs: list[dict]):
-    """Build a right-hand sidebar with a fixed, color-coded vertical tab rail.
+def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict]):
+    """Build horizontal setup controls with inline, initially collapsed panels.
 
-    Each ``tabs`` entry needs: tab_id, panel_id, label, color, content, active (bool).
-    The tab rail stays visible at all times; only the panel slides in/out.
+    Parameters
+    ----------
+    panel_group_id : str
+        Callback target for the panel group.
+    tabs : list of dict
+        Each entry supplies tab_id, panel_id, label, color, and content.
+        Static summaries can be supplied with the optional summary key.
+
+    Returns
+    -------
+    dash.html.Section
+        The setup toolbar and its panels.
     """
-    any_active = any(tab["active"] for tab in tabs)
-    return html.Div(
+    heading_id = f"{panel_group_id}-heading"
+    return html.Section(
+        className="simulation-setup",
+        **{"aria-labelledby": heading_id},
         children=[
+            html.H2("Simulation setup", id=heading_id, className="simulation-setup-heading"),
             html.Div(
-                className="right-tab-rail",
+                className="simulation-setup-tabs",
                 children=[
                     html.Button(
-                        tab["label"],
+                        [
+                            html.Span(tab["label"], id=f"{tab['tab_id']}-label", className="simulation-setup-label"),
+                            html.Span(tab.get("summary"), id=f"{tab['tab_id']}-summary", className="simulation-setup-summary"),
+                        ],
                         id=tab["tab_id"],
                         n_clicks=0,
                         type="button",
-                        className=f"sidebar-tab sidebar-tab--{tab['color']}" + (" active" if tab["active"] else ""),
+                        className=f"simulation-setup-tab simulation-setup-tab--{tab['color']}",
+                        **{
+                            "aria-controls": tab["panel_id"],
+                            "aria-expanded": "false",
+                            "aria-labelledby": f"{tab['tab_id']}-label",
+                            "aria-describedby": f"{tab['tab_id']}-summary",
+                        },
                     )
                     for tab in tabs
                 ],
             ),
-            html.Aside(
-                id=sidebar_id,
-                className="right-sidebar-panel" + (" open" if any_active else ""),
-                n_clicks=0,
+            html.Div(
+                id=panel_group_id,
+                className="simulation-setup-panels",
                 children=[
-                    html.Div(
+                    html.Section(
                         id=tab["panel_id"],
-                        className="sidebar-panel",
-                        style={} if tab["active"] else {"display": "none"},
+                        className="simulation-setup-panel",
+                        style={"display": "none"},
+                        **{"aria-labelledby": f"{tab['tab_id']}-label"},
                         children=[tab["content"]],
                     )
                     for tab in tabs
@@ -404,19 +426,6 @@ def render_field(section: str, field_spec: FieldSpec):
             className="field-block",
             children=[
                 _field_label(field_spec),
-                html.Button(
-                    className="material-mode-toggle is-material" if default_is_named else "material-mode-toggle is-index",
-                    id={"kind": "material-toggle", "section": section, "name": field_spec.name},
-                    n_clicks=1 if default_is_named else 0,
-                    type="button",
-                    disabled=not named_options,
-                    title=None if named_options else "Run 'python -m PyOptik setup' to install the material catalog.",
-                    children=[
-                        html.Span("RI", className="material-mode-label material-mode-label-ri"),
-                        html.Span(className="material-mode-knob"),
-                        html.Span("Material", className="material-mode-label material-mode-label-material"),
-                    ],
-                ),
                 html.Div(
                     className="material-field-controls",
                     children=[
@@ -460,6 +469,19 @@ def render_field(section: str, field_spec: FieldSpec):
                                 ),
                             ],
                         ),
+                    ],
+                ),
+                html.Button(
+                    className="material-mode-toggle is-material" if default_is_named else "material-mode-toggle is-index",
+                    id={"kind": "material-toggle", "section": section, "name": field_spec.name},
+                    n_clicks=1 if default_is_named else 0,
+                    type="button",
+                    disabled=not named_options,
+                    title=None if named_options else "Run 'python -m PyOptik setup' to install the material catalog.",
+                    children=[
+                        html.Span("RI", className="material-mode-label material-mode-label-ri"),
+                        html.Span(className="material-mode-knob"),
+                        html.Span("Material", className="material-mode-label material-mode-label-material"),
                     ],
                 ),
                 html.Div(id={"kind": "field-error", "section": section, "name": field_spec.name}, className="field-error"),

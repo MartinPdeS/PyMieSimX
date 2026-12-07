@@ -61,6 +61,32 @@ def _counter(value: object) -> int:
     return int(numeric) if isfinite(numeric) else 0
 
 
+def _setup_summary(*, value: str, options: list[dict]) -> str:
+    """Return a short label for the selected setup option.
+
+    Parameters
+    ----------
+    value : str
+        Selected option value.
+    options : list of dict
+        Dropdown labels and values.
+
+    Returns
+    -------
+    str
+        Selected option label, shortened when needed.
+    """
+    label = next((option["label"] for option in options if option["value"] == value), "")
+    return {
+        "PlaneWave": "Plane wave",
+        "InfiniteCylinder": "Infinite cylinder",
+        "CoreShell": "Core–shell",
+        "CoherentMode": "Coherent mode",
+        "Number concentration": "Number density",
+        "Particle volume fraction": "Volume fraction",
+    }.get(label, label)
+
+
 def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
     """Register all dashboard callbacks."""
     register_population_callbacks(app)
@@ -82,32 +108,37 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         logo = "/assets/pymiesim-logo.svg" if mode == "light" else "/assets/pymiesim-logo-dark.svg"
         return (THEME_LIGHT if mode == "light" else THEME_DARK), {"theme": mode}, mode, logo
 
-    def _handle_sidebar_tabs(tab_ids: list[str], colors: list[str], current_class: str | None, current_active: str | None):
-        """Shared logic: switch the active tab/panel, toggling the sidebar open if needed."""
+    for tab_id, dropdown_id in (
+        ("single-tab-source", "single-source-type"),
+        ("single-tab-scatterer", "single-scatterer-type"),
+        ("experiment-tab-source", "source-type"),
+        ("experiment-tab-scatterer", "scatterer-type"),
+        ("experiment-tab-detector", "detector-type"),
+        ("population-tab-distribution", "population-distribution"),
+        ("population-tab-concentration", "population-concentration-basis"),
+    ):
+        app.callback(
+            Output(f"{tab_id}-summary", "children"),
+            inputs={"value": Input(dropdown_id, "value"), "options": State(dropdown_id, "options")},
+        )(_setup_summary)
+
+    def _handle_sidebar_tabs(*, tab_ids: list[str], current_class: str | None, current_active: str | None):
+        """Switch panels or collapse the active panel when dismissed."""
         clicked = next((tab_id for tab_id in tab_ids if f"{tab_id}.n_clicks" in ctx.triggered_prop_ids), ctx.triggered_id)
-        if clicked == "sidebar-background-click":
-            tab_classes = [f"sidebar-tab sidebar-tab--{color}" for color in colors]
-            panel_styles = [{"display": "none"} for _ in tab_ids]
-            return "right-sidebar-panel", current_active, *tab_classes, *panel_styles
         is_open = "open" in (current_class or "").split()
-        if clicked == current_active and is_open:
-            new_open, new_active = False, current_active
-        else:
-            new_open, new_active = True, clicked
-        sidebar_class = "right-sidebar-panel" + (" open" if new_open else "")
-        tab_classes = [
-            f"sidebar-tab sidebar-tab--{color}" + (" active" if new_open and new_active == tab_id else "")
-            for tab_id, color in zip(tab_ids, colors)
-        ]
-        panel_styles = [{} if new_open and new_active == tab_id else {"display": "none"} for tab_id in tab_ids]
-        return sidebar_class, new_active, *tab_classes, *panel_styles
+        new_open = clicked in tab_ids and (clicked != current_active or not is_open)
+        new_active = clicked if new_open else current_active
+        group_class = "simulation-setup-panels" + (" open" if new_open else "")
+        expanded = [new_open and new_active == tab_id for tab_id in tab_ids]
+        panel_styles = [{} if visible else {"display": "none"} for visible in expanded]
+        return group_class, new_active, *("true" if visible else "false" for visible in expanded), *panel_styles
 
     @app.callback(
         Output("single-right-sidebar", "className"),
         Output("single-right-sidebar-active", "data"),
-        Output("single-tab-source", "className"),
-        Output("single-tab-scatterer", "className"),
-        Output("single-tab-plot-options", "className"),
+        Output("single-tab-source", "aria-expanded"),
+        Output("single-tab-scatterer", "aria-expanded"),
+        Output("single-tab-plot-options", "aria-expanded"),
         Output("single-panel-source", "style"),
         Output("single-panel-scatterer", "style"),
         Output("single-panel-plot-options", "style"),
@@ -121,15 +152,15 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
     )
     def _handle_single_sidebar_tabs(_source_clicks, _scatterer_clicks, _plot_clicks, _background_click, current_class, current_active):
         tab_ids = ["single-tab-source", "single-tab-scatterer", "single-tab-plot-options"]
-        return _handle_sidebar_tabs(tab_ids, ["yellow", "blue", "purple"], current_class, current_active)
+        return _handle_sidebar_tabs(tab_ids=tab_ids, current_class=current_class, current_active=current_active)
 
     @app.callback(
         Output("experiment-right-sidebar", "className"),
         Output("experiment-right-sidebar-active", "data"),
-        Output("experiment-tab-source", "className"),
-        Output("experiment-tab-scatterer", "className"),
-        Output("experiment-tab-detector", "className"),
-        Output("experiment-tab-plot-options", "className"),
+        Output("experiment-tab-source", "aria-expanded"),
+        Output("experiment-tab-scatterer", "aria-expanded"),
+        Output("experiment-tab-detector", "aria-expanded"),
+        Output("experiment-tab-plot-options", "aria-expanded"),
         Output("experiment-panel-source", "style"),
         Output("experiment-panel-scatterer", "style"),
         Output("experiment-panel-detector", "style"),
@@ -145,13 +176,13 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
     )
     def _handle_experiment_sidebar_tabs(_source_clicks, _scatterer_clicks, _detector_clicks, _plot_clicks, _background_click, current_class, current_active):
         tab_ids = ["experiment-tab-source", "experiment-tab-scatterer", "experiment-tab-detector", "experiment-tab-plot-options"]
-        return _handle_sidebar_tabs(tab_ids, ["yellow", "blue", "cyan", "purple"], current_class, current_active)
+        return _handle_sidebar_tabs(tab_ids=tab_ids, current_class=current_class, current_active=current_active)
 
 
     @app.callback(
         Output("population-right-sidebar", "className"),
         Output("population-right-sidebar-active", "data"),
-        *[Output(f"population-tab-{name}", "className") for name in ("particle", "distribution", "concentration", "model")],
+        *[Output(f"population-tab-{name}", "aria-expanded") for name in ("particle", "distribution", "concentration", "model")],
         *[Output(f"population-panel-{name}", "style") for name in ("particle", "distribution", "concentration", "model")],
         *[Input(f"population-tab-{name}", "n_clicks") for name in ("particle", "distribution", "concentration", "model")],
         Input("sidebar-background-click", "data"),
@@ -162,7 +193,7 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
     def _handle_population_sidebar_tabs(_particle_clicks, _distribution_clicks, _concentration_clicks, _model_clicks,
                                         _background_click, current_class, current_active):
         tab_ids = [f"population-tab-{name}" for name in ("particle", "distribution", "concentration", "model")]
-        return _handle_sidebar_tabs(tab_ids, ["blue", "yellow", "cyan", "purple"], current_class, current_active)
+        return _handle_sidebar_tabs(tab_ids=tab_ids, current_class=current_class, current_active=current_active)
 
 
     @app.callback(

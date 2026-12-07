@@ -183,80 +183,109 @@ body {
     background: #f1f3f5;
 }
 
-.right-tab-rail {
-    position: fixed;
-    top: 120px;
-    right: 0;
-    z-index: 46;
-    display: flex;
-    flex-direction: column;
+.simulation-setup {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel-strong);
+    color: var(--ink);
+}
+
+.simulation-setup-heading {
+    margin: 0 0 8px;
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.simulation-setup-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 8px;
 }
 
-.sidebar-tab {
-    display: flex;
-    flex-direction: column;
+.simulation-setup-tab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
     align-items: center;
-    justify-content: center;
-    width: 48px;
-    min-height: 100px;
-    padding: 10px 6px;
-    border: 1px solid rgba(128, 128, 128, .25);
-    border-right: 0;
-    border-radius: 10px 0 0 10px;
-    background: var(--panel-strong, #fff);
-    box-shadow: -6px 0 14px rgba(0, 0, 0, .10);
-    color: #52616d;
-    font-size: .76rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    writing-mode: vertical-rl;
+    gap: 2px 6px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 7px 10px;
+    border: 1px solid var(--setup-tab-border);
+    border-inline-start: 4px solid var(--setup-tab-border);
+    border-radius: 7px;
+    background: var(--setup-tab-bg);
+    color: var(--ink);
+    text-align: start;
+    line-height: 1.15;
     cursor: pointer;
 }
 
-.sidebar-tab:hover,
-.sidebar-tab:focus-visible {
-    filter: brightness(.94);
-    outline: 2px solid currentColor;
-    outline-offset: -3px;
+.simulation-setup-tab--yellow { --setup-tab-border: #b98b24; --setup-tab-bg: #fff9e6; }
+.simulation-setup-tab--blue { --setup-tab-border: #5980bd; --setup-tab-bg: #eff5ff; }
+.simulation-setup-tab--cyan { --setup-tab-border: #368a95; --setup-tab-bg: #edf9fa; }
+.simulation-setup-tab--purple { --setup-tab-border: #9364bb; --setup-tab-bg: #f7effc; }
+
+.simulation-setup-tab::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 7px;
+    height: 7px;
+    margin-inline-end: 2px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
 }
 
-.sidebar-tab--yellow { background: #fff1be; border-color: #e7c766; color: #8a6d1a; }
-.sidebar-tab--blue { background: #dceaff; border-color: #7ea6e8; color: #274b8a; }
-.sidebar-tab--cyan { background: #d5f4f6; border-color: #6fc4cf; color: #1c6b76; }
-.sidebar-tab--purple { background: #eadcf9; border-color: #b487e0; color: #5c2d8a; }
-
-.sidebar-tab--yellow.active { background: #f2d876; border-color: #c9a13a; color: #4a3a05; box-shadow: -6px 0 14px rgba(0, 0, 0, .18); }
-.sidebar-tab--blue.active { background: #a9c6f5; border-color: #4d78c9; color: #16294f; box-shadow: -6px 0 14px rgba(0, 0, 0, .18); }
-.sidebar-tab--cyan.active { background: #9fe1e9; border-color: #2f97a3; color: #0d3a3f; box-shadow: -6px 0 14px rgba(0, 0, 0, .18); }
-.sidebar-tab--purple.active { background: #d6b6f2; border-color: #8b4fc7; color: #35134f; box-shadow: -6px 0 14px rgba(0, 0, 0, .18); }
-
-.right-sidebar-panel {
-    position: fixed;
-    top: 0;
-    right: 52px;
-    z-index: 45;
-    display: flex;
-    flex-direction: column;
-    width: 300px;
-    max-width: 84vw;
-    height: 100vh;
-    background: var(--panel-strong, #fff);
-    border-left: 1px solid rgba(128, 128, 128, .25);
-    box-shadow: -10px 0 28px rgba(0, 0, 0, .14);
-    transform: translateX(110%);
-    transition: transform 220ms ease;
+.simulation-setup-tab:hover,
+.simulation-setup-tab[aria-expanded="true"] {
+    box-shadow: inset 0 0 0 1px var(--setup-tab-border);
+    background: color-mix(in srgb, var(--setup-tab-bg), var(--setup-tab-border) 13%);
 }
 
-.right-sidebar-panel.open {
-    transform: translateX(0);
+.simulation-setup-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
-.sidebar-panel {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    padding-top: 16px;
+.simulation-setup-tab[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.simulation-setup-label {
+    grid-column: 1;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.simulation-setup-summary {
+    grid-column: 1;
+    min-height: 1lh;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: .75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.simulation-setup-panels.open {
+    margin-top: 10px;
+}
+
+.simulation-setup-panel {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+}
+
+@media (max-width: 700px) {
+    .simulation-setup-tabs {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .sidebar-section-body {
@@ -300,21 +329,23 @@ body {
 .sidebar-type-selector--cyan .sidebar-type-label { color: #1c6b76; }
 .sidebar-type-selector--cyan .sidebar-type-dropdown.dashboard-dropdown .Select-control { border-color: #6fc4cf; }
 
-.sidebar-panel .plot-options-card {
-    margin: 0 14px 14px;
+.simulation-setup-panel .plot-options-card {
+    margin: 0;
     background: transparent;
     border: 0;
-    padding: 0 0 14px;
+    padding: 12px 16px;
 }
 
-.sidebar-panel .plot-options-grid {
-    grid-template-columns: 1fr;
+.simulation-setup-panel .field-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
 
-@media (max-width: 700px) {
-    .right-sidebar-panel {
-        width: 86vw;
-    }
+.simulation-setup-panel .plot-options-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+}
+
+.sidebar-type-selector .sidebar-type-dropdown {
+    max-width: 380px;
 }
 
 .export-actions {
@@ -2644,7 +2675,7 @@ html .field-input {
     gap: 6px;
     width: fit-content;
     cursor: pointer;
-    margin-bottom: 6px;
+    margin-top: 6px;
 }
 
 .material-mode-label {
@@ -3284,8 +3315,7 @@ body {
     .home-metrics-grid { grid-template-columns: 1fr; }
 }
 
-/* Source/scatterer/detector setup now lives in a collapsible sidebar, so the
-   workspace grid only needs to reserve space for the result column. */
+/* The setup toolbar sits above the full-width result column. */
 html body .workspace,
 html body .single-workspace {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -3965,7 +3995,7 @@ html .single-workspace .representation-card {
     }
 }
 
-/* Ensemble Optics shares the workspace toolbar and collapsible side panels. */
+/* Ensemble Optics shares the workspace toolbars. */
 .population-workspace, .population-output { display: grid; gap: 20px; min-width: 0; }
 .population-page .field-block { margin-bottom: 14px; }
 .population-page .field-block small { display: block; margin-top: 6px; opacity: .75; }

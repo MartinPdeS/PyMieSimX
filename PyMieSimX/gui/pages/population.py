@@ -12,7 +12,7 @@ import numpy as np
 
 from PyMieSimX.gui.components import Card
 from PyMieSimX.gui.components.cards import workspace_header
-from PyMieSimX.gui.layout import build_tabbed_sidebar, render_field
+from PyMieSimX.gui.layout import build_setup_toolbar, render_field
 from PyMieSimX.gui.material_catalog import material_dropdown_options
 from PyMieSimX.gui.schemas import POPULATION_OPTICAL_FIELDS
 from PyMieSimX.gui.population_service import (
@@ -49,23 +49,23 @@ def _panel(title, children, color="blue"):
     ])
 
 
-def _sidebar_section(title, children, color):
+def _setup_section(*, title, children, color, fields=True):
     """Use the same section body and heading treatment as the other workspaces."""
     return html.Div(className="sidebar-section-body", children=[
         html.Div(className=f"sidebar-type-selector sidebar-type-selector--{color}",
                  children=html.H2(title, className="sidebar-type-label")),
-        html.Div(className="panel-body", children=children),
+        html.Div(className="panel-body field-grid" if fields else "panel-body", children=children),
     ])
 
 
 def build_population_page():
-    """Build the population workspace with shared collapsible side panels."""
-    particle_fields = _sidebar_section("Particle properties", [
+    """Build the population workspace with the shared expandable setup toolbar."""
+    particle_fields = _setup_section(title="Particle properties", color="blue", children=[
         _field("wavelength", "Vacuum wavelength [nm]", "650"),
         *[html.Div(id=f"population-{field.name}-field", children=render_field("population", field))
           for field in POPULATION_OPTICAL_FIELDS],
-    ], "blue")
-    distribution_fields = _sidebar_section("Size distribution", [
+    ])
+    distribution_fields = _setup_section(title="Size distribution", color="yellow", children=[
         _field("distribution", "Number-based distribution", "lognormal", options=[
             {"label": label, "value": value} for label, value in (
                 ("Monodisperse", "monodisperse"), ("Gaussian (truncated)", "gaussian"),
@@ -75,23 +75,29 @@ def build_population_page():
         _field("minimum", "Minimum diameter [nm]", "100"),
         _field("maximum", "Maximum diameter [nm]", "1000"),
         _field("sampling", "Distribution sampling points", "128", help_text="16–128 points. Increase sampling to check numerical convergence."),
-    ], "yellow")
-    concentration_fields = _sidebar_section("Concentration", [
+    ])
+    concentration_fields = _setup_section(title="Concentration", color="cyan", children=[
         _field("concentration-basis", "Concentration basis", "number", options=[
             {"label": "Number concentration", "value": "number"},
             {"label": "Particle volume fraction", "value": "volume"}]),
         _field("concentration", "Number concentration [particles/mL]", "1e9"),
-    ], "cyan")
-    model_notes = _sidebar_section("Model and averaging", [
+    ])
+    model_notes = _setup_section(title="Model and averaging", color="purple", fields=False, children=[
         html.P("Homogeneous spheres under plane-wave illumination, using independent scattering. Particle interactions and multiple scattering are excluded; use dilute populations."),
         html.P("mu_a includes particle absorption only. Host-medium absorption is excluded."),
         html.P("Cross sections and number efficiencies are number averages. Area efficiencies are mean cross section divided by mean projected area. Effective g is weighted by scattering cross section."),
         html.P("Population albedo = mean Csca / mean Cext. Albedo and g are shown as undefined when extinction or scattering is zero; albedo describes the particles even at zero concentration."),
-    ], "purple")
+    ])
     return html.Div(className="page-content-stack population-page", children=[
         dcc.Store(id="population-result"), dcc.Download(id="population-download"),
         dcc.Store(id="population-right-sidebar-active", data=None),
-        workspace_header("From particles to population properties", "Define particle properties, size distribution, and concentration in the side panels, then compute all optical properties at one wavelength."),
+        workspace_header("From particles to population properties", "Define particle properties, size distribution, and concentration in Simulation setup, then compute all optical properties at one wavelength."),
+        build_setup_toolbar(panel_group_id="population-right-sidebar", tabs=[
+            {"tab_id": "population-tab-particle", "panel_id": "population-panel-particle", "label": "Particle", "summary": "Optical inputs", "color": "blue", "content": particle_fields},
+            {"tab_id": "population-tab-distribution", "panel_id": "population-panel-distribution", "label": "Distribution", "color": "yellow", "content": distribution_fields},
+            {"tab_id": "population-tab-concentration", "panel_id": "population-panel-concentration", "label": "Concentration", "color": "cyan", "content": concentration_fields},
+            {"tab_id": "population-tab-model", "panel_id": "population-panel-model", "label": "Model", "summary": "Assumptions", "color": "purple", "content": model_notes},
+        ]),
         html.Section(className="population-workspace", children=[
             html.Div(className="result-column population-output", children=[
                 run_toolbar(path="/population", export_id="population-export", status_id="population-status"),
@@ -102,12 +108,6 @@ def build_population_page():
                 ], "green"),
                 _panel("Population properties", [dcc.Loading(html.Div(id="population-results"))]),
             ]),
-        ]),
-        build_tabbed_sidebar("population-right-sidebar", [
-            {"tab_id": "population-tab-particle", "panel_id": "population-panel-particle", "label": "Particle", "color": "blue", "content": particle_fields, "active": False},
-            {"tab_id": "population-tab-distribution", "panel_id": "population-panel-distribution", "label": "Distribution", "color": "yellow", "content": distribution_fields, "active": False},
-            {"tab_id": "population-tab-concentration", "panel_id": "population-panel-concentration", "label": "Concentration", "color": "cyan", "content": concentration_fields, "active": False},
-            {"tab_id": "population-tab-model", "panel_id": "population-panel-model", "label": "Model", "color": "purple", "content": model_notes, "active": False},
         ]),
     ])
 

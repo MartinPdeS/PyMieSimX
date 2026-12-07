@@ -179,22 +179,23 @@ def test_population_sidebar_uses_shared_open_switch_and_dismiss_behavior(monkeyp
 
     handle = _callback(create_dash_app(), "_handle_population_sidebar_tabs")
 
-    def click(target, current_class="right-sidebar-panel", active=None):
+    def click(target, current_class="simulation-setup-panels", active=None):
         monkeypatch.setattr(callbacks, "ctx", SimpleNamespace(
             triggered_id=target, triggered_prop_ids={f"{target}.{'data' if target == 'sidebar-background-click' else 'n_clicks'}": target},
         ))
         return handle(0, 0, 0, 0, 0, current_class, active)
 
     particle = click("population-tab-particle")
-    assert particle[:2] == ("right-sidebar-panel open", "population-tab-particle")
-    assert particle[2].endswith("active")
+    assert particle[:2] == ("simulation-setup-panels open", "population-tab-particle")
+    assert particle[2:6] == ("true", "false", "false", "false")
     assert particle[6:] == ({}, {"display": "none"}, {"display": "none"}, {"display": "none"})
     distribution = click("population-tab-distribution", *particle[:2])
     assert distribution[7] == {} and distribution[6] == {"display": "none"}
-    assert distribution[3].endswith("active")
+    assert distribution[2:6] == ("false", "true", "false", "false")
     for target in ("population-tab-distribution", "sidebar-background-click"):
         dismissed = click(target, *distribution[:2])
-        assert dismissed[0] == "right-sidebar-panel"
+        assert dismissed[0] == "simulation-setup-panels"
+        assert dismissed[2:6] == ("false", "false", "false", "false")
         assert all(style == {"display": "none"} for style in dismissed[6:])
 
 
@@ -204,9 +205,9 @@ def test_shared_material_toggle_preserves_numeric_indices(ri):
     from PyMieSimX.gui.schemas import FieldSpec
 
     field = render_field("population", FieldSpec("material", "Material", "material", ri))
-    assert field.children[1].className == "material-mode-toggle is-index"
-    assert field.children[1].n_clicks == 0
-    assert field.children[2].children[0].data == ri
+    assert field.children[1].children[0].data == ri
+    assert field.children[2].className == "material-mode-toggle is-index"
+    assert field.children[2].n_clicks == 0
     mode = _callback(create_dash_app(), "_sync_material_field_mode")
     material = mode(1, "fused_silica", ri, "1.4")
     assert material == ("material-mode-toggle is-material", {"display": "none"}, {}, "fused_silica", ri)

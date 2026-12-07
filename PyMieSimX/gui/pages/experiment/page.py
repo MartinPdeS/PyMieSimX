@@ -6,7 +6,7 @@ from dash import dcc, html
 from PyMieSimX.gui.components.run_toolbar import run_toolbar
 from PyMieSimX.gui.components.cards import workspace_header
 
-from PyMieSimX.gui.layout import PLOT_CONFIG, _plot_options_card, _x_axis_card, build_plot_options_sidebar, build_tabbed_sidebar
+from PyMieSimX.gui.layout import PLOT_CONFIG, _plot_options_card, _x_axis_card, build_plot_options_sidebar, build_setup_toolbar
 
 from .sections import build_detector_section, build_scatterer_section, build_source_section
 
@@ -21,6 +21,16 @@ def build_experiment_page(default_measure_options: list[str], plot_settings: dic
         className="tab-content-stack experiment-tab-content",
         children=[
             workspace_header("Compare scattering across a parameter sweep", "Run a Mie parameter sweep across source, scatterer, and detector settings. Compare scattering measures and export the results as CSV."),
+            dcc.Store(id="experiment-right-sidebar-active", data=None),
+            build_setup_toolbar(
+                panel_group_id="experiment-right-sidebar",
+                tabs=[
+                    {"tab_id": "experiment-tab-source", "panel_id": "experiment-panel-source", "label": "Source", "color": "yellow", "content": build_source_section()},
+                    {"tab_id": "experiment-tab-scatterer", "panel_id": "experiment-panel-scatterer", "label": "Scatterer", "color": "blue", "content": build_scatterer_section()},
+                    {"tab_id": "experiment-tab-detector", "panel_id": "experiment-panel-detector", "label": "Detector", "color": "cyan", "content": build_detector_section()},
+                    {"tab_id": "experiment-tab-plot-options", "panel_id": "experiment-panel-plot-options", "label": "Plot options", "summary": "Display settings", "color": "purple", "content": build_plot_options_sidebar("experiment-plot-options-container", initial_plot_options)},
+                ],
+            ),
             html.Section(
                 id="configure",
                 className="workspace",
@@ -36,16 +46,6 @@ def build_experiment_page(default_measure_options: list[str], plot_settings: dic
                             html.Section(className="panel graph-panel", children=[dcc.Loading(id="result-graph-loading", type="circle", color="#4f8df7", custom_spinner=html.Div("Computing…", className="plot-computing-indicator"), delay_show=150, delay_hide=150, children=dcc.Graph(id="result-graph", config=PLOT_CONFIG))]),
                         ],
                     ),
-                ],
-            ),
-            dcc.Store(id="experiment-right-sidebar-active", data=None),
-            build_tabbed_sidebar(
-                "experiment-right-sidebar",
-                [
-                    {"tab_id": "experiment-tab-source", "panel_id": "experiment-panel-source", "label": "Source", "color": "yellow", "content": build_source_section(), "active": False},
-                    {"tab_id": "experiment-tab-scatterer", "panel_id": "experiment-panel-scatterer", "label": "Scatterer", "color": "blue", "content": build_scatterer_section(), "active": False},
-                    {"tab_id": "experiment-tab-detector", "panel_id": "experiment-panel-detector", "label": "Detector", "color": "cyan", "content": build_detector_section(), "active": False},
-                    {"tab_id": "experiment-tab-plot-options", "panel_id": "experiment-panel-plot-options", "label": "Plot options", "color": "purple", "content": build_plot_options_sidebar("experiment-plot-options-container", initial_plot_options), "active": False},
                 ],
             ),
         ],
