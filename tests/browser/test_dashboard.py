@@ -267,11 +267,14 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     dash_duo.wait_for_text_to_equal("h1", "PyMieSim")
     assert dash_duo.find_elements(".home-metric-value") == []
 
-    dash_duo.find_element("#sidebar-link-experiment").click()
+    def click_control(*, selector):
+        _scroll_to_clickable(dash_duo, dash_duo.wait_for_element(selector)).click()
+
+    click_control(selector="#sidebar-link-experiment")
     dash_duo.wait_for_element("#result-graph")
     dash_duo.wait_for_element("#export-csv")
     dash_duo.wait_for_text_to_equal("#experiment-run-status", "Ready to run")
-    dash_duo.wait_for_element("#experiment-tab-source").click()
+    click_control(selector="#experiment-tab-source")
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
     field = dash_duo.wait_for_element("#source-fields .field-input")
 
@@ -280,28 +283,29 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     input_element.clear()
     input_element.send_keys("-1", Keys.ENTER)
     dash_duo.wait_for_element("#source-fields .field-input-invalid")
-    dash_duo.find_element("#experiment-tab-source").click()
+    click_control(selector="#experiment-tab-source")
     dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
-    dash_duo.find_element("#run-experiment-button").click()
+    click_control(selector="#run-experiment-button")
     dash_duo.wait_for_element("#experiment-run-status .status-banner.error")
     assert "wavelength" in dash_duo.find_element("#experiment-run-status").text
 
     dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
-    dash_duo.find_element("#experiment-tab-source").click()
+    click_control(selector="#experiment-tab-source")
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
     _scroll_to_clickable(dash_duo, input_element).click()
     input_element.clear()
     input_element.send_keys("600:700:3", Keys.ENTER)
     dash_duo.wait_for_no_elements("#source-fields .field-input-invalid")
-    dash_duo.find_element("#experiment-tab-source").click()
+    click_control(selector="#experiment-tab-source")
     dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
     for measure in ("Qabs", "Qext"):
-        dash_duo.select_dcc_dropdown("#measure-select", measure)
+        measure_select = _scroll_to_clickable(dash_duo, dash_duo.find_element("#measure-select"))
+        dash_duo.select_dcc_dropdown(measure_select, measure)
         dash_duo.driver.switch_to.active_element.send_keys(Keys.ESCAPE)
         WebDriverWait(dash_duo.driver, 10).until(lambda driver: not any(
             option.is_displayed() for option in driver.find_elements("css selector", "#measure-select [role='option']")
         ))
-    dash_duo.find_element("#run-experiment-button").click()
+    click_control(selector="#run-experiment-button")
     dash_duo.wait_for_element("#experiment-run-status .status-banner.success", timeout=30)
     assert "6 result rows" in dash_duo.find_element("#experiment-run-status").text
     assert dash_duo.find_element("#run-experiment-button").is_enabled()
@@ -310,7 +314,7 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     groups = dash_duo.driver.execute_script("return document.querySelector('#result-graph .js-plotly-plot').data.map(trace => trace.legendgroup)")
     assert set(groups) == {"Qsca", "Qabs", "Qext"}
 
-    dash_duo.find_element("#sidebar-link-single").click()
+    click_control(selector="#sidebar-link-single")
     dash_duo.wait_for_element("#single-graph .plotly")
     dash_duo.wait_for_element("#export-single-csv")
 
