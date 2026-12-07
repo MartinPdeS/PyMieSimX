@@ -38,6 +38,9 @@ def test_workspace_cards_and_action_buttons_align_across_pages(dash_duo, viewpor
         dash_duo.driver.get(dash_duo.server_url + "/" + route)
         dash_duo.wait_for_element(".workspace-header")
         dash_duo.wait_for_element("#simulation-clipboard")
+        summary_tab = "distribution" if route == "population" else "source"
+        summary = "Lognormal" if route == "population" else "Plane wave"
+        dash_duo.wait_for_text_to_equal(f"#{route}-tab-{summary_tab}-summary", summary)
         geometry = WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script(
             "if (document.fonts.status !== 'loaded') return null;"
             "const card = document.querySelector('.workspace-header').getBoundingClientRect();"
@@ -65,7 +68,9 @@ def test_workspace_cards_and_action_buttons_align_across_pages(dash_duo, viewpor
     for geometry in geometries[1:]:
         assert geometry["top"] == pytest.approx(geometries[0]["top"], abs=1)
         assert geometry["height"] == pytest.approx(geometries[0]["height"], abs=1)
-        assert geometry["buttons"] == pytest.approx(geometries[0]["buttons"], abs=1)
+        assert geometry["setupTop"] == pytest.approx(geometries[0]["setupTop"], abs=1), geometries
+        assert geometry["setupBottom"] == pytest.approx(geometries[0]["setupBottom"], abs=1), geometries
+        assert geometry["buttons"] == pytest.approx(geometries[0]["buttons"], abs=1), geometries
     assert dash_duo.get_logs() == []
 
 
@@ -271,7 +276,7 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     field = dash_duo.wait_for_element("#source-fields .field-input")
 
     input_element = field if field.tag_name == "input" else field.find_element("css selector", "input")
-    input_element.click()
+    _scroll_to_clickable(dash_duo, input_element).click()
     input_element.clear()
     input_element.send_keys("-1", Keys.ENTER)
     dash_duo.wait_for_element("#source-fields .field-input-invalid")
@@ -284,7 +289,7 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
     dash_duo.find_element("#experiment-tab-source").click()
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
-    input_element.click()
+    _scroll_to_clickable(dash_duo, input_element).click()
     input_element.clear()
     input_element.send_keys("600:700:3", Keys.ENTER)
     dash_duo.wait_for_no_elements("#source-fields .field-input-invalid")

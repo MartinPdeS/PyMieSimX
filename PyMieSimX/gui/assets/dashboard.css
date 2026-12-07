@@ -292,6 +292,7 @@ body {
     .simulation-setup-tab {
         column-gap: 4px;
         padding-inline: 6px;
+        min-height: 4.25rem;
     }
 }
 
