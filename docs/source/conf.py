@@ -37,7 +37,11 @@ globals().update(
         author=author,
         repository=repository,
         logo="_static/logo.svg",
+        logo_text="",
+        logo_alt_text="PyMieSimX home",
+        html_theme_options={"logo": {"image_dark": "_static/logo-dark.svg"}},
         favicon="_static/favicon.svg",
+        html_css_files=["pymiesimx.css"],
         include_gallery=False,
         autodoc_default_options={"members": True},
     )
