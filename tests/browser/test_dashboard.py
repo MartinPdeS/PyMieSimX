@@ -64,11 +64,7 @@ def test_workspace_cards_and_action_buttons_align_across_pages(dash_duo, viewpor
             assert tab["height"] >= 44
             assert tab["writingMode"] == "horizontal-tb"
             assert tab["expanded"] == "false"
-        if route == "experiment":
-            assert dash_duo.find_element(".workspace-header").text == "Parameter sweep"
-            assert geometry["height"] < geometries[0]["height"]
-        else:
-            geometries.append(geometry)
+        geometries.append(geometry)
     for geometry in geometries[1:]:
         assert geometry["top"] == pytest.approx(geometries[0]["top"], abs=1)
         assert geometry["height"] == pytest.approx(geometries[0]["height"], abs=1)
@@ -89,6 +85,8 @@ def test_setup_summary_tracks_the_selected_source(dash_duo):
     dash_duo.wait_for_element("#source-type")
     controls = dash_duo.find_elements("#source-type, #source-fields .field-input")
     assert len(controls) == 4
+    controls_width = controls[0].rect["width"]
+    assert all(control.rect["width"] == pytest.approx(controls_width, abs=1) for control in controls)
     assert max(control.rect["y"] for control in controls) - min(control.rect["y"] for control in controls) <= 2
     dash_duo.select_dcc_dropdown("#source-type", "Gaussian")
     dash_duo.wait_for_text_to_equal("#experiment-tab-source-summary", "Gaussian")
@@ -100,6 +98,10 @@ def test_setup_summary_tracks_the_selected_source(dash_duo):
     dash_duo.find_element("#experiment-tab-scatterer").click()
     dash_duo.wait_for_element("#experiment-tab-scatterer[aria-expanded='false']")
     assert dash_duo.find_element("#experiment-tab-source-summary").text == "Gaussian"
+    dash_duo.find_element("#experiment-tab-plot-options").click()
+    options = dash_duo.find_elements("#experiment-panel-plot-options .plot-option-control")
+    assert len(options) > 1
+    assert all(option.rect["width"] == pytest.approx(controls_width, abs=1) for option in options)
     assert dash_duo.get_logs() == []
 
 
@@ -117,19 +119,20 @@ def test_material_mode_keeps_parameter_boxes_aligned(dash_duo):
     def row_geometry():
         return dash_duo.driver.execute_script(
             "return [...document.querySelectorAll('#scatterer-fields .field-grid > .field-block')]"
-            ".slice(0, 4).map(field => {"
+            ".map(field => {"
             "const input = [...field.querySelectorAll('.field-input, .material-name-select')]"
             ".find(control => control.getClientRects().length);"
             "const rect = input.getBoundingClientRect();"
             "const toggle = field.querySelector('.material-mode-toggle')?.getBoundingClientRect();"
-            "return [rect.top + scrollY, rect.height, toggle ? toggle.top + scrollY : null];"
+            "return [rect.top + scrollY, rect.height, rect.width, toggle ? toggle.top + scrollY : null];"
             "});"
         )
 
     before = row_geometry()
-    assert len(before) == 4
-    for top, height, switch_top in before:
-        assert (top, height) == pytest.approx(before[0][:2], abs=1)
+    assert len(before) >= 4
+    assert before[0][0] == pytest.approx(before[1][0], abs=1)
+    for top, height, width, switch_top in before:
+        assert (height, width) == pytest.approx(before[0][1:3], abs=1)
         if switch_top is not None:
             assert switch_top > top + height
 
@@ -628,7 +631,7 @@ def _copy_shared_link(dash_duo):
     assert "?simulation=" in link
     assert not dash_duo.driver.find_elements("css selector", "#simulation-share-link")
     assert not dash_duo.driver.find_elements("css selector", "#simulation-share-feedback, #simulation-link-fallback")
-    dash_duo.wait_for_text_to_equal("#simulation-clipboard", "Copy link" if "/experiment" in link else "Copy simulation link")
+    dash_duo.wait_for_text_to_equal("#simulation-clipboard", "Copy link")
     return link
 
 
@@ -798,7 +801,7 @@ def test_copy_button_reports_failure_without_showing_a_card(dash_duo):
     dash_duo.wait_for_text_to_equal("#simulation-clipboard", "Unable to copy")
     dash_duo.wait_for_contains_class("#simulation-clipboard", "simulation-copy-error")
     assert not dash_duo.find_elements("#simulation-share-feedback, #simulation-share-link")
-    dash_duo.wait_for_text_to_equal("#simulation-clipboard", "Copy simulation link")
+    dash_duo.wait_for_text_to_equal("#simulation-clipboard", "Copy link")
     assert dash_duo.get_logs() == []
 
 

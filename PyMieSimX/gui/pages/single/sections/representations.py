@@ -10,7 +10,6 @@ def build_representation_section():
         id="single-representation-card",
         className=Card.classes(color="blue", extra="workflow-card representation-card"),
         children=[
-            html.Div(className="representation-card-header", children=[html.Span("Representation Controls")]),
             html.Div(
                 id="single-representation-body",
                 className="workflow-card-body representation-card-body",

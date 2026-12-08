@@ -3,6 +3,7 @@
 
 from dash import dcc, html
 
+from PyMieSimX.gui.components.cards import workspace_header
 from PyMieSimX.gui.components.run_toolbar import run_toolbar
 
 from PyMieSimX.gui.layout import PLOT_CONFIG, _plot_options_card, _x_axis_card, build_plot_options_sidebar, build_setup_toolbar
@@ -19,11 +20,10 @@ def build_experiment_page(default_measure_options: list[str], plot_settings: dic
     return html.Div(
         className="tab-content-stack experiment-tab-content",
         children=[
-            html.H1("Parameter sweep", className="workspace-header sweep-title"),
+            workspace_header("Parameter sweep"),
             dcc.Store(id="experiment-right-sidebar-active", data=None),
             build_setup_toolbar(
                 panel_group_id="experiment-right-sidebar",
-                show_heading=False,
                 tabs=[
                     {"tab_id": "experiment-tab-source", "panel_id": "experiment-panel-source", "label": "Source", "color": "yellow", "content": build_source_section()},
                     {"tab_id": "experiment-tab-scatterer", "panel_id": "experiment-panel-scatterer", "label": "Scatterer", "color": "blue", "content": build_scatterer_section()},

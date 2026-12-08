@@ -49,23 +49,14 @@ def _panel(title, children, color="blue"):
     ])
 
 
-def _setup_section(*, title, children, color, fields=True):
-    """Use the same section body and heading treatment as the other workspaces."""
-    return html.Div(className="sidebar-section-body", children=[
-        html.Div(className=f"sidebar-type-selector sidebar-type-selector--{color}",
-                 children=html.H2(title, className="sidebar-type-label")),
-        html.Div(className="panel-body field-grid" if fields else "panel-body", children=children),
-    ])
-
-
 def build_population_page():
     """Build the population workspace with the shared expandable setup toolbar."""
-    particle_fields = _setup_section(title="Particle properties", color="blue", children=[
+    particle_fields = html.Div(className="population-setup-fields", children=[
         _field("wavelength", "Vacuum wavelength [nm]", "650"),
         *[html.Div(id=f"population-{field.name}-field", children=render_field("population", field))
           for field in POPULATION_OPTICAL_FIELDS],
     ])
-    distribution_fields = _setup_section(title="Size distribution", color="yellow", children=[
+    distribution_fields = html.Div(className="population-setup-fields", children=[
         _field("distribution", "Number-based distribution", "lognormal", options=[
             {"label": label, "value": value} for label, value in (
                 ("Monodisperse", "monodisperse"), ("Gaussian (truncated)", "gaussian"),
@@ -76,13 +67,13 @@ def build_population_page():
         _field("maximum", "Maximum diameter [nm]", "1000"),
         _field("sampling", "Distribution sampling points", "128", help_text="16–128 points. Increase sampling to check numerical convergence."),
     ])
-    concentration_fields = _setup_section(title="Concentration", color="cyan", children=[
+    concentration_fields = html.Div(className="population-setup-fields", children=[
         _field("concentration-basis", "Concentration basis", "number", options=[
             {"label": "Number concentration", "value": "number"},
             {"label": "Particle volume fraction", "value": "volume"}]),
         _field("concentration", "Number concentration [particles/mL]", "1e9"),
     ])
-    model_notes = _setup_section(title="Model and averaging", color="purple", fields=False, children=[
+    model_notes = html.Div(className="population-model-notes", children=[
         html.P("Homogeneous spheres under plane-wave illumination, using independent scattering. Particle interactions and multiple scattering are excluded; use dilute populations."),
         html.P("mu_a includes particle absorption only. Host-medium absorption is excluded."),
         html.P("Cross sections and number efficiencies are number averages. Area efficiencies are mean cross section divided by mean projected area. Effective g is weighted by scattering cross section."),
@@ -91,7 +82,7 @@ def build_population_page():
     return html.Div(className="page-content-stack population-page", children=[
         dcc.Store(id="population-result"), dcc.Download(id="population-download"),
         dcc.Store(id="population-right-sidebar-active", data=None),
-        workspace_header("From particles to population properties", "Define particle properties, size distribution, and concentration in Simulation setup, then compute all optical properties at one wavelength."),
+        workspace_header("Ensemble optics"),
         build_setup_toolbar(panel_group_id="population-right-sidebar", tabs=[
             {"tab_id": "population-tab-particle", "panel_id": "population-panel-particle", "label": "Particle", "summary": "Optical inputs", "color": "blue", "content": particle_fields},
             {"tab_id": "population-tab-distribution", "panel_id": "population-panel-distribution", "label": "Distribution", "color": "yellow", "content": distribution_fields},
@@ -209,7 +200,7 @@ def register_population_callbacks(app):
                   Output("population-export", "disabled", allow_duplicate=True),
                   *[Input(_control_id(name), "value") for name in FIELDS], prevent_initial_call=True)
     def _invalidate_population(*values):
-        return None, [], "Ready to run", True
+        return None, [], "", True
 
     @app.callback(Output("population-download", "data"), Input("population-export", "n_clicks"),
                   State("population-result", "data"), prevent_initial_call=True)

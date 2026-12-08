@@ -119,7 +119,6 @@ def _plot_options_card(prefix: str, settings: dict, representation: str | None =
     return html.Section(
         className="plot-options-card",
         children=[
-            html.Div(className="plot-options-title", children="Plot options"),
             html.Div(className="plot-options-grid", children=[html.Div(className="plot-option-field", children=[html.Label(label), control]) for label, control in fields]),
         ],
     )
@@ -130,7 +129,7 @@ def build_plot_options_sidebar(container_id: str, initial_card):
     return html.Div(id=container_id, children=[initial_card])
 
 
-def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict], show_heading: bool = True):
+def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict]):
     """Build horizontal setup controls with inline, initially collapsed panels.
 
     Parameters
@@ -140,20 +139,16 @@ def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict], show_heading: 
     tabs : list of dict
         Each entry supplies tab_id, panel_id, label, color, and content.
         Static summaries can be supplied with the optional summary key.
-    show_heading : bool
-        Display the setup heading above the tabs.
 
     Returns
     -------
     dash.html.Section
         The setup toolbar and its panels.
     """
-    heading_id = f"{panel_group_id}-heading"
     return html.Section(
         className="simulation-setup",
-        **({"aria-labelledby": heading_id} if show_heading else {"aria-label": "Simulation setup"}),
+        **{"aria-label": "Simulation setup"},
         children=[
-            html.H2("Simulation setup", id=heading_id, className="simulation-setup-heading") if show_heading else None,
             html.Div(
                 className="simulation-setup-tabs",
                 children=[
@@ -426,7 +421,7 @@ def render_field(section: str, field_spec: FieldSpec):
         return html.Div(
             className="field-block",
             children=[
-                _field_label(field_spec, compact=section == "source"),
+                _field_label(field_spec),
                 html.Div(
                     className="material-field-controls",
                     children=[
@@ -492,7 +487,7 @@ def render_field(section: str, field_spec: FieldSpec):
     return html.Div(
         className="field-block",
         children=[
-            _field_label(field_spec, compact=section == "source"),
+            _field_label(field_spec),
             dcc.Input(
                 id={"kind": "field", "section": section, "name": field_spec.name},
                 type="text",
@@ -508,12 +503,12 @@ def render_field(section: str, field_spec: FieldSpec):
     )
 
 
-def _field_label(field_spec: FieldSpec, *, compact: bool = False):
+def _field_label(field_spec: FieldSpec):
     """Build a field label with a hover/focus tooltip describing accepted syntax."""
     help_text = field_spec.help_text or _build_default_help_text(field_spec)
     return html.Label(
         children=[
-            _format_field_label(field_spec, compact=compact),
+            _format_field_label(field_spec),
             html.Span("?", className="workflow-info-button field-help-icon", title=help_text, tabIndex=0, **{"aria-label": help_text}),
         ],
     )
@@ -538,11 +533,9 @@ def _build_default_help_text(field_spec: FieldSpec) -> str:
     return f"Values are interpreted in {field_spec.unit}."
 
 
-def _format_field_label(field_spec: FieldSpec, *, compact: bool = False) -> str:
+def _format_field_label(field_spec: FieldSpec) -> str:
     """Put the unit beside the label so cards stay compact."""
     if field_spec.unit is None:
         return str(field_spec.label)
-    if compact:
-        symbol = format(field_spec.unit, "~P")
-        return f"{field_spec.label} ({'°' if symbol == 'deg' else symbol})"
-    return f"{field_spec.label} [{field_spec.unit}]"
+    symbol = format(field_spec.unit, "~P")
+    return f"{field_spec.label} ({'°' if symbol == 'deg' else symbol})"

@@ -20,14 +20,14 @@ def build_single_page(plot_settings: dict | None = None, simulation: dict | None
     return html.Div(
         className="tab-content-stack single-tab-content",
         children=[
-            workspace_header("Explore scattering from a single particle", "Configure the source and scatterer to explore nanoparticle Mie scattering, angular patterns, polarization, and fields."),
+            workspace_header("Single scatterer"),
             dcc.Store(id="single-right-sidebar-active", data=None),
             build_setup_toolbar(
                 panel_group_id="single-right-sidebar",
                 tabs=[
                     {"tab_id": "single-tab-source", "panel_id": "single-panel-source", "label": "Source", "color": "yellow", "content": build_source_section()},
                     {"tab_id": "single-tab-scatterer", "panel_id": "single-panel-scatterer", "label": "Scatterer", "color": "blue", "content": build_scatterer_section()},
-                    {"tab_id": "single-tab-plot-options", "panel_id": "single-panel-plot-options", "label": "Plot options", "summary": "Display settings", "color": "purple", "content": build_plot_options_sidebar("single-plot-options-container", initial_plot_options)},
+                    {"tab_id": "single-tab-plot-options", "panel_id": "single-panel-plot-options", "label": "Plot options", "color": "purple", "content": build_plot_options_sidebar("single-plot-options-container", initial_plot_options)},
                 ],
             ),
             html.Section(

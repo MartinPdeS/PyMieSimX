@@ -257,7 +257,7 @@ def sharing_controls(path):
         dcc.Store(id="simulation-link"),
         dcc.Store(id="simulation-copy-status"),
         html.Button([
-            html.Span("Copy link" if path == "/experiment" else "Copy simulation link", className="simulation-copy-label"),
+            html.Span("Copy link", className="simulation-copy-label"),
             html.Span("Copying…", className="simulation-copy-pending-label"),
             html.Span("✓ Copied", className="simulation-copy-success-label"),
             html.Span("Unable to copy", className="simulation-copy-error-label"),

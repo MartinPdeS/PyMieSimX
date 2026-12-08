@@ -414,21 +414,21 @@ body {
 }
 
 .plot-option-control {
-    width: 104px;
-    min-width: 104px;
+    width: 100%;
+    min-width: 0;
     min-height: 34px;
     font-size: .82rem;
 }
 
 html .plot-option-control.dashboard-dropdown {
-    width: 104px;
-    min-width: 104px;
+    width: 100%;
+    min-width: 0;
     height: 38px;
     min-height: 38px;
 }
 
 html .plot-option-control.dashboard-dropdown .Select-control {
-    width: 104px;
+    width: 100%;
     height: 38px;
     min-height: 38px;
 }
@@ -437,7 +437,7 @@ html .plot-option-control.dashboard-dropdown .Select-control {
    keeping their compact values from stretching across the whole grid cell. */
 html .plot-number-control {
     box-sizing: border-box;
-    width: 104px;
+    width: 100%;
     height: 38px;
     min-height: 38px;
     padding: 7px 10px;
@@ -3691,16 +3691,6 @@ html .workflow-card .dashboard-dropdown .Select--single > .Select-control .Selec
     font-size: .95rem;
 }
 
-html .plot-options-card .plot-option-control,
-html .plot-options-card .plot-option-control.dashboard-dropdown,
-html .plot-options-card .plot-option-control.dashboard-dropdown .Select-control {
-    width: 104px !important;
-    min-width: 104px !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    box-sizing: border-box;
-}
-
 .graph-axis-card {
     display: block;
     margin: 0;
@@ -4114,39 +4104,35 @@ html .single-workspace .representation-card {
     }
 }
 
-/* Compact parameter sweep workspace */
-.sweep-title {
-    margin: 0;
-    font-size: 1.65rem;
-    font-weight: 700;
+/* Simulation workspaces share a control width, including partially filled rows. */
+.single-tab-content, .experiment-tab-content, .population-page {
+    --control-width: 14rem;
+    --control-columns: repeat(auto-fill, minmax(min(100%, var(--control-width)), var(--control-width)));
 }
-#page-content:has(.experiment-tab-content)::before { display: none; }
-.experiment-tab-content .simulation-setup { padding: 0; border: 0; background: transparent; }
-.experiment-tab-content .simulation-setup-tab { min-height: 48px; }
-.experiment-tab-content .graph-axis-fields { flex-wrap: wrap; }
-.experiment-tab-content .graph-axis-field {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 0 1 255px;
-    min-width: 0;
-}
-.experiment-tab-content .graph-axis-field label { margin: 0; white-space: nowrap; }
-.experiment-tab-content .graph-axis-control { flex: 1; min-width: 0; }
-.experiment-tab-content .run-feedback:has(#experiment-run-status:empty) { display: none; }
-
-#experiment-stale-status:empty { display: none; }
-#source-type-card {
+.workspace-header { margin: 0; font-size: 1.65rem; font-weight: 700; }
+#page-content:has(.simulation-setup)::before { display: none; }
+.simulation-setup { padding: 0; border: 0; background: transparent; }
+.simulation-setup-tab { min-height: 48px; }
+.simulation-setup-panel .sidebar-section-body,
+.simulation-setup-panel .plot-options-grid,
+.population-setup-fields {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    grid-template-columns: var(--control-columns);
     align-items: start;
     gap: 6px 12px;
+}
+.simulation-setup-panel .sidebar-section-body, .population-setup-fields, .population-model-notes {
     padding: 12px;
 }
-#source-type-card .sidebar-type-selector,
-#source-type-card .field-block {
+.simulation-setup-panel .plot-options-card { padding: 12px; }
+.sidebar-section-body > .panel-body,
+.sidebar-section-body .setup-field-grid { display: contents; }
+
+.simulation-setup-panel .sidebar-type-selector,
+.simulation-setup-panel .field-block,
+.simulation-setup-panel .plot-option-field {
     display: grid;
-    grid-row: span 3;
+    grid-row: span 4;
     grid-template-rows: subgrid;
     align-items: start;
     min-width: 0;
@@ -4155,15 +4141,48 @@ html .single-workspace .representation-card {
     border: 0;
     background: transparent;
 }
-#source-type-card .sidebar-type-label {
+.population-setup-fields > div:has(> .field-block) { display: contents; }
+.simulation-setup-panel .sidebar-type-label,
+.simulation-setup-panel .field-block label,
+.simulation-setup-panel .plot-option-field label {
     margin: 0;
-    font-size: inherit;
+    font-size: .9rem;
+    font-weight: 650;
     letter-spacing: normal;
     text-transform: none;
 }
-#source-type-card .field-input { min-height: 34px; padding-block: 0; border-radius: 6px; }
-#source-type-card .field-error { grid-row: 3; }
-#source-fields, #source-fields > .setup-field-grid { display: contents; }
-#source-fields .field-help-icon { opacity: 0; }
-#source-fields .field-block:hover .field-help-icon,
-#source-fields .field-block:focus-within .field-help-icon { opacity: 1; }
+.simulation-setup-panel .field-input,
+.simulation-setup-panel button.dashboard-dropdown {
+    width: 100% !important;
+    max-width: none;
+    height: 38px !important;
+    min-height: 38px !important;
+    box-sizing: border-box;
+    padding-block: 0 !important;
+    border-radius: 6px !important;
+}
+.simulation-setup-panel .field-help-icon { opacity: 0; }
+.simulation-setup-panel .field-block:hover .field-help-icon,
+.simulation-setup-panel .field-block:focus-within .field-help-icon { opacity: 1; }
+.detector-coupling-alert { grid-column: 1 / -1; order: 1; }
+#experiment-stale-status:empty { display: none; }
+
+.graph-axis-fields { flex-wrap: wrap; }
+.graph-axis-field {
+    display: grid;
+    grid-template-columns: auto minmax(0, var(--control-width));
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+.graph-axis-field label { margin: 0; white-space: nowrap; }
+.graph-axis-field .graph-axis-control { width: 100%; }
+.single-workspace .representation-controls-row { grid-template-columns: var(--control-columns); }
+@media (max-width: 620px) {
+    .simulation-setup-panel .sidebar-section-body,
+    .simulation-setup-panel .plot-options-grid,
+    .population-setup-fields,
+    .single-workspace .representation-controls-row { grid-template-columns: 1fr; }
+    .graph-axis-field { grid-template-columns: 4rem minmax(0, 1fr); }
+}

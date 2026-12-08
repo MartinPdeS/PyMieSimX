@@ -6,12 +6,9 @@ from collections.abc import Sequence
 from dash import html
 
 
-def workspace_header(title: str, description: str):
-    """Build the same compact introduction card for each simulation workspace."""
-    return html.Section(className="page-hero workspace-header", children=[
-        html.P(title, className="eyebrow"),
-        html.P(description, className="hero-text workspace-intro"),
-    ])
+def workspace_header(title: str):
+    """Build the heading shared by simulation workspaces."""
+    return html.H1(title, className="workspace-header")
 
 
 class Card:
