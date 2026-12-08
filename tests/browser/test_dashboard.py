@@ -325,6 +325,16 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     groups = dash_duo.driver.execute_script("return document.querySelector('#result-graph .js-plotly-plot').data.map(trace => trace.legendgroup)")
     assert set(groups) == {"Qsca", "Qabs", "Qext"}
 
+    click_control(selector="#experiment-tab-source")
+    _scroll_to_clickable(dash_duo, input_element).click()
+    input_element.clear()
+    input_element.send_keys("650", Keys.ENTER)
+    click_control(selector="#experiment-tab-source")
+    dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
+    assert not dash_duo.driver.find_elements("css selector", "#experiment-stale-status")
+    assert dash_duo.find_element("#export-csv").is_enabled()
+    dash_duo.wait_for_element("#result-graph .scatterlayer .trace")
+
     click_control(selector="#sidebar-link-single")
     dash_duo.wait_for_element("#single-graph .plotly")
     dash_duo.wait_for_element("#export-single-csv")

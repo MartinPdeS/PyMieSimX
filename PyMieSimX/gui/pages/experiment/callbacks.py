@@ -112,31 +112,3 @@ def register_scan_callbacks(*, app: Dash) -> None:
             return no_update, no_update, True, False, status_banner("warning", "Run cancelled. Click Run to start another sweep.")
         LOGGER.warning("Experiment job failed job_id=%s error=%s", snapshot["job_id"], snapshot["error"])
         return no_update, no_update, True, False, status_banner("error", f"Run failed: {snapshot['error'] or 'An unexpected computation error occurred.'}")
-
-    @app.callback(
-        Output("experiment-stale-status", "children"),
-        Input("source-type", "value"),
-        Input({"kind": "field", "section": "source", "name": ALL}, "value"),
-        Input("scatterer-type", "value"),
-        Input({"kind": "field", "section": "scatterer", "name": ALL}, "value"),
-        Input("detector-type", "value"),
-        Input({"kind": "field", "section": "detector", "name": ALL}, "value"),
-        Input("measure-select", "value"),
-        Input("experiment-result", "data"),
-        State({"kind": "field", "section": "source", "name": ALL}, "id"),
-        State({"kind": "field", "section": "scatterer", "name": ALL}, "id"),
-        State({"kind": "field", "section": "detector", "name": ALL}, "id"),
-    )
-    def _show_stale_result(source, source_values, scatterer, scatterer_values, detector, detector_values,
-                           measure, result, source_ids, scatterer_ids, detector_ids):
-        submitted = (result or {}).get("submitted_inputs")
-        if submitted is None:
-            return None
-        current = [
-            source, _pair_ids_with_values(source_ids, source_values),
-            scatterer, _pair_ids_with_values(scatterer_ids, scatterer_values),
-            detector, _pair_ids_with_values(detector_ids, detector_values), measure,
-        ]
-        if current != submitted:
-            return status_banner("warning", "From previous run. The plot and CSV reflect the inputs used for that sweep.")
-        return None
