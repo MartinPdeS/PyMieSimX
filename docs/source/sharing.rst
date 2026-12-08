@@ -1,8 +1,8 @@
 Sharing simulations
 ===================
 
-Use **Copy simulation link** in Single scatterer, Parameter scan, or Ensemble
-optics to share the current setup. A link contains the configuration, sweep
+Use **Copy link** in Parameter scan or **Copy simulation link** in Single
+scatterer and Ensemble optics to share the current setup. A link contains the configuration, sweep
 ranges, selected measures, and plot settings; it does not contain a snapshot of
 the computed result.
 

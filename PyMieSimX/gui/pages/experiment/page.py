@@ -4,7 +4,6 @@
 from dash import dcc, html
 
 from PyMieSimX.gui.components.run_toolbar import run_toolbar
-from PyMieSimX.gui.components.cards import workspace_header
 
 from PyMieSimX.gui.layout import PLOT_CONFIG, _plot_options_card, _x_axis_card, build_plot_options_sidebar, build_setup_toolbar
 
@@ -20,15 +19,16 @@ def build_experiment_page(default_measure_options: list[str], plot_settings: dic
     return html.Div(
         className="tab-content-stack experiment-tab-content",
         children=[
-            workspace_header("Compare scattering across a parameter sweep", "Run a Mie parameter sweep across source, scatterer, and detector settings. Compare scattering measures and export the results as CSV."),
+            html.H1("Parameter sweep", className="workspace-header sweep-title"),
             dcc.Store(id="experiment-right-sidebar-active", data=None),
             build_setup_toolbar(
                 panel_group_id="experiment-right-sidebar",
+                show_heading=False,
                 tabs=[
                     {"tab_id": "experiment-tab-source", "panel_id": "experiment-panel-source", "label": "Source", "color": "yellow", "content": build_source_section()},
                     {"tab_id": "experiment-tab-scatterer", "panel_id": "experiment-panel-scatterer", "label": "Scatterer", "color": "blue", "content": build_scatterer_section()},
                     {"tab_id": "experiment-tab-detector", "panel_id": "experiment-panel-detector", "label": "Detector", "color": "cyan", "content": build_detector_section()},
-                    {"tab_id": "experiment-tab-plot-options", "panel_id": "experiment-panel-plot-options", "label": "Plot options", "summary": "Display settings", "color": "purple", "content": build_plot_options_sidebar("experiment-plot-options-container", initial_plot_options)},
+                    {"tab_id": "experiment-tab-plot-options", "panel_id": "experiment-panel-plot-options", "label": "Plot options", "color": "purple", "content": build_plot_options_sidebar("experiment-plot-options-container", initial_plot_options)},
                 ],
             ),
             html.Section(

@@ -19,7 +19,7 @@ def build_detector_section():
 
 
 def _build_section(selector_id, fields_id, choices, default, color, detector=False):
-    options = [{"label": "No detector" if detector and key == "None" else key.replace("Set", ""), "value": key} for key in choices]
+    options = [{"label": "Plane wave" if key == "PlaneWaveSet" else key.replace("Set", ""), "value": key} for key in choices]
     persistence_key = "parameter-sweep-detector-default-v3" if detector else "parameter-sweep-defaults-v2"
     detector_alert = (
         html.Div(

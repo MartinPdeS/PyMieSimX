@@ -28,7 +28,7 @@ def run_toolbar(*, path: str, export_id: str, status_id: str) -> html.Div:
             sharing_controls(path),
         ]),
         html.Div(className="run-feedback", role="status", children=[
-            html.Div("Ready to run", id=status_id),
+            html.Div(None if path == "/experiment" else "Ready to run", id=status_id),
             html.Span("Running…", className="run-busy-message", hidden=True),
         ]),
     ])

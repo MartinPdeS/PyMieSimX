@@ -130,7 +130,7 @@ def build_plot_options_sidebar(container_id: str, initial_card):
     return html.Div(id=container_id, children=[initial_card])
 
 
-def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict]):
+def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict], show_heading: bool = True):
     """Build horizontal setup controls with inline, initially collapsed panels.
 
     Parameters
@@ -140,6 +140,8 @@ def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict]):
     tabs : list of dict
         Each entry supplies tab_id, panel_id, label, color, and content.
         Static summaries can be supplied with the optional summary key.
+    show_heading : bool
+        Display the setup heading above the tabs.
 
     Returns
     -------
@@ -149,9 +151,9 @@ def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict]):
     heading_id = f"{panel_group_id}-heading"
     return html.Section(
         className="simulation-setup",
-        **{"aria-labelledby": heading_id},
+        **({"aria-labelledby": heading_id} if show_heading else {"aria-label": "Simulation setup"}),
         children=[
-            html.H2("Simulation setup", id=heading_id, className="simulation-setup-heading"),
+            html.H2("Simulation setup", id=heading_id, className="simulation-setup-heading") if show_heading else None,
             html.Div(
                 className="simulation-setup-tabs",
                 children=[
@@ -197,7 +199,6 @@ def _x_axis_card(default_measure_options: list[str]):
     return html.Section(
         className="graph-axis-card",
         children=[
-            html.Div("Graph axes", className="graph-axis-title"),
             html.Div(
                 className="graph-axis-fields",
                 children=[
@@ -221,7 +222,7 @@ def _x_axis_card(default_measure_options: list[str]):
                     html.Div(
                         className="graph-axis-field",
                         children=[
-                            html.Label("Measures", htmlFor="measure-select"),
+                            html.Label("Measure", htmlFor="measure-select"),
                             dcc.Dropdown(
                                 id="measure-select",
                                 className="dashboard-dropdown graph-axis-control",
@@ -425,7 +426,7 @@ def render_field(section: str, field_spec: FieldSpec):
         return html.Div(
             className="field-block",
             children=[
-                _field_label(field_spec),
+                _field_label(field_spec, compact=section == "source"),
                 html.Div(
                     className="material-field-controls",
                     children=[
@@ -491,7 +492,7 @@ def render_field(section: str, field_spec: FieldSpec):
     return html.Div(
         className="field-block",
         children=[
-            _field_label(field_spec),
+            _field_label(field_spec, compact=section == "source"),
             dcc.Input(
                 id={"kind": "field", "section": section, "name": field_spec.name},
                 type="text",
@@ -507,12 +508,12 @@ def render_field(section: str, field_spec: FieldSpec):
     )
 
 
-def _field_label(field_spec: FieldSpec):
+def _field_label(field_spec: FieldSpec, *, compact: bool = False):
     """Build a field label with a hover/focus tooltip describing accepted syntax."""
     help_text = field_spec.help_text or _build_default_help_text(field_spec)
     return html.Label(
         children=[
-            _format_field_label(field_spec),
+            _format_field_label(field_spec, compact=compact),
             html.Span("?", className="workflow-info-button field-help-icon", title=help_text, tabIndex=0, **{"aria-label": help_text}),
         ],
     )
@@ -537,8 +538,11 @@ def _build_default_help_text(field_spec: FieldSpec) -> str:
     return f"Values are interpreted in {field_spec.unit}."
 
 
-def _format_field_label(field_spec: FieldSpec) -> str:
+def _format_field_label(field_spec: FieldSpec, *, compact: bool = False) -> str:
     """Put the unit beside the label so cards stay compact."""
     if field_spec.unit is None:
         return str(field_spec.label)
+    if compact:
+        symbol = format(field_spec.unit, "~P")
+        return f"{field_spec.label} ({'°' if symbol == 'deg' else symbol})"
     return f"{field_spec.label} [{field_spec.unit}]"

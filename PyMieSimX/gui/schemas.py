@@ -29,13 +29,13 @@ POPULATION_OPTICAL_FIELDS = (
 SOURCE_FIELDS = {
     "GaussianSet": (
         FieldSpec("wavelength", "Wavelength", "quantity", "600:1000:150", ureg.nanometer, help_text="Use a single value, comma-separated values, or start:end:count."),
-        FieldSpec("polarization", "Polarization Angles", "polarization", "0,90", ureg.degree, help_text="Angles in degrees used to build a PolarizationSet."),
+        FieldSpec("polarization", "Polarization", "polarization", "0,90", ureg.degree, help_text="Angles in degrees used to build a PolarizationSet."),
         FieldSpec("optical_power", "Optical Power", "quantity", "1e-3", ureg.watt),
         FieldSpec("numerical_aperture", "Numerical Aperture", "numeric", "0.2"),
     ),
     "PlaneWaveSet": (
         FieldSpec("wavelength", "Wavelength", "quantity", "400:1000:350", ureg.nanometer),
-        FieldSpec("polarization", "Polarization Angles", "polarization", "0", ureg.degree),
+        FieldSpec("polarization", "Polarization", "polarization", "0", ureg.degree),
         FieldSpec("amplitude", "Amplitude", "quantity", "1", ureg.volt / ureg.meter),
     ),
 }

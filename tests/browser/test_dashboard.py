@@ -64,7 +64,11 @@ def test_workspace_cards_and_action_buttons_align_across_pages(dash_duo, viewpor
             assert tab["height"] >= 44
             assert tab["writingMode"] == "horizontal-tb"
             assert tab["expanded"] == "false"
-        geometries.append(geometry)
+        if route == "experiment":
+            assert dash_duo.find_element(".workspace-header").text == "Parameter sweep"
+            assert geometry["height"] < geometries[0]["height"]
+        else:
+            geometries.append(geometry)
     for geometry in geometries[1:]:
         assert geometry["top"] == pytest.approx(geometries[0]["top"], abs=1)
         assert geometry["height"] == pytest.approx(geometries[0]["height"], abs=1)
@@ -83,6 +87,9 @@ def test_setup_summary_tracks_the_selected_source(dash_duo):
     dash_duo.find_element("#experiment-tab-source").click()
     dash_duo.wait_for_element("#experiment-tab-source[aria-expanded='true']")
     dash_duo.wait_for_element("#source-type")
+    controls = dash_duo.find_elements("#source-type, #source-fields .field-input")
+    assert len(controls) == 4
+    assert max(control.rect["y"] for control in controls) - min(control.rect["y"] for control in controls) <= 2
     dash_duo.select_dcc_dropdown("#source-type", "Gaussian")
     dash_duo.wait_for_text_to_equal("#experiment-tab-source-summary", "Gaussian")
     dash_duo.find_element("#experiment-tab-scatterer").click()
@@ -153,10 +160,10 @@ def test_page_metadata_tracks_navigation_and_direct_visits(dash_duo):
     for route, label in (("single", "Single Scatterer"), ("experiment", "Parameter Scan")):
         dash_duo.wait_for_text_to_equal(f"#sidebar-link-{route}", label)
         dash_duo.find_element(f"#sidebar-link-{route}").click()
-        dash_duo.wait_for_element(".workspace-intro")
+        dash_duo.wait_for_element(".workspace-header")
         wait_for_metadata(f"/{route}")
         dash_duo.driver.refresh()
-        dash_duo.wait_for_element(".workspace-intro")
+        dash_duo.wait_for_element(".workspace-header")
         wait_for_metadata(f"/{route}")
 
     dash_duo.find_element("#sidebar-link-home").click()
@@ -273,7 +280,7 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     click_control(selector="#sidebar-link-experiment")
     dash_duo.wait_for_element("#result-graph")
     dash_duo.wait_for_element("#export-csv")
-    dash_duo.wait_for_text_to_equal("#experiment-run-status", "Ready to run")
+    dash_duo.wait_for_text_to_equal("#experiment-run-status", "")
     click_control(selector="#experiment-tab-source")
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
     field = dash_duo.wait_for_element("#source-fields .field-input")
@@ -621,7 +628,7 @@ def _copy_shared_link(dash_duo):
     assert "?simulation=" in link
     assert not dash_duo.driver.find_elements("css selector", "#simulation-share-link")
     assert not dash_duo.driver.find_elements("css selector", "#simulation-share-feedback, #simulation-link-fallback")
-    dash_duo.wait_for_text_to_equal("#simulation-clipboard", "Copy simulation link")
+    dash_duo.wait_for_text_to_equal("#simulation-clipboard", "Copy link" if "/experiment" in link else "Copy simulation link")
     return link
 
 

@@ -7,7 +7,7 @@ introduction: |
   * **Parameter Scan** sweeps source, scatterer, or detector parameters and compares the resulting measures.
   * **Ensemble Optics** averages optical properties over a dilute population of spheres with a chosen size distribution and concentration.
 
-  Export results as CSV or use **Copy simulation link** to share the setup.
+  Export results as CSV or copy a link to share the setup.
   Opening a shared link reruns it with the receiving installation's solver and material data.
 
   To run locally after installation, launch ``pymiesimx``. The first launch downloads
