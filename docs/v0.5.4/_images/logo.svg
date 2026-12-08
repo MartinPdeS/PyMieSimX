@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="665" height="192" viewBox="0 0 665 192" role="img" aria-labelledby="title desc">
+  <title id="title">PyMieSimX</title>
+  <desc id="desc">Light Scattering Simulation</desc>
+  <text x="24" y="123" fill="#292929" font-family="Avenir Next, Arial, Helvetica, sans-serif" font-size="110" font-weight="700" letter-spacing="-3">PyMieSim</text>
+  <g transform="translate(532 29) scale(1.38)"><path d="M8 6h12l52 68H60Z" fill="#326bff"/><path d="M60 6h12L48 36l-7-9ZM32 44l7 9-19 21H8Z" fill="#12c4d5"/></g>
+  <text x="332.5" y="166" text-anchor="middle" fill="#586f85" font-family="Avenir Next, Arial, Helvetica, sans-serif" font-size="30">Light Scattering Simulation</text>
+  <path d="M90 174H575" stroke="#586f85" stroke-width="1.6"/>
+</svg>
