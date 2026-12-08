@@ -414,8 +414,7 @@ def test_population_optics_preview_validation_compute_and_export(dash_duo, viewp
     assert dash_duo.driver.execute_script("return window.innerWidth") == viewport[0]
     dash_duo.start_server(create_dash_app())
     dash_duo.find_element("#sidebar-link-population").click()
-    header = dash_duo.wait_for_element(".population-page .page-hero")
-    assert "Ensemble Optics" not in header.text
+    dash_duo.wait_for_text_to_equal(".population-page h1", "Ensemble optics")
     dash_duo.wait_for_element("#population-preview .barlayer .trace")
     assert dash_duo.find_element("#population-export").get_attribute("disabled")
     assert dash_duo.find_elements("#measure-select") == []
@@ -527,7 +526,7 @@ def test_home_ensemble_card_and_scientific_workspace_names(dash_duo, viewport):
     link.click()
     dash_duo.wait_for_element("#population-preview .barlayer .trace")
     dash_duo.wait_for_contains_class("#sidebar-link-population", "active")
-    assert "Ensemble Optics" not in dash_duo.find_element(".population-page .page-hero").text
+    dash_duo.wait_for_text_to_equal(".population-page h1", "Ensemble optics")
     assert dash_duo.get_logs() == []
 
 
