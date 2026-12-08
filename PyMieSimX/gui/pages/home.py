@@ -76,7 +76,7 @@ def build_home_page(*, home_visits: int | float | None = None):
                         title="Single Scatterer",
                         description="Explore the angular scattering and polarization of one particle.",
                         href="/single",
-                        preview=html.Img(src="/assets/home-spf-radial.gif", alt="Rotating scattering phase function", className="home-workflow-figure"),
+                        preview=html.Img(src="/assets/home-spf-radial.webp", alt="Rotating scattering phase function", className="home-workflow-figure"),
                     ),
                     _capability_card(
                         title="Parameter Scan",

@@ -491,6 +491,9 @@ def test_home_ensemble_card_and_scientific_workspace_names(dash_duo, viewport):
     for route, title in (("single", "Single Scatterer"), ("experiment", "Parameter Scan"), ("population", "Ensemble Optics")):
         dash_duo.wait_for_text_to_equal(f"#sidebar-link-{route}", title)
         dash_duo.wait_for_text_to_equal(f"#home-workflow-{route} h2", title)
+    phase_preview = dash_duo.find_element("#home-workflow-single img")
+    assert phase_preview.get_attribute("src").endswith("/assets/home-spf-radial.webp")
+    WebDriverWait(dash_duo.driver, 10).until(lambda driver: phase_preview.get_property("naturalWidth") > 0)
     card = dash_duo.find_element("#home-workflow-population")
     assert "albedo" in card.text
     assert "concentration" in card.text

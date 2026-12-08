@@ -1,12 +1,12 @@
 """Generate the animated SPF preview used on the home page."""
 
-from matplotlib.animation import FuncAnimation, PillowWriter
 from pathlib import Path
 
 import numpy as np
 import matplotlib
 from matplotlib import cm
 from matplotlib.colors import Normalize
+from PIL import Image
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from PyMieSimX.gui.computation import build_single_figure
 
 
-OUTPUT_PATH = Path(__file__).parents[1] / "PyMieSimX" / "gui" / "assets" / "home-spf-radial.gif"
+OUTPUT_PATH = Path(__file__).parents[1] / "PyMieSimX" / "gui" / "assets" / "home-spf-radial.webp"
 CAMERA_ELEVATION = 18
 FRAME_COUNT = 48
 
@@ -51,11 +51,10 @@ def main() -> None:
     y_values = sphere_y * radius
     z_values = sphere_z * radius
     surface_colors = cm.viridis(Normalize(vmin=lower, vmax=upper)(values))
-    background_color = "#f5f8fc"
 
-    output = plt.figure(figsize=(5.5, 5.5), dpi=110, facecolor=background_color)
+    output = plt.figure(figsize=(5.5, 5.5), dpi=110, facecolor="none")
     axes = output.add_subplot(111, projection="3d")
-    axes.set_facecolor(background_color)
+    axes.set_facecolor("none")
     axes.plot_surface(
         x_values,
         y_values,
@@ -81,17 +80,22 @@ def main() -> None:
     axes.set_axis_off()
     output.subplots_adjust(left=0, right=1, bottom=0, top=1)
 
-    def rotate(frame: int):
+    frames = []
+    for frame in range(FRAME_COUNT):
         angle = 2.0 * np.pi * frame / FRAME_COUNT
         elevation = CAMERA_ELEVATION + 12.0 * np.sin(angle)
         axes.view_init(elev=elevation, azim=360.0 * frame / FRAME_COUNT)
-        return (axes,)
+        output.canvas.draw()
+        frames.append(Image.fromarray(np.asarray(output.canvas.buffer_rgba()).copy()))
 
-    animation = FuncAnimation(output, rotate, frames=FRAME_COUNT, interval=1000 / 24, blit=False)
-    animation.save(
+    frames[0].save(
         OUTPUT_PATH,
-        writer=PillowWriter(fps=24),
-        savefig_kwargs={"facecolor": background_color},
+        save_all=True,
+        append_images=frames[1:],
+        duration=40,
+        loop=0,
+        quality=90,
+        method=5,
     )
     plt.close(output)
 
