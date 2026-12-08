@@ -5,11 +5,17 @@ PyMieSimX
    :alt: PyMieSimX
    :align: center
    :width: 520px
+   :class: only-light
 
-PyMieSimX is a Dash interface for configuring and exploring
-`PyMieSim <https://martinpdes.github.io/PyMieSim/>`_ scattering simulations.
-Use the web interface for interactive work, or call the lightweight Python API
-from scripts and notebooks.
+.. image:: _static/logo-dark.svg
+   :alt: PyMieSimX
+   :align: center
+   :width: 520px
+   :class: only-dark
+
+Configure and explore `PyMieSim <https://martinpdes.github.io/PyMieSim/>`_
+scattering simulations in the Dash interface, or call the lightweight Python
+API from scripts and notebooks.
 
 .. grid:: 1 2 3 3
    :gutter: 2
@@ -18,7 +24,7 @@ from scripts and notebooks.
       :link: getting_started
       :link-type: doc
 
-      Install PyMieSimX and start exploring simulations.
+      Install the package and start exploring simulations.
 
    .. grid-item-card:: How it works
       :link: how_it_works
@@ -64,6 +70,5 @@ Key features
   CSV files.
 * Use the same calculations without starting Dash through the Python API.
 
-The scientific solver and material catalogue are provided by PyMieSim and
-PyOptik. PyMieSimX focuses on the user interface, validation, plotting, and
-export workflows around them.
+PyMieSim provides the scientific solver, and PyOptik provides the material
+catalogue. The interface handles input validation, plotting, and export.

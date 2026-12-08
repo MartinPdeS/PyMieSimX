@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>PyMieSimX &#8212; PyMieSimX 0.5.2 documentation</title>
+    <title>PyMieSimX &#8212; PyMieSimX 0.5.3 documentation</title>
   
   
   
@@ -34,6 +34,7 @@
     <link rel="stylesheet" type="text/css" href="_static/default.css" />
     <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=cb7b8a55" />
     <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=51269e3d" />
+    <link rel="stylesheet" type="text/css" href="_static/pymiesimx.css?v=f079a57d" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -41,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=f909c4a4"></script>
+    <script src="_static/documentation_options.js?v=5049b0c2"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +50,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.2" />
+  <meta name="docsearch:version" content="0.5.3" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -73,7 +74,7 @@
     
     <body data-default-mode="auto"
           data-mpd-layout="home"
-          data-mpd-single-logo>
+          >
   
 
   
@@ -156,11 +157,9 @@
       
     
     
-    <img src="_static/logo.svg" class="logo__image only-light" alt=""/>
-    <img src="_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+    <img src="_static/logo.svg" class="logo__image only-light" alt="PyMieSimX home"/>
+    <img src="_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="PyMieSimX home"/>
   
-  
-    <p class="title logo__title">PyMieSimX</p>
   
 </a></div>
     
@@ -542,12 +541,13 @@
                   
   <section id="pymiesimx">
 <h1>PyMieSimX<a class="headerlink" href="#pymiesimx" title="Link to this heading">#</a></h1>
-<a class="reference internal image-reference" href="_images/logo.svg"><img alt="PyMieSimX" class="align-center" src="_images/logo.svg" style="width: 520px;" />
+<a class="only-light reference internal image-reference" href="_images/logo.svg"><img alt="PyMieSimX" class="align-center only-light" src="_images/logo.svg" style="width: 520px;" />
 </a>
-<p>PyMieSimX is a Dash interface for configuring and exploring
-<a class="reference external" href="https://martinpdes.github.io/PyMieSim/">PyMieSim</a> scattering simulations.
-Use the web interface for interactive work, or call the lightweight Python API
-from scripts and notebooks.</p>
+<a class="only-dark reference internal image-reference" href="_images/logo-dark.svg"><img alt="PyMieSimX" class="align-center only-dark" src="_images/logo-dark.svg" style="width: 520px;" />
+</a>
+<p>Configure and explore <a class="reference external" href="https://martinpdes.github.io/PyMieSim/">PyMieSim</a>
+scattering simulations in the Dash interface, or call the lightweight Python
+API from scripts and notebooks.</p>
 <div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
 <div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-2 sd-row-cols-md-3 sd-row-cols-lg-3 sd-g-2 sd-g-xs-2 sd-g-sm-2 sd-g-md-2 sd-g-lg-2 docutils">
 <div class="sd-col sd-d-flex-row docutils">
@@ -555,7 +555,7 @@ from scripts and notebooks.</p>
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
 Getting started</div>
-<p class="sd-card-text">Install PyMieSimX and start exploring simulations.</p>
+<p class="sd-card-text">Install the package and start exploring simulations.</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="getting_started.html"><span class="doc">Getting started</span></a></div>
 </div>
@@ -608,9 +608,8 @@ Project</div>
 CSV files.</p></li>
 <li><p>Use the same calculations without starting Dash through the Python API.</p></li>
 </ul>
-<p>The scientific solver and material catalogue are provided by PyMieSim and
-PyOptik. PyMieSimX focuses on the user interface, validation, plotting, and
-export workflows around them.</p>
+<p>PyMieSim provides the scientific solver, and PyOptik provides the material
+catalogue. The interface handles input validation, plotting, and export.</p>
 </section>
 </section>
 
