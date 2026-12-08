@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 from io import StringIO
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.keys import Keys
 from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.support.ui import WebDriverWait
@@ -501,8 +502,24 @@ def test_home_ensemble_card_and_scientific_workspace_names(dash_duo, viewport):
         dash_duo.wait_for_text_to_equal(f"#sidebar-link-{route}", title)
         dash_duo.wait_for_text_to_equal(f"#home-workflow-{route} h2", title)
     phase_preview = dash_duo.find_element("#home-workflow-single img")
-    assert phase_preview.get_attribute("src").endswith("/assets/home-spf-radial.webp")
+    assert phase_preview.get_attribute("src").endswith("/assets/home-spf-rest.webp")
     WebDriverWait(dash_duo.driver, 10).until(lambda driver: phase_preview.get_property("naturalWidth") > 0)
+    if viewport[0] > 500:
+        pointer = ActionChains(dash_duo.driver)
+        pointer.move_to_element(phase_preview).perform()
+        WebDriverWait(dash_duo.driver, 5).until(lambda _: phase_preview.get_attribute("src").endswith("home-spf-radial.webp"))
+        for route, shape in (("experiment", "circle"), ("population", "polygon")):
+            tile = dash_duo.find_element(f"#home-workflow-{route}")
+            pointer.move_to_element(tile).perform()
+            dash_duo.wait_for_element(f"#home-workflow-{route} .home-graph-motion {shape}")
+        pointer.move_to_element(dash_duo.find_element("h1")).perform()
+        assert phase_preview.get_attribute("src").endswith("home-spf-rest.webp")
+        dash_duo.driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {
+            "features": [{"name": "prefers-reduced-motion", "value": "reduce"}],
+        })
+        pointer.move_to_element(phase_preview).perform()
+        assert phase_preview.get_attribute("src").endswith("home-spf-rest.webp")
+        dash_duo.driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {"features": []})
     card = dash_duo.find_element("#home-workflow-population")
     assert "albedo" in card.text
     assert "concentration" in card.text

@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib
 from matplotlib import cm
 from matplotlib.colors import Normalize
-from PIL import Image
+from PIL import Image, ImageDraw
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -16,7 +16,7 @@ from PyMieSimX.gui.computation import build_single_figure
 
 OUTPUT_PATH = Path(__file__).parents[1] / "PyMieSimX" / "gui" / "assets" / "home-spf-radial.webp"
 CAMERA_ELEVATION = 18
-FRAME_COUNT = 48
+FRAME_COUNT = 49
 
 
 def main() -> None:
@@ -82,21 +82,26 @@ def main() -> None:
 
     frames = []
     for frame in range(FRAME_COUNT):
-        angle = 2.0 * np.pi * frame / FRAME_COUNT
-        elevation = CAMERA_ELEVATION + 12.0 * np.sin(angle)
-        axes.view_init(elev=elevation, azim=360.0 * frame / FRAME_COUNT)
+        progress = np.sin(np.pi * frame / (FRAME_COUNT - 1)) ** 2
+        azimuth = 30 + 52.5 * progress
+        elevation = CAMERA_ELEVATION + 12 * np.sin(np.deg2rad(azimuth))
+        axes.view_init(elev=elevation, azim=azimuth)
         output.canvas.draw()
-        frames.append(Image.fromarray(np.asarray(output.canvas.buffer_rgba()).copy()))
+        surface = Image.fromarray(np.asarray(output.canvas.buffer_rgba()).copy())
+        surface = surface.crop((125, 90, 497, 462))
+        side = round(322 * (1 + 0.045 * progress))
+        surface = surface.resize((side, side), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGBA", (440, 380))
+        orbit = np.linspace(0, 2 * np.pi, 240)
+        draw = ImageDraw.Draw(canvas)
+        draw.line(list(zip(220 + 185 * np.cos(orbit), 223 + 29 * np.sin(orbit) - 22 * np.cos(orbit))),
+                  fill="#bfced8", width=2)
+        canvas.alpha_composite(surface, ((440 - side) // 2, (380 - side) // 2))
+        frames.append(canvas)
 
-    frames[0].save(
-        OUTPUT_PATH,
-        save_all=True,
-        append_images=frames[1:],
-        duration=40,
-        loop=0,
-        quality=90,
-        method=5,
-    )
+    frames[0].save(OUTPUT_PATH.with_name("home-spf-rest.webp"), lossless=True)
+    frames[0].save(OUTPUT_PATH, save_all=True, append_images=frames[1:], duration=40,
+                   loop=1, quality=90, method=5)
     plt.close(output)
 
 
