@@ -47,7 +47,7 @@ test:
   imports:
     - PyMieSimX
   requires:
-    - martinpdes::martinpdes-maintenance-testing 0.2.4
+    - martinpdes::martinpdes-maintenance-testing
   commands:
     - pymiesimx --help
     - python -m pytest --config-file=./pytest.ini
