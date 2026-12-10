@@ -169,7 +169,7 @@
 
     document.addEventListener("pointermove", event => {
         if (!canRotate.matches || event.pointerType !== "mouse" || !active?.mesh) return;
-        const banner = event.target.closest?.(".home-page-hero");
+        const banner = event.target.closest?.(".home-hero-main");
         if (!banner) return;
         const bounds = banner.getBoundingClientRect();
         active.returning = false;
@@ -192,7 +192,7 @@
     }
 
     document.addEventListener("pointerout", event => {
-        const banner = event.target.closest?.(".home-page-hero");
+        const banner = event.target.closest?.(".home-hero-main");
         if (banner && !banner.contains(event.relatedTarget)) resetRotation();
     });
     canRotate.addEventListener("change", resetRotation);

@@ -3891,13 +3891,21 @@ html .single-workspace .representation-card {
     position: relative;
     isolation: isolate;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     min-height: clamp(21rem, 32vw, 29rem);
     overflow: hidden;
-    padding: clamp(1.5rem, 4vw, 4rem);
     border-radius: 1.1rem;
     background: #041223;
     color: #fff;
+}
+
+.home-hero-main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 4rem);
 }
 
 .home-hero-copy {
@@ -3976,60 +3984,51 @@ html .home-page-hero .hero-text {
 
 .home-hero-actions {
     display: flex;
+    justify-content: flex-end;
     align-items: center;
     flex-wrap: wrap;
-    gap: 18px;
-}
-
-.home-resource-links {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: .55rem 1.15rem;
-    padding-top: .9rem;
-    border-top: 1px solid var(--line);
-    font-size: .9rem;
-}
-
-.home-resource-links a {
-    color: var(--bs-body-color, var(--ink));
-    text-decoration: underline;
-    text-underline-offset: .15em;
+    gap: .55rem 1rem;
+    padding: .5rem clamp(1.35rem, 4vw, 2.5rem);
+    border-top: 1px solid #39618b;
+    background: #102640;
 }
 
 .home-visit-metric {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding-right: 26px;
-    border-right: 1px solid #e5e7eb;
+    align-items: center;
+    gap: .45rem;
+    color: #c4d9ec;
+    font-size: .82rem;
 }
 
 .home-visit-value {
-    font-size: 1.9rem;
+    color: #fff;
+    font-size: 1.12rem;
     font-weight: 750;
-    line-height: 1.2;
-    letter-spacing: -.04em;
     font-variant-numeric: tabular-nums;
 }
 
-.home-visit-label {
-    font-size: .75rem;
-    opacity: .6;
+.home-small-icon {
+    display: inline-block;
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    mask: var(--home-icon-mask) center / contain no-repeat;
 }
 
 .home-support-actions {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: .55rem;
 }
 
 .home-support-button {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    min-height: 42px;
-    padding: 8px 13px;
+    gap: .4rem;
+    min-height: 36px;
+    padding: .35rem .65rem;
     border: 1px solid #e8d6ad;
     border-radius: 10px;
     background: #fcf5e7;
@@ -4050,15 +4049,15 @@ html .home-page-hero .hero-text {
 }
 
 .home-star-button {
-    background: #fff;
-    border-color: #e5e7eb;
-    color: #343b46;
+    background: #21456b;
+    border-color: #7094bb;
+    color: #f3f8ff;
 }
 
 .home-star-button:hover {
-    background: #f5f6f8;
-    border-color: #cbd0d8;
-    color: #343b46;
+    background: #2a537f;
+    border-color: #9ab8d6;
+    color: #fff;
 }
 
 .home-support-button:focus-visible {
@@ -4070,8 +4069,8 @@ html .home-page-hero .hero-text {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    font-size: 1.15rem;
+    width: 1rem;
+    font-size: 1rem;
     line-height: 1;
 }
 
@@ -4084,10 +4083,36 @@ html .home-page-hero .hero-text {
     opacity: .45;
 }
 
+.home-visit-metric {
+    margin-right: auto;
+}
+
+.home-resource-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .55rem 1.15rem;
+    padding-top: .9rem;
+    border-top: 1px solid var(--line);
+    font-size: .9rem;
+}
+
+.home-resource-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--bs-body-color, var(--ink));
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
 @media (max-width: 575px) {
     .home-page-hero {
-        align-items: flex-start;
         min-height: 0;
+    }
+
+    .home-hero-main {
+        align-items: flex-start;
         padding: 1.8rem 1.35rem 9rem;
     }
 
@@ -4104,22 +4129,16 @@ html .home-page-hero .hero-text {
     }
 
     .home-hero-actions {
-        justify-content: space-between;
-        width: 100%;
-        margin-left: 0;
-        gap: 18px;
+        padding-inline: .75rem;
     }
 
-    .home-visit-metric {
-        border-right: 0;
-        padding-right: 0;
-        flex-direction: row;
-        align-items: baseline;
-        gap: 10px;
+    .home-support-button {
+        min-height: 44px;
+        padding-inline: .55rem;
     }
 
-    .home-support-actions {
-        width: 100%;
+    .home-support-arrow {
+        display: none;
     }
 }
 

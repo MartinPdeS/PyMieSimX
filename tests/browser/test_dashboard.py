@@ -256,28 +256,29 @@ def test_examples_cards_open_all_simulations_and_run_automatically(dash_duo, vie
 
 
 @pytest.mark.parametrize("viewport", [(1440, 1000), (390, 844)], ids=["desktop", "mobile"])
-def test_home_star_button_below_support_developer(dash_duo, viewport):
+def test_home_project_actions_inside_banner(dash_duo, viewport):
     dash_duo.driver.set_window_size(*viewport)
+    if viewport[0] < 500:
+        dash_duo.driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+            "width": viewport[0], "height": viewport[1], "deviceScaleFactor": 1, "mobile": False,
+        })
     dash_duo.start_server(create_dash_app())
-    support = dash_duo.wait_for_element("#home-support-developer")
-    star = dash_duo.wait_for_element("#home-star-repository")
+    support = dash_duo.wait_for_element(".home-page-hero .home-hero-actions #home-support-developer")
+    star = dash_duo.wait_for_element(".home-page-hero .home-hero-actions #home-star-repository")
+    assert support.is_displayed()
     assert star.is_displayed()
-    assert star.find_element("css selector", ".home-support-label").text == "Star PyMieSim on GitHub"
+    assert star.find_element("css selector", ".home-support-label").text == "Star on GitHub"
     assert star.get_attribute("href") == "https://github.com/MartinPdeS/PyMieSim"
     assert star.get_attribute("target") == "_blank"
     assert set(star.get_attribute("rel").split()) == {"noopener", "noreferrer"}
-    # Read both boxes in one frame after fonts load; separate WebDriver reads
-    # can straddle a font-induced layout change on the mobile page.
-    geometry = WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script(
-        "if (document.fonts.status !== 'loaded') return null;"
+    WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script(
         "const support = arguments[0].getBoundingClientRect(), star = arguments[1].getBoundingClientRect();"
-        "if (star.top < support.bottom || Math.abs(star.left-support.left) > .01 || star.right > innerWidth) return null;"
-        "return {supportBottom: support.bottom, supportLeft: support.left, starTop: star.top,"
-        "starLeft: star.left, starRight: star.right, viewportWidth: innerWidth};", support, star,
+        "return document.fonts.status === 'loaded' && Math.abs(star.top - support.top) < 1 "
+        "&& star.left >= support.right && star.right <= innerWidth;", support, star,
     ))
-    assert geometry["starTop"] >= geometry["supportBottom"]
-    assert geometry["starLeft"] == pytest.approx(geometry["supportLeft"])
-    assert geometry["starRight"] <= geometry["viewportWidth"]
+    links = dash_duo.find_elements(".home-resource-links a")
+    assert len(links) == 3
+    assert all(link.find_element("css selector", ".home-small-icon").is_displayed() for link in links)
 
 
 @pytest.mark.parametrize("viewport", [(1440, 1000), (960, 1000)], ids=["desktop", "compact"])

@@ -2,8 +2,31 @@
 
 from importlib.metadata import PackageNotFoundError, version
 from math import isfinite
+from urllib.parse import quote
 from dash import dcc, html
 from PyMieSimX.gui.usage_metrics import show_public_metrics
+
+_HOME_ICONS = {
+    "views": '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',
+    "citation": '<path d="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13"/>',
+    "lab": '<path d="M3 22h18M10 22v-4m-3 0h8a5 5 0 0 0 2-9m-3 5-5-5 5-5 5 5-5 5Zm1-9 2-2 3 3-2 2M7 15h5"/>',
+    "install": '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+}
+
+
+def _home_icon(*, name: str) -> html.Span:
+    """Return a decorative icon that follows the link or metric color."""
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+        'stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        f"{_HOME_ICONS[name]}</svg>"
+    )
+    return html.Span(
+        className="home-small-icon",
+        style={"--home-icon-mask": f'url("data:image/svg+xml,{quote(svg)}")'},
+        **{"aria-hidden": "true"},
+    )
+
 
 def build_home_page(*, home_visits: int | float | None = None):
     """Build the landing page and its workflow cards."""
@@ -16,28 +39,34 @@ def build_home_page(*, home_visits: int | float | None = None):
                     html.Div(
                         [
                             html.Div(
-                                [html.Span("Version:"), html.Strong(_package_version())],
-                                className="home-hero-version",
+                                [
+                                    html.Div(
+                                        [html.Span("Version:"), html.Strong(_package_version())],
+                                        className="home-hero-version",
+                                    ),
+                                    html.H1("Light scattering simulation"),
+                                    html.P(
+                                        "Model one particle, sweep parameters, or simulate a particle ensemble with PyMieSim.",
+                                        className="hero-text",
+                                    ),
+                                    dcc.Link(
+                                        ["Explore example", html.Span("→", **{"aria-hidden": "true"})],
+                                        href="/examples",
+                                        refresh=False,
+                                        className="home-hero-link",
+                                    ),
+                                ],
+                                className="home-hero-copy",
                             ),
-                            html.H1("Light scattering simulation"),
-                            html.P(
-                                "Model one particle, sweep parameters, or simulate a particle ensemble with PyMieSim.",
-                                className="hero-text",
-                            ),
-                            dcc.Link(
-                                ["Explore example", html.Span("→", **{"aria-hidden": "true"})],
-                                href="/examples",
-                                refresh=False,
-                                className="home-hero-link",
+                            html.Img(src="/assets/home-angular-scattering.webp", alt="", className="home-hero-art"),
+                            html.Canvas(
+                                className="home-hero-surface",
+                                **{"aria-hidden": "true", "data-mesh": "/assets/home-angular-mesh.json"},
                             ),
                         ],
-                        className="home-hero-copy",
+                        className="home-hero-main",
                     ),
-                    html.Img(src="/assets/home-angular-scattering.webp", alt="", className="home-hero-art"),
-                    html.Canvas(
-                        className="home-hero-surface",
-                        **{"aria-hidden": "true", "data-mesh": "/assets/home-angular-mesh.json"},
-                    ),
+                    _home_actions(home_visits=home_visits),
                 ],
             ),
             html.Div(
@@ -63,46 +92,11 @@ def build_home_page(*, home_visits: int | float | None = None):
                     ),
                 ],
             ),
-            html.Div(
-                [
-                    _visit_metric(home_visits),
-                    html.Div(
-                        [
-                            html.A(
-                                [
-                                    html.Span("♥", className="home-support-icon", **{"aria-hidden": "true"}),
-                                    html.Span("Support Developer", className="home-support-label"),
-                                    html.Span("↗", className="home-support-arrow", **{"aria-hidden": "true"}),
-                                ],
-                                id="home-support-developer",
-                                href="https://github.com/sponsors/MartinPdeS",
-                                target="_blank",
-                                rel="noopener noreferrer",
-                                className="home-support-button",
-                            ),
-                            html.A(
-                                [
-                                    html.Span("☆", className="home-support-icon", **{"aria-hidden": "true"}),
-                                    html.Span("Star PyMieSim on GitHub", className="home-support-label"),
-                                    html.Span("↗", className="home-support-arrow", **{"aria-hidden": "true"}),
-                                ],
-                                id="home-star-repository",
-                                href="https://github.com/MartinPdeS/PyMieSim",
-                                target="_blank",
-                                rel="noopener noreferrer",
-                                className="home-support-button home-star-button",
-                            ),
-                        ],
-                        className="home-support-actions",
-                    ),
-                ],
-                className="home-hero-actions",
-            ),
             html.Nav(
                 [
-                    dcc.Link("Cite PyMieSim", href="/citation", refresh=False),
-                    html.A("Amsterdam Vesicle Center", href="https://www.vesiclecenter.com/", target="_blank", rel="noopener noreferrer"),
-                    dcc.Link("Install locally", href="/documentation/install-local", refresh=False),
+                    dcc.Link([_home_icon(name="citation"), html.Span("Cite PyMieSim")], href="/citation", refresh=False),
+                    html.A([_home_icon(name="lab"), html.Span("Amsterdam Vesicle Center")], href="https://www.vesiclecenter.com/", target="_blank", rel="noopener noreferrer"),
+                    dcc.Link([_home_icon(name="install"), html.Span("Install locally")], href="/documentation/install-local", refresh=False),
                 ],
                 className="home-resource-links",
                 **{"aria-label": "Project resources"},
@@ -110,14 +104,54 @@ def build_home_page(*, home_visits: int | float | None = None):
         ],
     )
 
+def _home_actions(*, home_visits: int | float | None) -> html.Div:
+    return html.Div(
+        [
+            _visit_metric(home_visits),
+            html.Div(
+                [
+                    html.A(
+                        [
+                            html.Span("♥", className="home-support-icon", **{"aria-hidden": "true"}),
+                            html.Span("Support Developer", className="home-support-label"),
+                            html.Span("↗", className="home-support-arrow", **{"aria-hidden": "true"}),
+                        ],
+                        id="home-support-developer",
+                        href="https://github.com/sponsors/MartinPdeS",
+                        target="_blank",
+                        rel="noopener noreferrer",
+                        className="home-support-button",
+                    ),
+                    html.A(
+                        [
+                            html.Span("☆", className="home-support-icon", **{"aria-hidden": "true"}),
+                            html.Span("Star on GitHub", className="home-support-label"),
+                            html.Span("↗", className="home-support-arrow", **{"aria-hidden": "true"}),
+                        ],
+                        id="home-star-repository",
+                        **{"aria-label": "Star PyMieSim on GitHub"},
+                        href="https://github.com/MartinPdeS/PyMieSim",
+                        target="_blank",
+                        rel="noopener noreferrer",
+                        className="home-support-button home-star-button",
+                    ),
+                ],
+                className="home-support-actions",
+            ),
+        ],
+        className="home-hero-actions",
+    )
+
+
 def _visit_metric(home_visits: int | float | None):
     """Show an available server count without displaying local or failed metrics."""
     if not show_public_metrics() or home_visits is None or not isfinite(home_visits) or home_visits < 0:
         return None
     return html.Div(
         [
+            _home_icon(name="views"),
             html.Strong(f"{int(home_visits):,}", id="home-public-visit-count", className="home-visit-value"),
-            html.Span("Webapp visits", className="home-visit-label"),
+            html.Span("Home page views", className="home-visit-label"),
         ],
         className="home-visit-metric",
     )
