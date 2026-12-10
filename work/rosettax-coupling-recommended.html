@@ -1,0 +1,167 @@
+<div id="rosettax-coupling-recommended" class="viz-dotted-background" aria-label="Recommended Compute coupling layout">
+<article class="rx-card">
+    <header class="rx-header">
+      <h3>3. Compute coupling</h3>
+      <span class="rx-hide">Hide</span>
+    </header>
+    <div class="rx-body">
+      <section class="rx-config" aria-label="Detector and particle settings">
+        <div>
+          <strong>Detector configuration</strong>
+          <p>Apogee A60-Micro Standard <span class="rx-change">Change preset</span></p>
+        </div>
+        <div>
+          <strong>Particle configuration</strong>
+          <p>Polystyrene in water</p>
+        </div>
+      </section>
+      <section class="rx-standards">
+        <h4>Calibration standards</h4>
+        <table>
+          <thead><tr><th>Peak position (a.u.)</th><th>Diameter (nm)</th><th>Coupling (W)</th></tr></thead>
+          <tbody><tr><td>12,800</td><td><input type="number" min="1" value="400" aria-label="Diameter in nanometers for the first standard"></td><td>—</td></tr><tr><td>38,600</td><td><input type="number" min="1" value="600" aria-label="Diameter in nanometers for the second standard"></td><td>—</td></tr></tbody>
+        </table>
+        <span class="rx-secondary">Add row</span>
+      </section>
+      <div class="rx-action">
+        <p class="rx-status" aria-live="polite">Required before Create calibration</p>
+        <button class="rx-run" type="button">Compute coupling</button>
+      </div>
+      <section class="rx-results" aria-live="polite">
+        <h4>Results</h4>
+        <p>Plots appear after computation.</p>
+      </section>
+    </div>
+  </article>
+</div>
+
+<style>
+  #rosettax-coupling-recommended {
+    box-sizing: border-box;
+    padding: 1.25rem;
+  }
+  #rosettax-coupling-recommended .rx-card {
+    --rx-paper: light-dark(#fff, #202832);
+    --rx-ink: light-dark(#232a30, #e8edf2);
+    --rx-muted: light-dark(#46505b, #b9c3cf);
+    --rx-line: light-dark(#d6dbe0, #48535e);
+    --rx-gold: light-dark(#ecc44b, #caa33f);
+    --rx-header: light-dark(#fcf7e3, #403a29);
+    --rx-blue: light-dark(#174c80, #9ec6fa);
+    --rx-button-text: light-dark(#fff, #14253c);
+    background: var(--rx-paper);
+    border: 1px solid var(--rx-line);
+    border-left: 4px solid var(--rx-gold);
+    border-radius: .85rem;
+    color: var(--rx-ink);
+    font: 400 .9rem/1.35 Lato, system-ui, sans-serif;
+    overflow: hidden;
+  }
+  #rosettax-coupling-recommended .rx-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .8rem 1rem;
+    background: var(--rx-header);
+    border-bottom: 1px solid var(--rx-line);
+  }
+  #rosettax-coupling-recommended h3, #rosettax-coupling-recommended h4 {
+    margin: 0;
+    font: inherit;
+    font-weight: 700;
+  }
+  #rosettax-coupling-recommended .rx-header h3 { margin-inline-end: auto; }
+  #rosettax-coupling-recommended .rx-hide { font-weight: 600; }
+  #rosettax-coupling-recommended .rx-body { display: grid; padding: 0 1rem; }
+  #rosettax-coupling-recommended .rx-config {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: .75rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--rx-line);
+  }
+  #rosettax-coupling-recommended p { margin: .2rem 0 0; color: var(--rx-muted); }
+  #rosettax-coupling-recommended .rx-change { text-decoration: underline; padding-inline-start: .25rem; }
+  #rosettax-coupling-recommended .rx-standards { padding: .85rem 0; }
+  #rosettax-coupling-recommended table { width: 100%; margin-block: .45rem .65rem; border-collapse: collapse; }
+  #rosettax-coupling-recommended :is(th, td) { text-align: left; padding: .38rem .35rem; border-bottom: 1px solid var(--rx-line); }
+  #rosettax-coupling-recommended .rx-secondary {
+    display: inline-block;
+    border: 1px solid var(--rx-line);
+    border-radius: .3rem;
+    padding: .25rem .55rem;
+    color: var(--rx-muted);
+  }
+  #rosettax-coupling-recommended .rx-action {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    padding: .65rem 0;
+    border-top: 1px solid var(--rx-line);
+  }
+  #rosettax-coupling-recommended .rx-run {
+    font: inherit;
+    font-weight: 650;
+    padding: .48rem .7rem;
+    background: var(--rx-blue);
+    color: var(--rx-button-text);
+    border: 0;
+    border-radius: .35rem;
+  }
+  #rosettax-coupling-recommended .rx-results {
+    padding: .85rem 0;
+    border-top: 1px solid var(--rx-line);
+  }
+
+  #rosettax-coupling-recommended .rx-action {
+    background: var(--rx-header);
+    margin-inline: -1rem;
+    padding: .8rem 1rem;
+  }
+  #rosettax-coupling-recommended .rx-status { margin: 0; }
+  #rosettax-coupling-recommended input {
+    width: 4.65rem;
+    font: inherit;
+    color: var(--rx-ink);
+    background: var(--rx-paper);
+    border: 1px solid var(--rx-line);
+    border-radius: .25rem;
+    padding: .2rem .25rem;
+  }
+  @media (max-width: 460px) {
+    #rosettax-coupling-recommended { padding: .6rem; }
+    #rosettax-coupling-recommended .rx-run { flex-basis: 100%; }
+  }
+</style>
+
+<script>
+  {
+    const card = document.getElementById("rosettax-coupling-recommended");
+    const run = card.querySelector(".rx-run");
+    const status = card.querySelector(".rx-status");
+    const results = card.querySelector(".rx-results p");
+    const inputs = [...card.querySelectorAll("input")];
+    let hasComputed = false;
+
+    run.addEventListener("click", () => {
+      if (inputs.some(input => !input.value || !input.validity.valid)) {
+        status.textContent = "Enter a positive diameter for every standard.";
+        return;
+      }
+      hasComputed = true;
+      status.textContent = "Coupling computed in preview";
+      results.textContent = "Ready to continue to Create calibration.";
+      run.textContent = "Recompute coupling";
+    });
+
+    for (const input of inputs) {
+      input.addEventListener("input", () => {
+        if (!hasComputed) return;
+        status.textContent = "Standards changed. Recompute to continue.";
+        results.textContent = "Run the calculation to update the plots.";
+      });
+    }
+  }
+</script>

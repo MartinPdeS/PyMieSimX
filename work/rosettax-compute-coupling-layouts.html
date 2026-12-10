@@ -1,0 +1,201 @@
+<div id="rosettax-coupling-layouts" class="viz-carousel viz-dotted-background" aria-label="Compute coupling layout options">
+  <section class="rx-stage" data-variant="Compact card">
+    <article class="rx-app" aria-label="Compact Compute coupling card">
+      <header class="rx-header"><h2>3. Compute coupling</h2><details class="rx-diagnostics"><summary>Diagnostics</summary><div data-geometry></div></details></header>
+      <div class="rx-body">
+        <details class="rx-preset">
+          <summary><span><strong>Detector preset</strong><small>Cytek Biosciences · Aurora · SSC · 405 nm</small></span><span class="rx-edit">Change preset</span></summary>
+          <div class="rx-fields-wrap" data-fields></div>
+        </details>
+        <div data-standards></div>
+        <div class="rx-actions"><button type="button" class="rx-quiet" data-add>Add row</button><button type="button" class="rx-primary" data-compute>Compute coupling</button></div>
+        <div class="rx-results" data-results hidden></div>
+      </div>
+    </article>
+  </section>
+  <section class="rx-stage" data-variant="Side-by-side setup" hidden>
+    <article class="rx-app" aria-label="Side-by-side Compute coupling card">
+      <header class="rx-header"><h2>3. Compute coupling</h2><details class="rx-diagnostics"><summary>Diagnostics</summary><div data-geometry></div></details></header>
+      <div class="rx-body">
+        <div class="rx-split">
+          <div class="rx-side">
+            <h3>Detector preset</h3>
+            <div class="rx-fields-wrap" data-fields></div>
+          </div>
+          <div class="rx-main">
+            <div data-standards></div>
+            <div class="rx-actions"><button type="button" class="rx-quiet" data-add>Add row</button><button type="button" class="rx-primary" data-compute>Compute coupling</button></div>
+          </div>
+        </div>
+        <div class="rx-results" data-results hidden></div>
+      </div>
+    </article>
+  </section>
+  <section class="rx-stage" data-variant="Setup and results" hidden>
+    <article class="rx-app" aria-label="Compute coupling workspace with Setup and Results views">
+      <header class="rx-header"><h2>3. Compute coupling</h2><details class="rx-diagnostics"><summary>Diagnostics</summary><div data-geometry></div></details></header>
+      <div class="rx-body">
+        <div class="rx-switch" aria-label="Coupling view">
+          <button type="button" data-view="setup" aria-pressed="true">Setup</button><button type="button" data-view="results" aria-pressed="false" disabled>Results</button>
+        </div>
+        <div class="rx-setup" data-setup>
+          <div><h3>Detector preset</h3><div class="rx-fields-wrap" data-fields></div></div>
+          <div data-standards></div>
+          <div class="rx-actions"><button type="button" class="rx-quiet" data-add>Add row</button><button type="button" class="rx-primary" data-compute>Compute coupling</button></div>
+        </div>
+        <div class="rx-results rx-results-page" data-results hidden></div>
+      </div>
+    </article>
+  </section>
+</div>
+<template id="rx-coupling-fields">
+  <div class="rx-fields">
+    <label>Brand<select><option>Cytek Biosciences</option></select></label>
+    <label>Model<select><option>Aurora</option></select></label>
+    <label>Detector<select><option>SSC · 405 nm</option></select></label>
+  </div>
+  <button type="button" class="rx-quiet" data-auto>Auto-detect</button>
+</template>
+<template id="rx-coupling-standards">
+  <h3>Bead standards</h3>
+  <div class="rx-table-wrap" role="region" aria-label="Bead standards table" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Peak position<small>a.u.</small></th><th scope="col">Diameter<small>nm</small></th><th scope="col">Refractive index</th><th scope="col">Medium index</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</template>
+<template id="rx-coupling-row">
+  <tr><td><input inputmode="decimal" aria-label="Peak position (a.u.)"></td><td><input inputmode="decimal" aria-label="Diameter (nm)"></td><td><input inputmode="decimal" aria-label="Refractive index"></td><td><input inputmode="decimal" aria-label="Medium refractive index"></td></tr>
+</template>
+<template id="rx-coupling-results">
+  <h3>Results <small>Layout preview</small></h3>
+  <div class="rx-result-grid">
+    <div><strong>Coupling (W)</strong><div class="rx-plot" aria-hidden="true"></div></div>
+    <div><strong>Cross section (nm²)</strong><div class="rx-plot" aria-hidden="true"></div></div>
+  </div>
+</template>
+<template id="rx-coupling-geometry">
+  <div class="rx-geometry"><span class="rx-axis-k" aria-hidden="true">k ↑</span><span class="rx-axis-e" aria-hidden="true">↘ E</span></div>
+  <strong>Detector geometry</strong>
+</template>
+<style>
+  #rosettax-coupling-layouts .rx-stage { box-sizing: border-box; min-height: 570px; padding: 18px; }
+  #rosettax-coupling-layouts .rx-app {
+    --rx-bg: light-dark(#fff, #202126);
+    --rx-subtle: light-dark(#f6f7f9, #2a2c33);
+    --rx-ink: light-dark(#18212a, #f3f5f8);
+    --rx-muted: light-dark(#576474, #b0b9c9);
+    --rx-line: light-dark(#dce2e9, #454b57);
+    --rx-accent: light-dark(#1758c5, #9abbff);
+    --rx-button: light-dark(#1959cb, #2b65d8);
+    --rx-space: 16px;
+    background: var(--rx-bg); color: var(--rx-ink); border: 1px solid var(--rx-line);
+    border-radius: 15px; font: 14px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  #rosettax-coupling-layouts .rx-app * { box-sizing: border-box; }
+  #rosettax-coupling-layouts h2, #rosettax-coupling-layouts h3 { margin: 0; font: inherit; font-weight: 650; }
+  #rosettax-coupling-layouts h2 { font-size: 17px; }
+  #rosettax-coupling-layouts small { display: block; color: var(--rx-muted); font-size: 12px; }
+  #rosettax-coupling-layouts .rx-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px var(--rx-space); border-bottom: 1px solid var(--rx-line); }
+  #rosettax-coupling-layouts summary { cursor: pointer; }
+  #rosettax-coupling-layouts .rx-diagnostics { color: var(--rx-muted); font-size: 12px; position: relative; }
+  #rosettax-coupling-layouts .rx-diagnostics [data-geometry] { position: absolute; z-index: 1; inset: calc(100% + 8px) 0 auto auto; inline-size: 170px; padding: 12px; border: 1px solid var(--rx-line); border-radius: 12px; background: var(--rx-bg); text-align: center; }
+  #rosettax-coupling-layouts .rx-geometry { width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 50%; display: grid; align-content: center; background: var(--rx-subtle); }
+  #rosettax-coupling-layouts .rx-axis-k { color: light-dark(#a92727, #ffaaaa); }
+  #rosettax-coupling-layouts .rx-axis-e { color: var(--rx-accent); padding-left: 22px; }
+  #rosettax-coupling-layouts .rx-body, #rosettax-coupling-layouts .rx-main, #rosettax-coupling-layouts .rx-setup { display: grid; gap: var(--rx-space); }
+  #rosettax-coupling-layouts .rx-body { padding: var(--rx-space); }
+  #rosettax-coupling-layouts .rx-preset { background: var(--rx-subtle); border-radius: 10px; padding: 10px 12px; }
+  #rosettax-coupling-layouts .rx-preset summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; list-style: none; }
+  #rosettax-coupling-layouts .rx-preset summary::-webkit-details-marker { display: none; }
+  #rosettax-coupling-layouts .rx-edit { color: var(--rx-accent); flex-shrink: 0; font-size: 13px; }
+  #rosettax-coupling-layouts .rx-fields-wrap { margin-top: 8px; }
+  #rosettax-coupling-layouts .rx-fields { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 8px; }
+  #rosettax-coupling-layouts label { display: grid; min-width: 0; gap: 4px; color: var(--rx-muted); font-size: 12px; }
+  #rosettax-coupling-layouts select, #rosettax-coupling-layouts input { width: 100%; min-width: 0; padding: 6px 7px; color: var(--rx-ink); background: var(--rx-bg); border: 1px solid var(--rx-line); border-radius: 6px; font: inherit; }
+  #rosettax-coupling-layouts button { cursor: pointer; font: inherit; }
+  #rosettax-coupling-layouts .rx-quiet { border: 0; background: transparent; padding: 7px 0; color: var(--rx-accent); font-weight: 550; }
+  #rosettax-coupling-layouts .rx-primary { background: var(--rx-button); border: 0; border-radius: 8px; padding: 8px 13px; color: #fff; font-weight: 650; }
+  #rosettax-coupling-layouts .rx-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  #rosettax-coupling-layouts .rx-table-wrap { overflow-x: auto; margin-top: 8px; }
+  #rosettax-coupling-layouts table { width: 100%; border-collapse: collapse; min-width: 340px; table-layout: fixed; }
+  #rosettax-coupling-layouts th, #rosettax-coupling-layouts td { border-bottom: 1px solid var(--rx-line); padding: 6px 4px; text-align: left; }
+  #rosettax-coupling-layouts th { vertical-align: top; font-size: 12px; font-weight: 600; }
+  #rosettax-coupling-layouts td input { font-variant-numeric: tabular-nums; }
+  #rosettax-coupling-layouts .rx-split { display: grid; grid-template-columns: minmax(155px, 1fr) minmax(0, 3fr); gap: var(--rx-space); }
+  #rosettax-coupling-layouts .rx-side { border-right: 1px solid var(--rx-line); padding-right: var(--rx-space); }
+  #rosettax-coupling-layouts .rx-side .rx-fields { grid-template-columns: 1fr; }
+  #rosettax-coupling-layouts .rx-main { align-content: start; }
+  #rosettax-coupling-layouts .rx-switch { display: flex; justify-self: start; gap: 3px; padding: 3px; background: var(--rx-subtle); border-radius: 8px; }
+  #rosettax-coupling-layouts .rx-switch button { background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--rx-ink); padding: 4px 12px; }
+  #rosettax-coupling-layouts .rx-switch button[aria-pressed=true] { border-color: var(--rx-line); background: var(--rx-bg); }
+  #rosettax-coupling-layouts .rx-switch button:disabled { color: var(--rx-muted); cursor: default; }
+  #rosettax-coupling-layouts .rx-results:not(.rx-results-page) { border-top: 1px solid var(--rx-line); padding-top: var(--rx-space); }
+  #rosettax-coupling-layouts .rx-results h3 small { display: inline; margin-left: 6px; font-weight: 400; }
+  #rosettax-coupling-layouts .rx-result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+  #rosettax-coupling-layouts .rx-result-grid > div { background: var(--rx-subtle); border-radius: 8px; padding: 10px; }
+  #rosettax-coupling-layouts .rx-plot { height: 54px; margin: 6px 2px 2px; border: solid var(--rx-line); border-width: 0 0 1px 1px; background: repeating-linear-gradient(to top, transparent 0 16px, var(--rx-line) 16px 17px); }
+  #rosettax-coupling-layouts [hidden] { display: none !important; }
+  @media (max-width: 580px) {
+    #rosettax-coupling-layouts .rx-stage { min-height: 685px; padding: 10px; }
+    #rosettax-coupling-layouts .rx-split { grid-template-columns: 1fr; }
+    #rosettax-coupling-layouts .rx-side { border-right: 0; border-bottom: 1px solid var(--rx-line); padding: 0 0 8px; }
+    #rosettax-coupling-layouts .rx-side .rx-fields { grid-template-columns: 1.35fr 1fr 1fr; }
+    #rosettax-coupling-layouts table { min-width: 0; }
+    #rosettax-coupling-layouts th { overflow-wrap: anywhere; }
+    #rosettax-coupling-layouts .rx-preset summary { flex-wrap: wrap; }
+  }
+</style>
+<script>
+  (() => {
+    const root = document.getElementById("rosettax-coupling-layouts");
+    const clone = (name) => document.getElementById("rx-coupling-" + name).content.cloneNode(true);
+    for (const stage of root.querySelectorAll(".rx-stage")) {
+      for (const name of ["fields", "standards", "results", "geometry"]) {
+        stage.querySelector("[data-" + name + "]").append(clone(name));
+      }
+      const body = stage.querySelector("tbody");
+      const addRow = (values = []) => {
+        const row = clone("row");
+        const inputs = row.querySelectorAll("input");
+        inputs.forEach((input, index) => {
+          input.value = values[index] ?? "";
+          input.setAttribute("aria-label", input.getAttribute("aria-label") + ", row " + (body.rows.length + 1));
+        });
+        body.append(row);
+        return inputs[0];
+      };
+      addRow(["420", "100", "1.59", "1.33"]);
+      addRow(["1,860", "200", "1.59", "1.33"]);
+      const results = stage.querySelector("[data-results]");
+      const setup = stage.querySelector("[data-setup]");
+      const views = [...stage.querySelectorAll("[data-view]")];
+      const showView = (view) => {
+        setup.hidden = view === "results";
+        results.hidden = view !== "results";
+        views.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === view)));
+      };
+      views.forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
+      stage.querySelector("[data-add]").addEventListener("click", () => addRow().focus());
+      stage.querySelector("[data-auto]").addEventListener("click", (event) => {
+        event.currentTarget.textContent = "Preset detected";
+      });
+      stage.querySelector("[data-compute]").addEventListener("click", () => {
+        if (setup) {
+          views[1].disabled = false;
+          showView("results");
+          views[1].focus();
+        } else {
+          results.hidden = false;
+        }
+      });
+      if (globalThis.Tweak) {
+        const app = stage.querySelector(".rx-app");
+        const state = { spacing: 16 };
+        const tweak = new Tweak({ container: app, onChange: () => app.style.setProperty("--rx-space", state.spacing + "px") });
+        tweak.addSlider(state, "spacing", { label: "Section spacing", min: 10, max: 24, unit: "px" });
+      }
+    }
+  })();
+</script>

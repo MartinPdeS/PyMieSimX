@@ -1,0 +1,130 @@
+<div id="rosettax-slider-options" class="viz-carousel viz-dotted-background" aria-label="Setup and Results slider designs">
+  <section class="rx-slider-stage" data-variant="Soft pill">
+    <article class="rx-slider-card rx-slider-soft">
+      <header>3. Compute coupling</header>
+      <div class="rx-slider-content">
+        <div class="rx-slider" role="group" aria-label="Coupling view">
+          <span class="rx-slider-thumb" aria-hidden="true"></span>
+          <button type="button" aria-pressed="true">Setup</button>
+          <button type="button" aria-pressed="false">Results</button>
+        </div>
+      </div>
+    </article>
+  </section>
+  <section class="rx-slider-stage" data-variant="Blue pill" hidden>
+    <article class="rx-slider-card rx-slider-blue">
+      <header>3. Compute coupling</header>
+      <div class="rx-slider-content">
+        <div class="rx-slider" role="group" aria-label="Coupling view">
+          <span class="rx-slider-thumb" aria-hidden="true"></span>
+          <button type="button" aria-pressed="true">Setup</button>
+          <button type="button" aria-pressed="false">Results</button>
+        </div>
+      </div>
+    </article>
+  </section>
+  <section class="rx-slider-stage" data-variant="Inset control" hidden>
+    <article class="rx-slider-card rx-slider-inset">
+      <header>3. Compute coupling</header>
+      <div class="rx-slider-content">
+        <div class="rx-slider" role="group" aria-label="Coupling view">
+          <span class="rx-slider-thumb" aria-hidden="true"></span>
+          <button type="button" aria-pressed="true">Setup</button>
+          <button type="button" aria-pressed="false">Results</button>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>
+<style>
+  #rosettax-slider-options .rx-slider-stage { box-sizing: border-box; min-height: 180px; padding: 18px; }
+  #rosettax-slider-options .rx-slider-card {
+    --rx-bg: light-dark(#fff, #202126);
+    --rx-ink: light-dark(#18212a, #f3f5f8);
+    --rx-muted: light-dark(#4e5967, #c0c8d4);
+    --rx-border: light-dark(#dce2e9, #454b57);
+    --rx-header: light-dark(#fff8e4, #312b20);
+    --rx-track: light-dark(#eceff3, #30333b);
+    --rx-thumb: light-dark(#fff, #555c6a);
+    --rx-selected: var(--rx-ink);
+    --rx-radius: 999px;
+    --rx-shadow: 0 1px 3px light-dark(#18212a30, #0008);
+    max-width: 620px;
+    margin-inline: auto;
+    background: var(--rx-bg);
+    color: var(--rx-ink);
+    border: 1px solid var(--rx-border);
+    border-radius: 13px;
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  #rosettax-slider-options header { padding: 11px 16px; border-radius: 12px 12px 0 0; background: var(--rx-header); font-weight: 650; }
+  #rosettax-slider-options .rx-slider-content { padding: 18px 16px; }
+  #rosettax-slider-options .rx-slider {
+    display: inline-grid;
+    grid-template-columns: repeat(2, 1fr);
+    position: relative;
+    padding: 3px;
+    background: var(--rx-track);
+    border-radius: var(--rx-radius);
+    isolation: isolate;
+  }
+  #rosettax-slider-options .rx-slider-thumb {
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: calc(50% - 3px);
+    background: var(--rx-thumb);
+    border-radius: calc(var(--rx-radius) - 3px);
+    box-shadow: var(--rx-shadow);
+    transition: transform 190ms ease;
+    pointer-events: none;
+    z-index: -1;
+  }
+  #rosettax-slider-options .rx-slider:has(button:nth-of-type(2)[aria-pressed=true]) .rx-slider-thumb { transform: translateX(100%); }
+  #rosettax-slider-options button {
+    min-width: 94px;
+    min-height: 34px;
+    padding: 4px 13px;
+    border: 0;
+    border-radius: var(--rx-radius);
+    background: transparent;
+    color: var(--rx-muted);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 550;
+  }
+  #rosettax-slider-options button[aria-pressed=true] { color: var(--rx-selected); }
+  #rosettax-slider-options .rx-slider-blue {
+    --rx-thumb: light-dark(#1959cb, #91b6ff);
+    --rx-selected: light-dark(#fff, #13223d);
+    --rx-shadow: none;
+  }
+  #rosettax-slider-options .rx-slider-inset {
+    --rx-radius: 9px;
+    --rx-track: light-dark(#f3f5f8, #292d35);
+    --rx-thumb: light-dark(#e2ebfb, #3c5378);
+    --rx-selected: light-dark(#174a9e, #e2edff);
+    --rx-shadow: inset 0 0 0 1px light-dark(#c1d3f0, #637aa4);
+  }
+  #rosettax-slider-options .rx-slider-inset .rx-slider { box-shadow: inset 0 0 0 1px var(--rx-border); }
+  @media (pointer: coarse) {
+    #rosettax-slider-options button { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #rosettax-slider-options .rx-slider-thumb { transition: none; }
+  }
+</style>
+<script>
+  (() => {
+    const root = document.getElementById("rosettax-slider-options");
+    for (const slider of root.querySelectorAll(".rx-slider")) {
+      const buttons = slider.querySelectorAll("button");
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          for (const option of buttons) {
+            option.setAttribute("aria-pressed", String(option === button));
+          }
+        });
+      }
+    }
+  })();
+</script>
