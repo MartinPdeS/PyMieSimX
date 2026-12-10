@@ -5,7 +5,6 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 from io import StringIO
-from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.keys import Keys
 from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.support.ui import WebDriverWait
@@ -171,7 +170,7 @@ def test_page_metadata_tracks_navigation_and_direct_visits(dash_duo):
         wait_for_metadata(f"/{route}")
 
     dash_duo.find_element("#sidebar-link-home").click()
-    dash_duo.wait_for_text_to_equal("h1", "PyMieSim")
+    dash_duo.wait_for_text_to_equal("h1", "Light scattering simulation")
     wait_for_metadata("/")
 
 
@@ -190,6 +189,17 @@ def test_sidebar_icons_and_settings_navigation(dash_duo, viewport):
             "return getComputedStyle(arguments[0]).maskImage;", icon,
         )
 
+    groups = dash_duo.find_elements(".sidebar-nav .sidebar-group")
+    assert [group.get_attribute("aria-label") for group in groups] == ["Compute", "Resources"]
+    assert [
+        [link.text for link in group.find_elements("css selector", ".sidebar-link")]
+        for group in groups
+    ] == [
+        ["Single Scatterer", "Parameter Scan", "Ensemble Optics"],
+        ["Examples", "Documentation"],
+    ]
+
+    assert dash_duo.find_element(".sidebar-footer > #sidebar-link-settings") == settings
     if viewport == (1440, 1000):
         assert dash_duo.driver.execute_script(
             "const sidebar = document.querySelector('.dashboard-sidebar').getBoundingClientRect();"
@@ -275,7 +285,7 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     # Chrome's default headless window puts Run below the visible compact header.
     dash_duo.driver.set_window_size(*viewport)
     dash_duo.start_server(create_dash_app())
-    dash_duo.wait_for_text_to_equal("h1", "PyMieSim")
+    dash_duo.wait_for_text_to_equal("h1", "Light scattering simulation")
     assert dash_duo.find_elements(".home-metric-value") == []
 
     def click_control(*, selector):
@@ -507,34 +517,21 @@ def test_home_ensemble_card_and_scientific_workspace_names(dash_duo, viewport):
             "width": viewport[0], "height": viewport[1], "deviceScaleFactor": 1, "mobile": False,
         })
     dash_duo.start_server(create_dash_app())
-    dash_duo.wait_for_text_to_equal("h1", "PyMieSim")
+    dash_duo.wait_for_text_to_equal("h1", "Light scattering simulation")
+    dash_duo.wait_for_element(".home-hero-surface.is-ready")
+    explore = dash_duo.find_element(".home-hero-link")
+    assert explore.text.startswith("Explore example")
+    assert explore.get_attribute("href").endswith("/examples")
+    assert dash_duo.find_element(".home-page-hero .home-hero-version strong").text
     for route, title in (("single", "Single Scatterer"), ("experiment", "Parameter Scan"), ("population", "Ensemble Optics")):
         dash_duo.wait_for_text_to_equal(f"#sidebar-link-{route}", title)
         dash_duo.wait_for_text_to_equal(f"#home-workflow-{route} h2", title)
-    phase_preview = dash_duo.find_element("#home-workflow-single img")
-    assert phase_preview.get_attribute("src").endswith("/assets/home-spf-rest.webp")
-    WebDriverWait(dash_duo.driver, 10).until(lambda driver: phase_preview.get_property("naturalWidth") > 0)
-    if viewport[0] > 500:
-        pointer = ActionChains(dash_duo.driver)
-        pointer.move_to_element(phase_preview).perform()
-        WebDriverWait(dash_duo.driver, 5).until(lambda _: phase_preview.get_attribute("src").endswith("home-spf-radial.webp"))
-        for route, shape in (("experiment", "circle"), ("population", "polygon")):
-            tile = dash_duo.find_element(f"#home-workflow-{route}")
-            pointer.move_to_element(tile).perform()
-            dash_duo.wait_for_element(f"#home-workflow-{route} .home-graph-motion {shape}")
-        pointer.move_to_element(dash_duo.find_element("h1")).perform()
-        assert phase_preview.get_attribute("src").endswith("home-spf-rest.webp")
-        dash_duo.driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {
-            "features": [{"name": "prefers-reduced-motion", "value": "reduce"}],
-        })
-        pointer.move_to_element(phase_preview).perform()
-        assert phase_preview.get_attribute("src").endswith("home-spf-rest.webp")
-        dash_duo.driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {"features": []})
+        illustration = dash_duo.find_element(f"#home-workflow-{route} img")
+        assert illustration.get_attribute("src").endswith(f"/assets/home-sketch-{route}.webp")
+        WebDriverWait(dash_duo.driver, 10).until(lambda driver: illustration.get_property("naturalWidth") > 0)
     card = dash_duo.find_element("#home-workflow-population")
     assert "albedo" in card.text
     assert "concentration" in card.text
-    dash_duo.wait_for_element("#home-workflow-population .scatterlayer .trace")
-    assert len(dash_duo.find_elements("#home-workflow-population .scatterlayer .trace")) == 2
     assert card.rect["x"] + card.rect["width"] <= viewport[0]
     assert dash_duo.driver.execute_script("return document.documentElement.scrollWidth <= window.innerWidth")
     cards = dash_duo.find_elements(".home-workflow-tile")

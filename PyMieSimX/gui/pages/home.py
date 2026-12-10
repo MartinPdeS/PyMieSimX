@@ -3,8 +3,6 @@
 from importlib.metadata import PackageNotFoundError, version
 from math import isfinite
 from dash import dcc, html
-import numpy as np
-import plotly.graph_objects as go
 from PyMieSimX.gui.usage_metrics import show_public_metrics
 
 def build_home_page(*, home_visits: int | float | None = None):
@@ -12,60 +10,33 @@ def build_home_page(*, home_visits: int | float | None = None):
     return html.Div(
         className="page-content-stack",
         children=[
-            html.Div(
-                [
-                    html.Span("Version:", className="version-widget-label"),
-                    html.Span(_package_version(), className="version-widget-value"),
-                ],
-                className="version-widget",
-            ),
             html.Section(
-                className="page-hero home-page-hero",
+                className="home-page-hero",
                 children=[
                     html.Div(
                         [
-                            html.H1("PyMieSim"),
+                            html.Div(
+                                [html.Span("Version:"), html.Strong(_package_version())],
+                                className="home-hero-version",
+                            ),
+                            html.H1("Light scattering simulation"),
                             html.P(
-                                "An open-source Mie theory simulator and scattering calculator. Explore individual particles, run parameter sweeps, and export results with PyMieSim.",
+                                "Model one particle, sweep parameters, or simulate a particle ensemble with PyMieSim.",
                                 className="hero-text",
+                            ),
+                            dcc.Link(
+                                ["Explore example", html.Span("→", **{"aria-hidden": "true"})],
+                                href="/examples",
+                                refresh=False,
+                                className="home-hero-link",
                             ),
                         ],
                         className="home-hero-copy",
                     ),
-                    html.Div(
-                        [
-                            _visit_metric(home_visits),
-                            html.Div(
-                                [
-                                    html.A(
-                                        [
-                                            html.Span("♥", className="home-support-icon", **{"aria-hidden": "true"}),
-                                            html.Span("Support Developer", className="home-support-label"),
-                                            html.Span("↗", className="home-support-arrow", **{"aria-hidden": "true"}),
-                                        ],
-                                        id="home-support-developer",
-                                        href="https://github.com/sponsors/MartinPdeS",
-                                        target="_blank",
-                                        rel="noopener noreferrer",
-                                        className="home-support-button",
-                                    ),
-                                    html.A(
-                                        [
-                                            html.Span("☆", className="home-support-icon", **{"aria-hidden": "true"}),
-                                            html.Span("Star PyMieSim on GitHub", className="home-support-label"),
-                                            html.Span("↗", className="home-support-arrow", **{"aria-hidden": "true"}),
-                                        ],
-                                        id="home-star-repository",
-                                        href="https://github.com/MartinPdeS/PyMieSim",
-                                        target="_blank",
-                                        rel="noopener noreferrer",
-                                        className="home-support-button home-star-button",
-                                    ),
-                                ],
-                                className="home-support-actions",
-                            ),
-                        ],
-                        className="home-hero-actions",
+                    html.Img(src="/assets/home-angular-scattering.webp", alt="", className="home-hero-art"),
+                    html.Canvas(
+                        className="home-hero-surface",
+                        **{"aria-hidden": "true", "data-mesh": "/assets/home-angular-mesh.json"},
                     ),
                 ],
             ),
@@ -76,22 +47,65 @@ def build_home_page(*, home_visits: int | float | None = None):
                         title="Single Scatterer",
                         description="Explore the angular scattering and polarization of one particle.",
                         href="/single",
-                        preview=html.Img(src="/assets/home-spf-rest.webp", alt="", className="home-workflow-figure",
-                                         **{"data-motion-src": "/assets/home-spf-radial.webp"}),
+                        illustration="/assets/home-sketch-single.webp",
                     ),
                     _capability_card(
                         title="Parameter Scan",
                         description="Sweep source, particle, or detector parameters and compare the results.",
                         href="/experiment",
-                        preview=_qsca_preview(),
+                        illustration="/assets/home-sketch-experiment.webp",
                     ),
                     _capability_card(
                         title="Ensemble Optics",
-                        description="Calculate scattering, absorption, and albedo from a size distribution and concentration.",
+                        description="Weight particle responses by size to estimate scattering, absorption, and albedo for a given size distribution and concentration.",
                         href="/population",
-                        preview=_distribution_preview(),
+                        illustration="/assets/home-sketch-population.webp",
                     ),
                 ],
+            ),
+            html.Div(
+                [
+                    _visit_metric(home_visits),
+                    html.Div(
+                        [
+                            html.A(
+                                [
+                                    html.Span("♥", className="home-support-icon", **{"aria-hidden": "true"}),
+                                    html.Span("Support Developer", className="home-support-label"),
+                                    html.Span("↗", className="home-support-arrow", **{"aria-hidden": "true"}),
+                                ],
+                                id="home-support-developer",
+                                href="https://github.com/sponsors/MartinPdeS",
+                                target="_blank",
+                                rel="noopener noreferrer",
+                                className="home-support-button",
+                            ),
+                            html.A(
+                                [
+                                    html.Span("☆", className="home-support-icon", **{"aria-hidden": "true"}),
+                                    html.Span("Star PyMieSim on GitHub", className="home-support-label"),
+                                    html.Span("↗", className="home-support-arrow", **{"aria-hidden": "true"}),
+                                ],
+                                id="home-star-repository",
+                                href="https://github.com/MartinPdeS/PyMieSim",
+                                target="_blank",
+                                rel="noopener noreferrer",
+                                className="home-support-button home-star-button",
+                            ),
+                        ],
+                        className="home-support-actions",
+                    ),
+                ],
+                className="home-hero-actions",
+            ),
+            html.Nav(
+                [
+                    dcc.Link("Cite PyMieSim", href="/citation", refresh=False),
+                    html.A("Amsterdam Vesicle Center", href="https://www.vesiclecenter.com/", target="_blank", rel="noopener noreferrer"),
+                    dcc.Link("Install locally", href="/documentation/install-local", refresh=False),
+                ],
+                className="home-resource-links",
+                **{"aria-label": "Project resources"},
             ),
         ],
     )
@@ -116,19 +130,14 @@ def _package_version() -> str:
         return "development"
 
 
-def _capability_card(*, title: str, description: str, href: str, preview: go.Figure | html.Img):
-    """Build a workflow link with its preview above the caption."""
-    figure = preview
-    if isinstance(preview, go.Figure):
-        figure = dcc.Graph(
-            figure=preview,
-            config={"displayModeBar": False, "staticPlot": True},
-            responsive=True,
-            className="home-workflow-figure",
-        )
+def _capability_card(*, title: str, description: str, href: str, illustration: str):
+    """Build a workflow link with its illustration above the caption."""
     return html.A(
         [
-            html.Div(figure, className="home-workflow-visual", **{"aria-hidden": "true"}),
+            html.Div(
+                html.Img(src=illustration, alt="", className="home-workflow-figure"),
+                className="home-workflow-visual",
+            ),
             html.H2(title),
             html.P([description, html.Span(" →", **{"aria-hidden": "true"})]),
         ],
@@ -137,80 +146,3 @@ def _capability_card(*, title: str, description: str, href: str, preview: go.Fig
         className="home-workflow-tile",
         **{"aria-label": f"Open {title}"},
     )
-
-
-def _preview_layout(figure: go.Figure, *, x_title: str = "", y_title: str = "") -> go.Figure:
-    figure.update_layout(
-        template="plotly_white",
-        height=220,
-        margin={"l": 48, "r": 16, "t": 12, "b": 42},
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        showlegend=False,
-        font={"size": 11, "color": "#52697a"},
-        xaxis={"title": x_title, "showgrid": False, "zeroline": False},
-        yaxis={"title": y_title, "gridcolor": "rgba(82,105,122,.14)", "zeroline": False},
-    )
-    return figure
-
-
-def _qsca_preview() -> go.Figure:
-    """Build an illustrative scattering-efficiency sweep preview."""
-    diameter = np.linspace(80.0, 1000.0, 180)
-    envelope = 2.0 * (1.0 - np.exp(-diameter / 260.0))
-    low_index_qsca = np.clip(
-        envelope + 0.34 * np.sin(diameter / 62.0) * np.exp(-diameter / 920.0),
-        0.0,
-        None,
-    )
-    high_index_qsca = np.clip(
-        1.08 * envelope + 0.62 * np.sin(diameter / 49.0) * np.exp(-diameter / 820.0),
-        0.0,
-        None,
-    )
-    figure = go.Figure()
-    figure.add_trace(
-        go.Scatter(
-            x=diameter,
-            y=low_index_qsca,
-            mode="lines",
-            line={"color": "#2672d6", "width": 3},
-            name="n = 1.45",
-            hoverinfo="skip",
-        )
-    )
-    figure.add_trace(
-        go.Scatter(
-            x=diameter,
-            y=high_index_qsca,
-            mode="lines",
-            line={"color": "#1c7c54", "width": 3},
-            name="n = 1.59",
-            hoverinfo="skip",
-        )
-    )
-    figure = _preview_layout(figure, x_title="Diameter (nm)", y_title="Qsca")
-    figure.update_layout(
-        showlegend=True,
-        legend={"orientation": "h", "x": 0.5, "xanchor": "center", "y": 1.13, "font": {"size": 10}},
-        margin={"t": 32},
-    )
-    return figure
-
-
-def _distribution_preview() -> go.Figure:
-    """Illustrate Gaussian and lognormal particle-size probability densities."""
-    diameter = np.linspace(100, 1000, 240)
-    sigma_log = np.log(1.3)
-    lognormal = np.exp(-0.5 * (np.log(diameter / 450) / sigma_log) ** 2) / (diameter * sigma_log * np.sqrt(2 * np.pi))
-    gaussian = np.exp(-0.5 * ((diameter - 520) / 80) ** 2) / (80 * np.sqrt(2 * np.pi))
-    figure = go.Figure([
-        go.Scatter(x=diameter, y=lognormal, mode="lines", name="Lognormal", hoverinfo="skip",
-                   line={"color": "#2672d6", "width": 3}, fill="tozeroy", fillcolor="rgba(38,114,214,.15)"),
-        go.Scatter(x=diameter, y=gaussian, mode="lines", name="Gaussian", hoverinfo="skip",
-                   line={"color": "#b47b1d", "width": 3, "dash": "dot"}),
-    ])
-    figure = _preview_layout(figure, x_title="Diameter (nm)", y_title="Probability density (nm⁻¹)")
-    figure.update_layout(showlegend=True, margin={"t": 32},
-                         legend={"orientation": "h", "x": 0.5, "xanchor": "center", "y": 1.13, "font": {"size": 10}})
-    return figure

@@ -344,15 +344,35 @@ def _build_sidebar():
                 className="sidebar-nav",
                 children=[
                     _sidebar_link("Home", "/"),
-                    _sidebar_link("Single Scatterer", "/single"),
-                    _sidebar_link("Parameter Scan", "/experiment"),
-                    _sidebar_link("Ensemble Optics", "/population"),
-                    _sidebar_link("Examples", "/examples"),
-                    _sidebar_link("Documentation", "/documentation"),
+                    _sidebar_group(
+                        label="Compute",
+                        links=[
+                            _sidebar_link("Single Scatterer", "/single"),
+                            _sidebar_link("Parameter Scan", "/experiment"),
+                            _sidebar_link("Ensemble Optics", "/population"),
+                        ],
+                    ),
+                    _sidebar_group(
+                        label="Resources",
+                        links=[
+                            _sidebar_link("Examples", "/examples"),
+                            _sidebar_link("Documentation", "/documentation"),
+                        ],
+                    ),
                     html.Div(_sidebar_link("Settings", "/settings"), className="sidebar-footer"),
                 ],
+                **{"aria-label": "Main navigation"},
             ),
         ],
+    )
+
+
+def _sidebar_group(*, label: str, links: list[dcc.Link]) -> html.Section:
+    """Group related sidebar links under a visible navigation heading."""
+    return html.Section(
+        [html.H2(label, className="sidebar-group-title"), *links],
+        className="sidebar-group",
+        **{"aria-label": label},
     )
 
 
