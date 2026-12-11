@@ -28,13 +28,12 @@
 | PyMieSimX/gui/parsing.py                               |      119 |       31 |       68 |       17 |     68.98% |23, 26-28, 31, 45, 50, 58, 69, 72-74, 84, 87, 93-95, 105, 118-123, 130-131, 148, 159, 164, 170, 194-197 |
 | PyMieSimX/gui/plotting.py                              |        2 |        2 |        0 |        0 |      0.00% |      5-19 |
 | PyMieSimX/gui/population\_service.py                   |      132 |        5 |       56 |        5 |     94.68% |104, 118, 126, 135, 140 |
-| PyMieSimX/gui/seo.py                                   |       16 |        0 |        2 |        1 |     94.44% |   70-\>72 |
 | PyMieSimX/gui/sharing.py                               |      226 |       17 |      120 |       16 |     90.46% |77-78, 87, 94, 96, 98, 106, 108, 111, 134, 138, 149, 154, 157, 162, 174, 241-\>250, 313 |
 | PyMieSimX/gui/usage\_metrics.py                        |      120 |       47 |       20 |        5 |     58.57% |37, 60-63, 84-91, 121-136, 159-161, 172, 197-198, 207-210, 214-215, 227-239, 243-265 |
 | PyMieSimX/gui/visit\_location.py                       |       44 |        4 |       12 |        2 |     89.29% |34, 56, 61-62 |
-| **TOTAL**                                              | **2622** |  **629** |  **756** |  **109** | **73.77%** |           |
+| **TOTAL**                                              | **2639** |  **629** |  **758** |  **108** | **73.95%** |           |
 
-14 files skipped due to complete coverage.
+15 files skipped due to complete coverage.
 
 
 ## Setup coverage badge
