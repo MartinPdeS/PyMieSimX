@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.5.8 documentation</title>
+    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.5.9 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=3aac9ade"></script>
+    <script src="../../../_static/documentation_options.js?v=93eceeb8"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.8';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.9';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.8" />
+  <meta name="docsearch:version" content="0.5.9" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -534,13 +534,13 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">plotly.express</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">px</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">plotly.graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.experiment</span><span class="w"> </span><span class="kn">import</span> <span class="n">Setup</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.experiment</span><span class="w"> </span><span class="kn">import</span> <span class="n">Experiment</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.experiment.detector_set</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoherentModeSet</span><span class="p">,</span> <span class="n">PhotodiodeSet</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.experiment.scatterer_set</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreShellSet</span><span class="p">,</span> <span class="n">InfiniteCylinderSet</span><span class="p">,</span> <span class="n">SphereSet</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.experiment.source_set</span><span class="w"> </span><span class="kn">import</span> <span class="n">GaussianSet</span><span class="p">,</span> <span class="n">PlaneWaveSet</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.experiment.source_set</span><span class="w"> </span><span class="kn">import</span> <span class="n">GaussianPlaneWaveSet</span><span class="p">,</span> <span class="n">PlaneWaveSet</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.single</span><span class="w"> </span><span class="kn">import</span> <span class="n">scatterer</span> <span class="k">as</span> <span class="n">single_scatterer</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.single</span><span class="w"> </span><span class="kn">import</span> <span class="n">source</span> <span class="k">as</span> <span class="n">single_source</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.single</span><span class="w"> </span><span class="kn">import</span> <span class="n">Setup</span> <span class="k">as</span> <span class="n">SingleSetup</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.single</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">ureg</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.parsing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -730,7 +730,7 @@
 
 
 <span class="n">SOURCE_TYPES</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"GaussianSet"</span><span class="p">:</span> <span class="n">GaussianSet</span><span class="p">,</span>
+    <span class="s2">"GaussianSet"</span><span class="p">:</span> <span class="n">GaussianPlaneWaveSet</span><span class="p">,</span>
     <span class="s2">"PlaneWaveSet"</span><span class="p">:</span> <span class="n">PlaneWaveSet</span><span class="p">,</span>
 <span class="p">}</span>
 
@@ -746,7 +746,7 @@
     <span class="s2">"CoherentModeSet"</span><span class="p">:</span> <span class="n">CoherentModeSet</span><span class="p">,</span>
 <span class="p">}</span>
 
-<span class="n">SINGLE_SOURCE_TYPES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Gaussian"</span><span class="p">:</span> <span class="n">single_source</span><span class="o">.</span><span class="n">Gaussian</span><span class="p">,</span> <span class="s2">"PlaneWave"</span><span class="p">:</span> <span class="n">single_source</span><span class="o">.</span><span class="n">PlaneWave</span><span class="p">}</span>
+<span class="n">SINGLE_SOURCE_TYPES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Gaussian"</span><span class="p">:</span> <span class="n">single_source</span><span class="o">.</span><span class="n">GaussianPlaneWave</span><span class="p">,</span> <span class="s2">"PlaneWave"</span><span class="p">:</span> <span class="n">single_source</span><span class="o">.</span><span class="n">PlaneWave</span><span class="p">}</span>
 <span class="n">SINGLE_SCATTERER_TYPES</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"Sphere"</span><span class="p">:</span> <span class="n">single_scatterer</span><span class="o">.</span><span class="n">Sphere</span><span class="p">,</span>
     <span class="s2">"InfiniteCylinder"</span><span class="p">:</span> <span class="n">single_scatterer</span><span class="o">.</span><span class="n">InfiniteCylinder</span><span class="p">,</span>
@@ -802,7 +802,7 @@
 <span class="w">    </span><span class="sd">"""Build a single-scatterer setup from the representation tab fields."""</span>
     <span class="n">source</span> <span class="o">=</span> <span class="n">SINGLE_SOURCE_TYPES</span><span class="p">[</span><span class="n">source_type</span><span class="p">](</span><span class="o">**</span><span class="n">_parse_section_fields</span><span class="p">(</span><span class="n">SINGLE_SOURCE_FIELDS</span><span class="p">[</span><span class="n">source_type</span><span class="p">],</span> <span class="n">source_values</span><span class="p">))</span>
     <span class="n">scatterer</span> <span class="o">=</span> <span class="n">SINGLE_SCATTERER_TYPES</span><span class="p">[</span><span class="n">scatterer_type</span><span class="p">](</span><span class="o">**</span><span class="n">_parse_section_fields</span><span class="p">(</span><span class="n">SINGLE_SCATTERER_FIELDS</span><span class="p">[</span><span class="n">scatterer_type</span><span class="p">],</span> <span class="n">scatterer_values</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">SingleSetup</span><span class="p">(</span><span class="n">scatterer</span><span class="o">=</span><span class="n">scatterer</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Simulation</span><span class="p">(</span><span class="n">scatterer</span><span class="o">=</span><span class="n">scatterer</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_single_figure</span><span class="p">(</span>
@@ -852,7 +852,7 @@
             <span class="s2">"nearfields_ez"</span><span class="p">:</span> <span class="s2">"Ez"</span><span class="p">,</span>
         <span class="p">}</span>
         <span class="n">component</span> <span class="o">=</span> <span class="n">nearfield_components</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">representation</span><span class="p">,</span> <span class="s2">"|E|"</span><span class="p">)</span>
-        <span class="n">nearfields</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">get_representation</span><span class="p">(</span><span class="s2">"nearfields"</span><span class="p">)</span>
+        <span class="n">nearfields</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">nearfields</span><span class="p">()</span>
         <span class="n">field_type</span> <span class="o">=</span> <span class="s2">"total"</span> <span class="k">if</span> <span class="n">include_incident_field</span> <span class="k">else</span> <span class="s2">"scattered"</span>
         <span class="n">field</span> <span class="o">=</span> <span class="n">nearfields</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">field_type</span><span class="p">,</span> <span class="n">sampling</span><span class="o">=</span><span class="n">sampling</span><span class="p">)[</span><span class="n">component</span><span class="p">]</span>
         <span class="n">complex_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">complex</span><span class="p">)</span>
@@ -877,19 +877,20 @@
         <span class="n">field_label</span> <span class="o">=</span> <span class="s2">"total"</span> <span class="k">if</span> <span class="n">include_incident_field</span> <span class="k">else</span> <span class="s2">"scattered"</span>
         <span class="n">title</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field_label</span><span class="o">.</span><span class="n">title</span><span class="p">()</span><span class="si">}</span><span class="s2"> near-field </span><span class="si">{</span><span class="n">value_label</span><span class="si">}{</span><span class="n">component</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s1">'|'</span><span class="p">)</span><span class="si">}{</span><span class="n">value_suffix</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">backend_representation</span> <span class="o">=</span> <span class="s2">"stokes"</span> <span class="k">if</span> <span class="n">representation</span> <span class="o">==</span> <span class="s2">"stokes"</span> <span class="ow">or</span> <span class="n">representation</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"stokes_"</span><span class="p">)</span> <span class="k">else</span> <span class="n">representation</span>
-        <span class="n">representation_object</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">get_representation</span><span class="p">(</span><span class="n">backend_representation</span><span class="p">,</span> <span class="n">sampling</span><span class="o">=</span><span class="n">sampling</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">representation</span> <span class="o">==</span> <span class="s2">"stokes"</span> <span class="ow">or</span> <span class="n">representation</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"stokes_"</span><span class="p">):</span>
+            <span class="n">representation_object</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">stokes</span><span class="p">(</span><span class="n">sampling</span><span class="o">=</span><span class="n">sampling</span><span class="p">)</span>
             <span class="n">field</span> <span class="o">=</span> <span class="n">representation</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="k">if</span> <span class="s2">"_"</span> <span class="ow">in</span> <span class="n">representation</span> <span class="k">else</span> <span class="s2">"I"</span>
             <span class="n">quantity</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">representation_object</span><span class="p">,</span> <span class="n">field</span><span class="p">)</span>
             <span class="n">values</span> <span class="o">=</span> <span class="n">quantity</span><span class="o">.</span><span class="n">magnitude</span>
             <span class="n">value_label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Stokes </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">elif</span> <span class="n">representation</span> <span class="o">==</span> <span class="s2">"spf"</span><span class="p">:</span>
+            <span class="n">representation_object</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">spf</span><span class="p">(</span><span class="n">sampling</span><span class="o">=</span><span class="n">sampling</span><span class="p">)</span>
             <span class="n">field</span> <span class="o">=</span> <span class="s2">"SPF"</span>
             <span class="n">quantity</span> <span class="o">=</span> <span class="n">representation_object</span><span class="o">.</span><span class="n">SPF</span>
             <span class="n">values</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">quantity</span><span class="p">,</span> <span class="s2">"magnitude"</span><span class="p">,</span> <span class="n">quantity</span><span class="p">)</span>
             <span class="n">value_label</span> <span class="o">=</span> <span class="s2">"Scattering intensity"</span>
         <span class="k">elif</span> <span class="n">representation</span> <span class="o">==</span> <span class="s2">"farfields"</span><span class="p">:</span>
+            <span class="n">representation_object</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">farfields</span><span class="p">(</span><span class="n">sampling</span><span class="o">=</span><span class="n">sampling</span><span class="p">)</span>
             <span class="n">field</span> <span class="o">=</span> <span class="s2">"total_intensity"</span>
             <span class="n">quantity</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">representation_object</span><span class="o">.</span><span class="n">E_phi</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">representation_object</span><span class="o">.</span><span class="n">E_theta</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
             <span class="n">values</span> <span class="o">=</span> <span class="n">quantity</span><span class="o">.</span><span class="n">magnitude</span>
@@ -1025,7 +1026,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">execute_experiment</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">PreparedExperiment</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExperimentResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Run a prepared scan and return the existing result payload."""</span>
-    <span class="n">setup</span> <span class="o">=</span> <span class="n">Setup</span><span class="p">(</span>
+    <span class="n">setup</span> <span class="o">=</span> <span class="n">Experiment</span><span class="p">(</span>
         <span class="n">scatterer_set</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">scatterer_set</span><span class="p">,</span>
         <span class="n">source_set</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">source_set</span><span class="p">,</span>
         <span class="n">detector_set</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">detector_set</span><span class="p">,</span>
@@ -1034,15 +1035,9 @@
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Experiment setup instantiated: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">setup</span><span class="p">)</span>
 
     <span class="n">measures</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">measures</span><span class="p">)</span>
-    <span class="n">dataframe</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="o">*</span><span class="n">measures</span><span class="p">,</span> <span class="n">drop_unique_level</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Experiment returned dataframe with shape </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">dataframe</span><span class="p">,</span> <span class="s2">"shape"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
-    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">dataframe</span><span class="p">,</span> <span class="s2">"as_dataframe"</span><span class="p">):</span>
-        <span class="c1"># Native LabeledArray results: convert and drop the "section:" column prefixes</span>
-        <span class="c1"># (e.g. "source:wavelength") so columns match the plain field names used elsewhere.</span>
-        <span class="n">frame</span> <span class="o">=</span> <span class="n">dataframe</span><span class="o">.</span><span class="n">as_dataframe</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">name</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">dataframe</span><span class="p">)</span>
-    <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">*</span><span class="n">measures</span><span class="p">,</span> <span class="n">drop_unique_level</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">as_labeled_array</span><span class="p">()</span>
+    <span class="c1"># Strip section prefixes so the exported columns match the dashboard field names.</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">as_dataframe</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
     <span class="n">frame_memory_bytes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">memory_usage</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Experiment dataframe shape=</span><span class="si">%s</span><span class="s2"> memory_bytes=</span><span class="si">%d</span><span class="s2">"</span><span class="p">,</span> <span class="n">frame</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">frame_memory_bytes</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">frame_memory_bytes</span> <span class="o">&gt;</span> <span class="n">MAX_RESULT_FRAME_BYTES</span><span class="p">:</span>
@@ -1052,7 +1047,7 @@
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">frame_memory_bytes</span> <span class="o">&gt;=</span> <span class="n">MAX_RESULT_FRAME_BYTES</span> <span class="o">//</span> <span class="mi">2</span><span class="p">:</span>
         <span class="n">LOGGER</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Large experiment dataframe memory_bytes=</span><span class="si">%d</span><span class="s2"> warning_threshold=</span><span class="si">%d</span><span class="s2">"</span><span class="p">,</span> <span class="n">frame_memory_bytes</span><span class="p">,</span> <span class="n">MAX_RESULT_FRAME_BYTES</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span>
-    <span class="n">raw_units</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">dataframe</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="p">{}),</span> <span class="o">**</span><span class="n">dataframe</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"coordinate_units"</span><span class="p">,</span> <span class="p">{})}</span>
+    <span class="n">raw_units</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="p">{}),</span> <span class="o">**</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"coordinate_units"</span><span class="p">,</span> <span class="p">{})}</span>
     <span class="n">units</span> <span class="o">=</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">raw_units</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 
     <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>

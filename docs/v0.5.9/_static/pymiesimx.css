@@ -1,0 +1,15 @@
+/* Keep the theme-specific logo colors against the navigation background. */
+.bd-header .navbar-brand img.logo__image {
+    filter: none;
+}
+
+/* Preserve the homepage title for assistive technology and page metadata. */
+.bd-article #pymiesimx > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
