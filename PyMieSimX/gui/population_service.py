@@ -5,7 +5,7 @@ from io import StringIO
 
 import numpy as np
 from PyMieSim import ParticleSizeDistribution
-from PyMieSim.experiment import Setup
+from PyMieSim.experiment import Experiment
 from PyMieSim.experiment.scatterer_set import SphereSet
 from PyMieSim.experiment.source_set import PlaneWaveSet
 from PyMieSim.units import ureg
@@ -106,7 +106,7 @@ def compute_population_optics(*, wavelength_nm=650, material="1.5+0.01j", medium
     volume_fraction = number_density * mean_volume
     if not np.isfinite(number_density) or not np.isfinite(volume_fraction) or volume_fraction > 1:
         raise ValueError("Concentration implies a particle volume fraction above 1 or a nonfinite number density.")
-    setup = Setup(
+    setup = Experiment(
         source_set=PlaneWaveSet(wavelength=wavelength * ureg.nm,
                                 polarization=parse_polarization("0", ureg.degree), amplitude=1 * ureg.volt / ureg.meter),
         scatterer_set=SphereSet(diameter=particles.diameters, material=particle_material, medium=host),

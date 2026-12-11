@@ -138,7 +138,7 @@ def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict]):
         Callback target for the panel group.
     tabs : list of dict
         Each entry supplies tab_id, panel_id, label, color, and content.
-        Static summaries can be supplied with the optional summary key.
+        Optional keys provide a summary, a detail line, or a sketch name.
 
     Returns
     -------
@@ -146,7 +146,7 @@ def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict]):
         The setup toolbar and its panels.
     """
     return html.Section(
-        className="simulation-setup",
+        className="simulation-setup optical-bench-setup",
         **{"aria-label": "Simulation setup"},
         children=[
             html.Div(
@@ -154,13 +154,15 @@ def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict]):
                 children=[
                     html.Button(
                         [
+                            html.Span(className=f"bench-sketch bench-sketch--{tab['sketch']}", **{"aria-hidden": "true"}) if tab.get("sketch") else None,
                             html.Span(tab["label"], id=f"{tab['tab_id']}-label", className="simulation-setup-label"),
                             html.Span(tab.get("summary"), id=f"{tab['tab_id']}-summary", className="simulation-setup-summary"),
+                            html.Span(id=tab["detail"], className="bench-detail") if tab.get("detail") else None,
                         ],
                         id=tab["tab_id"],
                         n_clicks=0,
                         type="button",
-                        className=f"simulation-setup-tab simulation-setup-tab--{tab['color']}",
+                        className=f"simulation-setup-tab simulation-setup-color--{tab['color']}",
                         **{
                             "aria-controls": tab["panel_id"],
                             "aria-expanded": "false",
@@ -177,7 +179,7 @@ def build_setup_toolbar(*, panel_group_id: str, tabs: list[dict]):
                 children=[
                     html.Section(
                         id=tab["panel_id"],
-                        className="simulation-setup-panel",
+                        className=f"simulation-setup-panel simulation-setup-color--{tab['color']}",
                         style={"display": "none"},
                         **{"aria-labelledby": f"{tab['tab_id']}-label"},
                         children=[tab["content"]],
@@ -200,23 +202,6 @@ def _x_axis_card(default_measure_options: list[str]):
                     html.Div(
                         className="graph-axis-field",
                         children=[
-                            html.Label("X axis", htmlFor="x-axis-select"),
-                            dcc.Dropdown(
-                                id="x-axis-select",
-                                className="dashboard-dropdown graph-axis-control",
-                                options=[],
-                                placeholder="Detected from fields with multiple values",
-                                searchable=False,
-                                optionHeight=38,
-                                maxHeight=200,
-                                persistence=True,
-                                persistence_type="session",
-                            ),
-                        ],
-                    ),
-                    html.Div(
-                        className="graph-axis-field",
-                        children=[
                             html.Label("Measure", htmlFor="measure-select"),
                             dcc.Dropdown(
                                 id="measure-select",
@@ -225,6 +210,25 @@ def _x_axis_card(default_measure_options: list[str]):
                                 value=[default_measure_options[0]] if default_measure_options else [],
                                 multi=True,
                                 clearable=True,
+                                searchable=False,
+                                optionHeight=38,
+                                maxHeight=200,
+                                persistence=True,
+                                persistence_type="session",
+                            ),
+                        ],
+                    ),
+                    html.Span("vs", className="bench-versus"),
+                    html.Div(
+                        className="graph-axis-field",
+                        children=[
+                            html.Label("X axis", htmlFor="x-axis-select"),
+                            dcc.Dropdown(
+                                id="x-axis-select",
+                                clearable=False,
+                                className="dashboard-dropdown graph-axis-control",
+                                options=[],
+                                placeholder="Detected from fields with multiple values",
                                 searchable=False,
                                 optionHeight=38,
                                 maxHeight=200,

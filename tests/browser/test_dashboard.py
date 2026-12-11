@@ -33,11 +33,10 @@ def test_workspace_cards_and_action_buttons_align_across_pages(dash_duo, viewpor
             "width": viewport[0], "height": viewport[1], "deviceScaleFactor": 1, "mobile": False,
         })
     dash_duo.start_server(create_dash_app())
-    geometries = []
     for route in ("single", "experiment", "population"):
         dash_duo.driver.get(dash_duo.server_url + "/" + route)
         dash_duo.wait_for_element(".workspace-header")
-        dash_duo.wait_for_element("#simulation-clipboard")
+        dash_duo.wait_for_element(f"#{route}-run-actions")
         summary_tab = "distribution" if route == "population" else "source"
         summary = "Lognormal" if route == "population" else "Plane wave"
         dash_duo.wait_for_text_to_equal(f"#{route}-tab-{summary_tab}-summary", summary)
@@ -47,7 +46,7 @@ def test_workspace_cards_and_action_buttons_align_across_pages(dash_duo, viewpor
             "const setup = document.querySelector('.simulation-setup').getBoundingClientRect();"
             "const tabs = Array.from(document.querySelectorAll('.simulation-setup-tab'));"
             "const buttons = Array.from(document.querySelectorAll('.graph-toolbar .toolbar-button'))"
-            ".filter(button => getComputedStyle(button).display !== 'none');"
+            ".filter(button => button.getClientRects().length > 0);"
             "return {top: card.top, height: card.height, bottom: card.bottom,"
             "setupTop: setup.top, setupBottom: setup.bottom,"
             "tabs: tabs.map(tab => {const rect = tab.getBoundingClientRect();"
@@ -55,22 +54,19 @@ def test_workspace_cards_and_action_buttons_align_across_pages(dash_duo, viewpor
             "writingMode: getComputedStyle(tab).writingMode, expanded: tab.getAttribute('aria-expanded')};}),"
             "buttons: buttons.map(button => button.getBoundingClientRect().top)};"
         ))
-        assert len(geometry["buttons"]) == 3
-        assert geometry["bottom"] <= geometry["setupTop"] <= geometry["setupBottom"] <= min(geometry["buttons"])
-        assert len(geometry["tabs"]) == (3 if route == "single" else 4)
-        assert len({tab["top"] for tab in geometry["tabs"]}) == (2 if viewport[0] <= 700 else 1)
+        assert len(geometry["buttons"]) == 1
+        assert geometry["bottom"] <= geometry["setupTop"] <= geometry["setupBottom"] <= geometry["buttons"][0]
+        assert len(geometry["tabs"]) == (4 if route == "population" else 3)
+        assert len({tab["top"] for tab in geometry["tabs"]}) == (2 if route == "population" and viewport[0] <= 760 else 1)
+        assert len(dash_duo.find_elements(".bench-sketch")) == len(geometry["tabs"])
+        if route == "experiment":
+            dash_duo.wait_for_text_to_equal("#experiment-source-detail", "400–1000 nm")
+            dash_duo.wait_for_text_to_equal("#experiment-scatterer-detail", "100, 200 nm")
         for tab in geometry["tabs"]:
             assert 0 <= tab["left"] < tab["right"] <= viewport[0]
             assert tab["height"] >= 44
             assert tab["writingMode"] == "horizontal-tb"
             assert tab["expanded"] == "false"
-        geometries.append(geometry)
-    for geometry in geometries[1:]:
-        assert geometry["top"] == pytest.approx(geometries[0]["top"], abs=1)
-        assert geometry["height"] == pytest.approx(geometries[0]["height"], abs=1)
-        assert geometry["setupTop"] == pytest.approx(geometries[0]["setupTop"], abs=1), geometries
-        assert geometry["setupBottom"] == pytest.approx(geometries[0]["setupBottom"], abs=1), geometries
-        assert geometry["buttons"] == pytest.approx(geometries[0]["buttons"], abs=1), geometries
     assert dash_duo.get_logs() == []
 
 
@@ -88,6 +84,10 @@ def test_setup_summary_tracks_the_selected_source(dash_duo):
     controls_width = controls[0].rect["width"]
     assert all(control.rect["width"] == pytest.approx(controls_width, abs=1) for control in controls)
     assert max(control.rect["y"] for control in controls) - min(control.rect["y"] for control in controls) <= 2
+    source = dash_duo.find_element("#source-type")
+    source.click()
+    _wait_for_aligned_dropdown(dash_duo, control=source)
+    source.send_keys(Keys.ESCAPE)
     dash_duo.select_dcc_dropdown("#source-type", "Gaussian")
     dash_duo.wait_for_text_to_equal("#experiment-tab-source-summary", "Gaussian")
     dash_duo.find_element("#experiment-tab-scatterer").click()
@@ -98,11 +98,48 @@ def test_setup_summary_tracks_the_selected_source(dash_duo):
     dash_duo.find_element("#experiment-tab-scatterer").click()
     dash_duo.wait_for_element("#experiment-tab-scatterer[aria-expanded='false']")
     assert dash_duo.find_element("#experiment-tab-source-summary").text == "Gaussian"
-    dash_duo.find_element("#experiment-tab-plot-options").click()
-    options = dash_duo.find_elements("#experiment-panel-plot-options .plot-option-control")
-    assert len(options) > 1
-    assert all(option.rect["width"] == pytest.approx(controls_width, abs=1) for option in options)
     assert dash_duo.get_logs() == []
+
+
+def _wait_for_aligned_dropdown(dash_duo, *, control):
+    """Wait for the option list to match the position and width of its field."""
+    WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script(
+        "const box = arguments[0].getBoundingClientRect();"
+        "const menu = [...document.querySelectorAll('.dash-dropdown-content')]"
+        ".find(element => element.getBoundingClientRect().height > 2);"
+        "if (!menu) return false;"
+        "const options = menu.getBoundingClientRect();"
+        "return Math.abs(options.left - box.left) <= 1 && "
+        "Math.abs(options.width - box.width) <= 1 && "
+        "Math.min(Math.abs(options.top - box.bottom), Math.abs(options.bottom - box.top)) <= 8;",
+        control,
+    ))
+
+@pytest.mark.parametrize("viewport", [(1440, 1000), (390, 844)], ids=["desktop", "mobile"])
+def test_other_workspace_dropdowns_align_with_their_fields(dash_duo, viewport):
+    dash_duo.driver.set_window_size(*viewport)
+    if viewport[0] < 500:
+        dash_duo.driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+            "width": viewport[0], "height": viewport[1], "deviceScaleFactor": 1, "mobile": False,
+        })
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(f"{dash_duo.server_url}/single")
+    representation = dash_duo.wait_for_element("#single-representation")
+    sampling_box = dash_duo.find_element(".sampling-field .field-input").rect
+    assert representation.rect["height"] == pytest.approx(sampling_box["height"], abs=1)
+    if viewport[0] > 500:
+        assert representation.rect["y"] == pytest.approx(sampling_box["y"], abs=1)
+    _scroll_to_clickable(dash_duo, representation).click()
+    _wait_for_aligned_dropdown(dash_duo, control=representation)
+
+    dash_duo.driver.get(f"{dash_duo.server_url}/population")
+    for section, control_id in (("distribution", "distribution"), ("concentration", "concentration-basis")):
+        setup_tab = dash_duo.wait_for_element(f"#population-tab-{section}")
+        _scroll_to_clickable(dash_duo, setup_tab).click()
+        control = dash_duo.wait_for_element(f"#population-{control_id}")
+        _scroll_to_clickable(dash_duo, control).click()
+        _wait_for_aligned_dropdown(dash_duo, control=control)
+        dash_duo.driver.switch_to.active_element.send_keys(Keys.ESCAPE)
 
 
 def test_material_mode_keeps_parameter_boxes_aligned(dash_duo):
@@ -294,7 +331,10 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
 
     click_control(selector="#sidebar-link-experiment")
     dash_duo.wait_for_element("#result-graph")
-    dash_duo.wait_for_element("#export-csv")
+    click_control(selector="#experiment-run-actions")
+    assert not dash_duo.wait_for_element("#export-csv").is_enabled()
+    dash_duo.find_element("#experiment-run-actions").send_keys(Keys.ESCAPE)
+    assert not dash_duo.find_element("#export-csv").is_displayed()
     dash_duo.wait_for_text_to_equal("#experiment-run-status", "")
     click_control(selector="#experiment-tab-source")
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
@@ -320,7 +360,8 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     dash_duo.wait_for_no_elements("#source-fields .field-input-invalid")
     click_control(selector="#experiment-tab-source")
     dash_duo.wait_for_class_to_equal("#experiment-right-sidebar", "simulation-setup-panels")
-    for measure in ("Qabs", "Qext"):
+    dash_duo.wait_for_text_to_equal("#experiment-source-detail", "600–700 nm")
+    for measure in ("Absorption efficiency (Qabs)", "Extinction efficiency (Qext)"):
         measure_select = _scroll_to_clickable(dash_duo, dash_duo.find_element("#measure-select"))
         dash_duo.select_dcc_dropdown(measure_select, measure)
         dash_duo.driver.switch_to.active_element.send_keys(Keys.ESCAPE)
@@ -348,7 +389,7 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
 
     click_control(selector="#sidebar-link-single")
     dash_duo.wait_for_element("#single-graph .plotly")
-    dash_duo.wait_for_element("#export-single-csv")
+    assert not dash_duo.find_element("#export-single-csv").is_displayed()
 
 
 @pytest.mark.parametrize("representation, projection, columns, row_count", [
@@ -360,7 +401,7 @@ def test_particle_explorer_downloads_csv(dash_duo, representation, projection, c
     dash_duo.driver.set_window_size(1440, 1000)
     dash_duo.start_server(create_dash_app())
     dash_duo.find_element("#sidebar-link-single").click()
-    dash_duo.wait_for_element("#export-single-csv")
+    dash_duo.wait_for_element("#single-run-actions")
     assert not dash_duo.find_element("#export-single-csv").is_enabled()
     dash_duo.select_dcc_dropdown("#single-representation", representation)
     if projection:
@@ -374,7 +415,8 @@ def test_particle_explorer_downloads_csv(dash_duo, representation, projection, c
     sampling.send_keys("24", Keys.ENTER)
     dash_duo.find_element("#run-single-button").click()
     WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.find_element("#export-single-csv").is_enabled())
-    dash_duo.find_element("#export-single-csv").click()
+    _open_run_menu(dash_duo)
+    _scroll_to_clickable(dash_duo, dash_duo.find_element("#export-single-csv")).click()
     downloaded = Path(dash_duo.download_path) / "pymiesim_particle_explorer.csv"
     WebDriverWait(dash_duo.driver, 10).until(lambda _: downloaded.exists() and downloaded.stat().st_size > 0)
     frame = pd.read_csv(downloaded)
@@ -412,6 +454,8 @@ def _population_control(dash_duo, selector):
         if active_tabs:
             _scroll_to_clickable(dash_duo, active_tabs[0]).click()
             dash_duo.wait_for_class_to_equal("#population-right-sidebar", "simulation-setup-panels")
+        if selector == "#population-export":
+            _open_run_menu(dash_duo)
     else:
         if selector == "#population-wavelength" or selector.startswith(("#population-material-field", "#population-medium-field")):
             panel = "particle"
@@ -624,6 +668,14 @@ def _shared_field_id(section, name):
     return control_key({"kind": "field", "section": section, "name": name})
 
 
+def _open_run_menu(dash_duo):
+    """Expose the current workspace’s copy and export actions."""
+    trigger = dash_duo.wait_for_element(".bench-run-menu > summary")
+    if not dash_duo.find_element("#simulation-clipboard").is_displayed():
+        _scroll_to_clickable(dash_duo, trigger).click()
+    return trigger
+
+
 def _copy_shared_link(dash_duo):
     dash_duo.driver.execute_cdp_cmd("Browser.grantPermissions", {
         "origin": dash_duo.server_url, "permissions": ["clipboardReadWrite", "clipboardSanitizedWrite"],
@@ -632,6 +684,7 @@ def _copy_shared_link(dash_duo):
         "const done = arguments[0], clipboard = navigator.clipboard || window.simulationTestClipboard;"
         "clipboard.writeText('').then(() => done(true), error => done(String(error)));"
     )
+    action_menu = _open_run_menu(dash_duo)
     clipboard = dash_duo.find_element("#simulation-clipboard")
     dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", clipboard)
     WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script(
@@ -656,6 +709,7 @@ def _copy_shared_link(dash_duo):
     assert not dash_duo.driver.find_elements("css selector", "#simulation-share-link")
     assert not dash_duo.driver.find_elements("css selector", "#simulation-share-feedback, #simulation-link-fallback")
     dash_duo.wait_for_text_to_equal("#simulation-clipboard", "Copy link")
+    action_menu.send_keys(Keys.ESCAPE)
     return link
 
 
@@ -686,8 +740,11 @@ def test_shared_sweep_restores_saved_inputs_and_runs_once(dash_duo, viewport, is
     WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.find_element("#export-csv").is_enabled())
     assert not dash_duo.driver.find_elements("css selector", ".simulation-link-notice")
     WebDriverWait(dash_duo.driver, 10).until(lambda driver: "diameter" in dash_duo.find_element("#x-axis-select").text)
-    assert "Qsca" in dash_duo.find_element("#measure-select").text
-    assert "Qext" in dash_duo.find_element("#measure-select").text
+    _scroll_to_clickable(dash_duo, dash_duo.find_element("#measure-select")).click()
+    dash_duo.wait_for_element(".dash-dropdown-option[aria-selected=true]")
+    selected = dash_duo.find_elements(".dash-dropdown-option[aria-selected=true]")
+    assert {option.text for option in selected} == {"Scattering efficiency (Qsca)", "Extinction efficiency (Qext)"}
+    dash_duo.driver.switch_to.active_element.send_keys(Keys.ESCAPE)
     assert len(submitted) == 1
     request = submitted[0]
     np.testing.assert_allclose(request.source_set.wavelength.to("nanometer").magnitude, [600, 650, 700])
@@ -706,7 +763,7 @@ def test_shared_sweep_restores_saved_inputs_and_runs_once(dash_duo, viewport, is
     field.send_keys("777", Keys.TAB)
     WebDriverWait(dash_duo.driver, 10).until(lambda driver: field.get_attribute("value") == "777")
     dash_duo.driver.get(copied_link)
-    dash_duo.wait_for_element("#simulation-clipboard")
+    dash_duo.wait_for_element("#experiment-run-actions")
     copied_again = _copy_shared_link(dash_duo)
     again = read_simulation(urlsplit(copied_again).query, "/experiment")
     assert again["controls"][_shared_field_id("source", "wavelength")] == "600:700:3"
@@ -820,6 +877,7 @@ def test_copy_button_reports_failure_without_showing_a_card(dash_duo):
     })
     dash_duo.start_server(create_dash_app())
     dash_duo.find_element("#sidebar-link-single").click()
+    _open_run_menu(dash_duo)
     button = dash_duo.wait_for_element("#simulation-clipboard")
     button.click()
     dash_duo.wait_for_text_to_equal("#simulation-clipboard", "Unable to copy")
@@ -871,9 +929,11 @@ def test_setup_panel_stays_open_on_run_and_closes_on_background(dash_duo, route,
     dash_duo.driver.get(f"{dash_duo.server_url}/{route}")
     dash_duo.wait_for_element(f"#{tab}").click()
     dash_duo.wait_for_contains_class(f"#{sidebar}", "open")
-    button_positions = "return [...document.querySelectorAll('.graph-toolbar button')].map(button => button.getBoundingClientRect().left)"
+    button_positions = "return [...document.querySelectorAll('.graph-toolbar .toolbar-button')].filter(button => button.getClientRects().length).map(button => button.getBoundingClientRect().left)"
     initial_positions = dash_duo.driver.execute_script(button_positions)
-    assert len(initial_positions) == 3
+    controls = dash_duo.find_elements(".bench-run-controls button")
+    assert [control.get_attribute("id") for control in controls if control.is_displayed()] == [run]
+    assert len(initial_positions) == 1
     initial_status = dash_duo.find_element(f"#{status}").text
     dash_duo.find_element(f"#{run}").click()
     WebDriverWait(dash_duo.driver, 30).until(

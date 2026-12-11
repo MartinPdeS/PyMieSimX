@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 from dash import no_update
 from dash.exceptions import PreventUpdate
-from PyMieSim.single import Setup
+from PyMieSim.single import Simulation
 from PyMieSim.single.scatterer import Sphere
 from PyMieSim.single.source import PlaneWave
 from PyMieSim.units import ureg
@@ -25,10 +25,10 @@ def _values(result):
 
 
 def _single(diameter):
-    setup = Setup(scatterer=Sphere(diameter=diameter * ureg.nm, material=1.5+0.01j, medium=1.33),
+    setup = Simulation(scatterer=Sphere(diameter=diameter * ureg.nm, material=1.5+0.01j, medium=1.33),
                   source=PlaneWave(wavelength=650 * ureg.nm, polarization=0 * ureg.degree,
                                    amplitude=1 * ureg.volt / ureg.meter))
-    return {name: float(setup.get(name).magnitude) for name in ("Csca", "Cabs", "Cext", "Qsca", "g")}
+    return {name: float(setup.run(name).magnitude) for name in ("Csca", "Cabs", "Cext", "Qsca", "g")}
 
 
 def test_monodisperse_matches_single_solver_and_units():

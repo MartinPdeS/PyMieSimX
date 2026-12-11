@@ -6,7 +6,7 @@ from typing import Any
 import numpy as np
 
 from PyMieSim.experiment.polarization_set import PolarizationSet
-from PyMieSim.material import SellmeierMaterial, SellmeierMedium, TabulatedMaterial
+from PyMieSimX.gui.material_catalog import resolve_material
 
 
 MAX_EXPRESSION_POINTS = 500
@@ -182,16 +182,4 @@ def _resolve_material_entry(value: Any, *, medium: bool) -> Any:
     if not isinstance(value, str):
         return value
 
-    constructors = (SellmeierMedium,) if medium else (SellmeierMaterial, TabulatedMaterial)
-    last_error = None
-
-    for constructor in constructors:
-        try:
-            return constructor(value)
-        except Exception as error:  # pragma: no cover
-            last_error = error
-
-    if isinstance(last_error, FileNotFoundError):
-        raise ValueError(str(last_error)) from last_error
-
-    raise ValueError(f"Unknown {'medium' if medium else 'material'} '{value}'.") from last_error
+    return resolve_material(name=value, medium=medium)

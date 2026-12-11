@@ -4,6 +4,23 @@ from dash import html
 from PyMieSimX.gui.sharing import RUN_BUTTONS, sharing_controls
 
 
+def run_actions(*, path: str, export_id: str) -> html.Div:
+    """Build the split Run button and its sharing and export menu."""
+    return html.Div(className="graph-toolbar bench-run-controls", children=[
+        html.Button([html.Span("▶", className="toolbar-button-icon", **{"aria-hidden": "true"}), "Run"],
+                    id=RUN_BUTTONS[path], n_clicks=0, disabled=False, className="toolbar-button toolbar-button-primary"),
+        html.Details(className="bench-run-menu", children=[
+            html.Summary(id=f"{path.strip('/')}-run-actions", title="More simulation actions",
+                         **{"aria-label": "More simulation actions"}),
+            html.Div(className="bench-run-actions", children=[
+                sharing_controls(path),
+                html.Button([html.Span("⤓", className="toolbar-button-icon", **{"aria-hidden": "true"}), "Export CSV"],
+                            id=export_id, n_clicks=0, disabled=True, className="toolbar-button toolbar-button-secondary"),
+            ]),
+        ]),
+    ])
+
+
 def run_toolbar(*, path: str, export_id: str, status_id: str) -> html.Div:
     """Build the run, export, and sharing controls with inline status feedback.
 
@@ -20,15 +37,9 @@ def run_toolbar(*, path: str, export_id: str, status_id: str) -> html.Div:
         Toolbar with a stable action group and a wrapping status region.
     """
     return html.Div(className="run-toolbar", children=[
-        html.Div(className="graph-toolbar", children=[
-            html.Button([html.Span("▶", className="toolbar-button-icon", **{"aria-hidden": "true"}), "Run"],
-                        id=RUN_BUTTONS[path], n_clicks=0, disabled=False, className="toolbar-button toolbar-button-primary"),
-            html.Button([html.Span("⤓", className="toolbar-button-icon", **{"aria-hidden": "true"}), "Export CSV"],
-                        id=export_id, n_clicks=0, disabled=True, className="toolbar-button toolbar-button-secondary"),
-            sharing_controls(path),
-        ]),
         html.Div(className="run-feedback", role="status", children=[
             html.Div(id=status_id),
             html.Span("Running…", className="run-busy-message", hidden=True),
         ]),
+        run_actions(path=path, export_id=export_id),
     ])

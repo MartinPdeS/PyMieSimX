@@ -224,10 +224,10 @@ body {
     cursor: pointer;
 }
 
-.simulation-setup-tab--yellow { --setup-tab-border: #b98b24; --setup-tab-bg: #fff9e6; }
-.simulation-setup-tab--blue { --setup-tab-border: #5980bd; --setup-tab-bg: #eff5ff; }
-.simulation-setup-tab--cyan { --setup-tab-border: #368a95; --setup-tab-bg: #edf9fa; }
-.simulation-setup-tab--purple { --setup-tab-border: #9364bb; --setup-tab-bg: #f7effc; }
+.simulation-setup-color--yellow { --setup-tab-border: #b98b24; --setup-tab-bg: #fff9e6; }
+.simulation-setup-color--blue { --setup-tab-border: #5980bd; --setup-tab-bg: #eff5ff; }
+.simulation-setup-color--cyan { --setup-tab-border: #368a95; --setup-tab-bg: #edf9fa; }
+.simulation-setup-color--purple { --setup-tab-border: #9364bb; --setup-tab-bg: #f7effc; }
 
 .simulation-setup-tab::after {
     content: "";
@@ -3844,11 +3844,16 @@ html .single-workspace .representation-card {
     box-sizing: border-box;
 }
 
+.single-workspace #single-representation,
+.single-workspace .sampling-field .field-input,
 .single-workspace #single-sampling {
-    height: 34px !important;
-    min-height: 34px !important;
-    padding-top: 4px;
-    padding-bottom: 4px;
+    height: 38px !important;
+    min-height: 38px !important;
+    box-sizing: border-box;
+}
+
+.single-workspace #single-sampling {
+    padding-block: 4px;
 }
 
 .single-workspace .representation-card-body .dashboard-dropdown {

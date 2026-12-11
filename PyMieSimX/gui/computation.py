@@ -13,13 +13,13 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-from PyMieSim.experiment import Setup
+from PyMieSim.experiment import Experiment
 from PyMieSim.experiment.detector_set import CoherentModeSet, PhotodiodeSet
 from PyMieSim.experiment.scatterer_set import CoreShellSet, InfiniteCylinderSet, SphereSet
-from PyMieSim.experiment.source_set import GaussianSet, PlaneWaveSet
+from PyMieSim.experiment.source_set import GaussianPlaneWaveSet, PlaneWaveSet
 from PyMieSim.single import scatterer as single_scatterer
 from PyMieSim.single import source as single_source
-from PyMieSim.single import Setup as SingleSetup
+from PyMieSim.single import Simulation
 from PyMieSim.units import ureg
 
 from PyMieSimX.gui.parsing import (
@@ -209,7 +209,7 @@ _POSITIVE_FIELDS = frozenset({
 
 
 SOURCE_TYPES = {
-    "GaussianSet": GaussianSet,
+    "GaussianSet": GaussianPlaneWaveSet,
     "PlaneWaveSet": PlaneWaveSet,
 }
 
@@ -225,7 +225,7 @@ DETECTOR_TYPES = {
     "CoherentModeSet": CoherentModeSet,
 }
 
-SINGLE_SOURCE_TYPES = {"Gaussian": single_source.Gaussian, "PlaneWave": single_source.PlaneWave}
+SINGLE_SOURCE_TYPES = {"Gaussian": single_source.GaussianPlaneWave, "PlaneWave": single_source.PlaneWave}
 SINGLE_SCATTERER_TYPES = {
     "Sphere": single_scatterer.Sphere,
     "InfiniteCylinder": single_scatterer.InfiniteCylinder,
@@ -278,7 +278,7 @@ def build_single_setup(
     """Build a single-scatterer setup from the representation tab fields."""
     source = SINGLE_SOURCE_TYPES[source_type](**_parse_section_fields(SINGLE_SOURCE_FIELDS[source_type], source_values))
     scatterer = SINGLE_SCATTERER_TYPES[scatterer_type](**_parse_section_fields(SINGLE_SCATTERER_FIELDS[scatterer_type], scatterer_values))
-    return SingleSetup(scatterer=scatterer, source=source)
+    return Simulation(scatterer=scatterer, source=source)
 
 
 def build_single_figure(
@@ -328,7 +328,7 @@ def build_single_figure(
             "nearfields_ez": "Ez",
         }
         component = nearfield_components.get(representation, "|E|")
-        nearfields = setup.get_representation("nearfields")
+        nearfields = setup.nearfields()
         field_type = "total" if include_incident_field else "scattered"
         field = nearfields.compute(component, type=field_type, sampling=sampling)[component]
         complex_values = np.asarray(field, dtype=complex)
@@ -353,19 +353,20 @@ def build_single_figure(
         field_label = "total" if include_incident_field else "scattered"
         title = f"{field_label.title()} near-field {value_label}{component.strip('|')}{value_suffix}"
     else:
-        backend_representation = "stokes" if representation == "stokes" or representation.startswith("stokes_") else representation
-        representation_object = setup.get_representation(backend_representation, sampling=sampling)
         if representation == "stokes" or representation.startswith("stokes_"):
+            representation_object = setup.stokes(sampling=sampling)
             field = representation.rsplit("_", 1)[-1].upper() if "_" in representation else "I"
             quantity = getattr(representation_object, field)
             values = quantity.magnitude
             value_label = f"Stokes {field}"
         elif representation == "spf":
+            representation_object = setup.spf(sampling=sampling)
             field = "SPF"
             quantity = representation_object.SPF
             values = getattr(quantity, "magnitude", quantity)
             value_label = "Scattering intensity"
         elif representation == "farfields":
+            representation_object = setup.farfields(sampling=sampling)
             field = "total_intensity"
             quantity = np.abs(representation_object.E_phi) ** 2 + np.abs(representation_object.E_theta) ** 2
             values = quantity.magnitude
@@ -498,7 +499,7 @@ class PreparedExperiment:
 
 def execute_experiment(*, request: PreparedExperiment) -> ExperimentResult:
     """Run a prepared scan and return the existing result payload."""
-    setup = Setup(
+    setup = Experiment(
         scatterer_set=request.scatterer_set,
         source_set=request.source_set,
         detector_set=request.detector_set,
@@ -507,15 +508,9 @@ def execute_experiment(*, request: PreparedExperiment) -> ExperimentResult:
     LOGGER.debug("Experiment setup instantiated: %r", setup)
 
     measures = list(request.measures)
-    dataframe = setup.get(*measures, drop_unique_level=True)
-    LOGGER.debug("Experiment returned dataframe with shape %s", getattr(dataframe, "shape", None))
-    if hasattr(dataframe, "as_dataframe"):
-        # Native LabeledArray results: convert and drop the "section:" column prefixes
-        # (e.g. "source:wavelength") so columns match the plain field names used elsewhere.
-        frame = dataframe.as_dataframe().rename(columns=lambda name: name.split(":", 1)[-1] if isinstance(name, str) else name)
-    else:
-        frame = pd.DataFrame(dataframe)
-    frame = frame.copy()
+    data = setup.run(*measures, drop_unique_level=True).as_labeled_array()
+    # Strip section prefixes so the exported columns match the dashboard field names.
+    frame = data.as_dataframe().rename(columns=lambda name: name.split(":", 1)[-1])
     frame_memory_bytes = int(frame.memory_usage(deep=True).sum())
     LOGGER.debug("Experiment dataframe shape=%s memory_bytes=%d", frame.shape, frame_memory_bytes)
     if frame_memory_bytes > MAX_RESULT_FRAME_BYTES:
@@ -525,7 +520,7 @@ def execute_experiment(*, request: PreparedExperiment) -> ExperimentResult:
         )
     if frame_memory_bytes >= MAX_RESULT_FRAME_BYTES // 2:
         LOGGER.warning("Large experiment dataframe memory_bytes=%d warning_threshold=%d", frame_memory_bytes, MAX_RESULT_FRAME_BYTES // 2)
-    raw_units = {**dataframe.attrs.get("units", {}), **dataframe.attrs.get("coordinate_units", {})}
+    raw_units = {**data.attrs.get("units", {}), **data.attrs.get("coordinate_units", {})}
     units = {str(key).split(":", 1)[-1]: str(value) for key, value in raw_units.items()}
 
     for column in frame.columns:

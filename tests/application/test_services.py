@@ -200,18 +200,18 @@ def test_multiple_measures_share_one_backend_call_and_match_single_runs(monkeypa
     values = _valid_experiment_values()
     values["scatterer_values"].update(diameter="100,100,200", material="1.4+0.05j")
     values.update(detector_type="None", detector_values={}, measure=["Qsca", "Qabs", "Qext", "Qsca"])
-    setup_class = computation.Setup
+    setup_class = computation.Experiment
     calls = []
 
     class RecordingSetup:
         def __init__(self, **kwargs):
             self.setup = setup_class(**kwargs)
 
-        def get(self, *measures, **kwargs):
+        def run(self, *measures, **kwargs):
             calls.append(measures)
-            return self.setup.get(*measures, **kwargs)
+            return self.setup.run(*measures, **kwargs)
 
-    monkeypatch.setattr(computation, "Setup", RecordingSetup)
+    monkeypatch.setattr(computation, "Experiment", RecordingSetup)
     result = run_experiment(**values)
     assert calls == [("Qsca", "Qabs", "Qext")]
     assert result["measure"] == "Qsca"
@@ -234,7 +234,7 @@ def test_invalid_measure_selection_is_rejected_before_computation(monkeypatch, m
     def unexpected_setup(**kwargs):
         pytest.fail("Invalid selection must not construct a backend setup")
 
-    monkeypatch.setattr(computation, "Setup", unexpected_setup)
+    monkeypatch.setattr(computation, "Experiment", unexpected_setup)
     values = {**_valid_experiment_values(), "detector_type": "None", "detector_values": {}, "measure": measures}
     issues = validate_experiment_inputs(**values)
     assert any(issue.field == "measure" for issue in issues)
@@ -339,8 +339,7 @@ def test_single_nearfield_supports_new_scatterer_types(monkeypatch, scatterer_ty
             return {component: np.arange(sampling * sampling).reshape(sampling, sampling).astype(complex)}
 
     class FakeSetup:
-        def get_representation(self, representation):
-            assert representation == "nearfields"
+        def nearfields(self):
             return FakeNearFields()
 
     monkeypatch.setattr(computation, "build_single_setup", lambda **_: FakeSetup())
@@ -358,3 +357,15 @@ def test_single_nearfield_supports_new_scatterer_types(monkeypatch, scatterer_ty
     assert len(figure.data[0].z) == 24
     np.testing.assert_array_equal(figure.data[0].z, np.arange(24 * 24).reshape(24, 24).T)
     assert summary["Scatterer"] == scatterer_type
+
+
+@pytest.mark.parametrize("representation", ["nearfields", "stokes_i", "spf", "farfields"])
+def test_single_field_maps_use_native_simulation(*, representation):
+    """Check that the solver returns finite maps at the requested sampling."""
+    figure, _ = build_single_figure(
+        source_type="PlaneWave", source_values={}, scatterer_type="Sphere",
+        scatterer_values={}, representation=representation, sampling=24, projection="2d",
+    )
+    values = np.asarray(figure.data[0].z)
+    assert values.shape == (24, 24)
+    assert np.isfinite(values).all()

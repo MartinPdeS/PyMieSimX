@@ -19,7 +19,7 @@ from PyMieSimX.gui.pages.experiment import build_experiment_page
 from PyMieSimX.gui.pages.settings import build_settings_page
 from PyMieSimX.gui.pages.single import build_single_page
 from PyMieSimX.gui.pages.population import build_population_page, register_population_callbacks
-from PyMieSimX.gui.parsing import is_numeric_material_value
+from PyMieSimX.gui.parsing import is_numeric_material_value, parse_numeric_expression
 from PyMieSimX.gui.population_service import parse_population_material
 from PyMieSimX.gui.schemas import POPULATION_OPTICAL_FIELDS, DETECTOR_FIELDS, SCATTERER_FIELDS, SINGLE_SCATTERER_FIELDS, SINGLE_SOURCE_FIELDS, SOURCE_FIELDS
 from PyMieSimX.gui.callback_helpers import (
@@ -87,6 +87,32 @@ def _setup_summary(*, value: str, options: list[dict]) -> str:
     }.get(label, label)
 
 
+def _length_summary(*, value, prefix: str = "") -> str:
+    """Format a nanometre field for a collapsed setup card."""
+    if value is None or not str(value).strip():
+        return ""
+    try:
+        values = parse_numeric_expression(value)
+    except (TypeError, ValueError, OverflowError):
+        return ""
+    if ":" in str(value) and len(values) > 1:
+        label = f"{values[0]:g}–{values[-1]:g}"
+    else:
+        label = str(value).strip().replace(",", ", ")
+    return f"{prefix}{label} nm"
+
+
+def _bench_details(source_values, scatterer_values, source_ids, scatterer_ids):
+    """Show the current wavelength and particle diameter in nanometres."""
+    source = _pair_ids_with_values(source_ids, source_values)
+    particle = _pair_ids_with_values(scatterer_ids, scatterer_values)
+    diameter = particle.get("diameter")
+    if "core_diameter" in particle:
+        diameter = particle["core_diameter"]
+    return _length_summary(value=source.get("wavelength")), _length_summary(
+        value=diameter, prefix="Core " if "core_diameter" in particle else "",
+    )
+
 def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
     """Register all dashboard callbacks."""
     register_population_callbacks(app)
@@ -121,6 +147,16 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
             Output(f"{tab_id}-summary", "children"),
             inputs={"value": Input(dropdown_id, "value"), "options": State(dropdown_id, "options")},
         )(_setup_summary)
+
+    for route, section_prefix in (("experiment", ""), ("single", "single-")):
+        source_fields = {"kind": "field", "section": f"{section_prefix}source", "name": ALL}
+        scatterer_fields = {"kind": "field", "section": f"{section_prefix}scatterer", "name": ALL}
+        app.callback(
+            Output(f"{route}-source-detail", "children"),
+            Output(f"{route}-scatterer-detail", "children"),
+            Input(source_fields, "value"), Input(scatterer_fields, "value"),
+            State(source_fields, "id"), State(scatterer_fields, "id"),
+        )(_bench_details)
 
     def _handle_sidebar_tabs(*, tab_ids: list[str], current_class: str | None, current_active: str | None):
         """Switch panels or collapse the active panel when dismissed."""
@@ -160,22 +196,19 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         Output("experiment-tab-source", "aria-expanded"),
         Output("experiment-tab-scatterer", "aria-expanded"),
         Output("experiment-tab-detector", "aria-expanded"),
-        Output("experiment-tab-plot-options", "aria-expanded"),
         Output("experiment-panel-source", "style"),
         Output("experiment-panel-scatterer", "style"),
         Output("experiment-panel-detector", "style"),
-        Output("experiment-panel-plot-options", "style"),
         Input("experiment-tab-source", "n_clicks"),
         Input("experiment-tab-scatterer", "n_clicks"),
         Input("experiment-tab-detector", "n_clicks"),
-        Input("experiment-tab-plot-options", "n_clicks"),
         Input("sidebar-background-click", "data"),
         State("experiment-right-sidebar", "className"),
         State("experiment-right-sidebar-active", "data"),
         prevent_initial_call=True,
     )
-    def _handle_experiment_sidebar_tabs(_source_clicks, _scatterer_clicks, _detector_clicks, _plot_clicks, _background_click, current_class, current_active):
-        tab_ids = ["experiment-tab-source", "experiment-tab-scatterer", "experiment-tab-detector", "experiment-tab-plot-options"]
+    def _handle_experiment_sidebar_tabs(_source_clicks, _scatterer_clicks, _detector_clicks, _background_click, current_class, current_active):
+        tab_ids = ["experiment-tab-source", "experiment-tab-scatterer", "experiment-tab-detector"]
         return _handle_sidebar_tabs(tab_ids=tab_ids, current_class=current_class, current_active=current_active)
 
 
@@ -560,7 +593,11 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
             current_measure,
         )
         measures = available_measures(scatterer_type, detector_type)
-        options = [{"label": measure, "value": measure} for measure in measures]
+        names = {"Qsca": "Scattering efficiency", "Qabs": "Absorption efficiency", "Qext": "Extinction efficiency"}
+        options = [
+            {"label": f"{names[measure]} ({measure})" if measure in names else measure, "value": measure}
+            for measure in measures
+        ]
         value = [name for name in normalize_measures(current_measure) if name in measures]
         if not value and current_measure != []:
             value = measures[:1]

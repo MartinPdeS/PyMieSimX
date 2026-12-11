@@ -7,8 +7,8 @@ import os
 from pathlib import Path
 from typing import Any
 
-from PyMieSim.material import SellmeierMaterial, SellmeierMedium, TabulatedMaterial
-from PyOptik import download_snapshot
+from PyMieSim import from_pyoptik
+from PyOptik import MaterialCatalog, download_snapshot, load_material
 from PyOptik.directories import user_data_path
 
 
@@ -60,8 +60,23 @@ def ensure_material_catalog() -> Path:
     catalog_file = data_root / "catalog-nk.yml"
     if not catalog_file.is_file():
         download_snapshot(data_root=data_root)
-    material_dropdown_options.cache_clear()
+        material_dropdown_options.cache_clear()
     return catalog_file
+
+
+@lru_cache(maxsize=1)
+def _catalog(*, path: Path) -> MaterialCatalog:
+    """Reuse the parsed PyOptik index across material lookups."""
+    return MaterialCatalog(catalog_file=path, data_root=path.parent)
+
+
+def resolve_material(*, name: str, medium: bool) -> Any:
+    """Load a PyOptik model and convert it to a native particle or medium."""
+    try:
+        model = load_material(name=name, catalog=_catalog(path=ensure_material_catalog()))
+    except (ValueError, KeyError, FileNotFoundError) as error:
+        raise ValueError(f"Unknown {'medium' if medium else 'material'} '{name}'.") from error
+    return from_pyoptik(model, medium=medium)
 
 
 def load_material_catalog() -> dict[str, Any]:
@@ -106,14 +121,11 @@ def material_dropdown_options(*, medium: bool = False) -> list[dict[str, str]]:
 
 def _material_is_available(name: str, *, medium: bool) -> bool:
     """Return whether a named material resolves through the active catalog."""
-    constructors = (SellmeierMedium,) if medium else (SellmeierMaterial, TabulatedMaterial)
-    for constructor in constructors:
-        try:
-            constructor(name)
-            return True
-        except Exception:
-            continue
-    return False
+    try:
+        resolve_material(name=name, medium=medium)
+    except (TypeError, ValueError, FileNotFoundError):
+        return False
+    return True
 
 
 def _to_display_name(name: str) -> str:

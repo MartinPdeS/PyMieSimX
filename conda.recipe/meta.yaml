@@ -19,7 +19,7 @@ requirements:
     - setuptools >=68
   run:
     - python {{ PY_VER }}*
-    - pymiesim >=5.7.1,<6
+    - pymiesim >=6.3.7,<7
     - pyoptik >=3.2.1,<4
     - dash >=4.1.0,<5
     - itsdangerous >=2.1,<3

@@ -84,10 +84,10 @@ def build_population_page():
         dcc.Store(id="population-right-sidebar-active", data=None),
         workspace_header("Ensemble optics"),
         build_setup_toolbar(panel_group_id="population-right-sidebar", tabs=[
-            {"tab_id": "population-tab-particle", "panel_id": "population-panel-particle", "label": "Particle", "summary": "Optical inputs", "color": "blue", "content": particle_fields},
-            {"tab_id": "population-tab-distribution", "panel_id": "population-panel-distribution", "label": "Distribution", "color": "yellow", "content": distribution_fields},
-            {"tab_id": "population-tab-concentration", "panel_id": "population-panel-concentration", "label": "Concentration", "color": "cyan", "content": concentration_fields},
-            {"tab_id": "population-tab-model", "panel_id": "population-panel-model", "label": "Model", "summary": "Assumptions", "color": "purple", "content": model_notes},
+            {"sketch": "scatterer", "tab_id": "population-tab-particle", "panel_id": "population-panel-particle", "label": "Particle", "summary": "Optical inputs", "color": "blue", "content": particle_fields},
+            {"sketch": "distribution", "tab_id": "population-tab-distribution", "panel_id": "population-panel-distribution", "label": "Distribution", "color": "yellow", "content": distribution_fields},
+            {"sketch": "concentration", "tab_id": "population-tab-concentration", "panel_id": "population-panel-concentration", "label": "Concentration", "color": "cyan", "content": concentration_fields},
+            {"sketch": "model", "tab_id": "population-tab-model", "panel_id": "population-panel-model", "label": "Model", "summary": "Assumptions", "color": "purple", "content": model_notes},
         ]),
         html.Section(className="population-workspace", children=[
             html.Div(className="result-column population-output", children=[
