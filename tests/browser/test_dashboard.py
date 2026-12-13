@@ -968,13 +968,29 @@ def test_single_plot_edits_wait_for_run(dash_duo):
     """)
     dash_duo.find_element("#run-single-button").click()
     wait.until(lambda driver: driver.execute_script(graph + "return window.surfaceReady && plot.data.length > 1 && plot.layout.scene.xaxis.visible === false;"))
-    dash_duo.driver.execute_script(graph + "window.plotUpdates = 0; plot.on('plotly_afterplot', () => window.plotUpdates++);")
+    # WebGL can repaint an unchanged scene on resize. Check every rendered state
+    # against the submitted traces, projection geometry, axes and grid settings.
+    dash_duo.driver.execute_script(graph + """
+        const snapshot = () => JSON.stringify([
+            plot.data,
+            ...['xaxis', 'yaxis', 'zaxis'].map(key => {
+                const axis = plot.layout.scene[key];
+                return [axis.visible, axis.showgrid, axis.range];
+            })
+        ]);
+        const submitted = snapshot();
+        window.plotUnchanged = () => snapshot() === submitted;
+        window.plotUpdates = 0;
+        plot.on('plotly_afterplot', () => {
+            if (!window.plotUnchanged()) window.plotUpdates++;
+        });
+    """)
     dash_duo.select_dcc_dropdown("#plot-single-axes", "Show")
     dash_duo.select_dcc_dropdown("#plot-single-grid", "Hide")
     dash_duo.select_dcc_dropdown("#plot-single-source", "Hide")
     dash_duo.select_dcc_dropdown("#single-projection", "3D sphere")
     dash_duo.wait_for_text_to_equal("#plot-single-source", "Hide")
-    assert dash_duo.driver.execute_script(graph + "return window.plotUpdates === 0 && plot.layout.scene.xaxis.visible === false;")
+    assert dash_duo.driver.execute_script(graph + "return window.plotUpdates === 0 && window.plotUnchanged() && plot.layout.scene.xaxis.visible === false;")
     dash_duo.find_element("#run-single-button .toolbar-button-icon").click()
     wait.until(lambda driver: driver.execute_script(
         graph + "return plot?.data?.length === 1 && plot.layout.scene.xaxis.visible && !plot.layout.scene.zaxis.showgrid;"
@@ -1038,4 +1054,20 @@ def test_guided_presets(dash_duo):
     assert "from PyMieSim import" in dash_duo.wait_for_element(".calc-python pre").text
     _scroll_to_clickable(dash_duo, dash_duo.find_element("#calculator-run-actions")).click()
     assert len(dash_duo.find_elements(".calc-actions a[download]")) == 2
+    assert dash_duo.get_logs() == []
+
+def test_guided_radial_surfaces(dash_duo):
+    """Render a radial surface for each polarization and retain the angular difference."""
+    dash_duo.driver.set_window_size(1440, 1000)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(f"{dash_duo.server_url}/phase-function")
+    dash_duo.wait_for_element(".guide-maps")
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: driver.execute_script("""
+        const plots = Array.from(document.querySelectorAll('.guide-maps .js-plotly-plot'));
+        return plots.length === 2 && plots.every(plot =>
+            plot.data?.[0]?.type === 'surface' && plot._fullLayout?.scene?._scene
+        );
+    """))
+    _scroll_to_clickable(dash_duo, dash_duo.find_element(".guide-detail summary")).click()
+    dash_duo.wait_for_text_to_equal(".guide-detail .xtitle", "Azimuth (°)")
     assert dash_duo.get_logs() == []

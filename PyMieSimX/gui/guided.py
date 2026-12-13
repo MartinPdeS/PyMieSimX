@@ -143,8 +143,10 @@ def _observe(*, path: str, values: dict, run: Calculation, control: Calculation 
         else:
             finding = "No sampled error above 5%"
             detail = f"The scan ends at {x[-1]:g} nm. A wider scan may reveal a crossing."
-        run.figure.data[1].update(customdata=errors, hovertemplate="%{x:.4g} nm<br>Rayleigh %{y:.4g}<br>Error %{customdata:.3g}%<extra></extra>")
-        return finding, detail, "Hover over the dashed curve to read the relative error. A small gap on this logarithmic scale can hide a large percentage difference."
+        if y[-1] > 0:
+            detail += f" At {x[-1]:g} nm, Rayleigh predicts {approximation[-1] / y[-1]:.3g} times the Mie efficiency."
+        run.figure.data[1].update(fill="tonexty", fillcolor="rgba(220,118,32,0.16)", customdata=errors, hovertemplate="%{x:.4g} nm<br>Rayleigh %{y:.4g}<br>Error %{customdata:.3g}%<extra></extra>")
+        return finding, detail, "The shaded gap shows the disagreement on a log scale. Hover over the dashed curve for relative error. The dipole model keeps growing as diameter to the fourth power."
     other = control.figure.data[0]
     if path == MIE:
         scattering, absorption, extinction = y
@@ -157,14 +159,14 @@ def _observe(*, path: str, values: dict, run: Calculation, control: Calculation 
             "Compare the bars of one color at a time. Scattering plus absorption must equal extinction.",
         )
     if path == PHASE:
-        intensity, rotated = np.asarray(trace.z), np.asarray(other.z)
+        intensity, rotated = np.asarray(trace.surfacecolor), np.asarray(other.surfacecolor)
         peak = max(intensity.max(), rotated.max())
         difference = abs(intensity - rotated)
-        row, column = np.unravel_index(difference.argmax(), difference.shape)
+        azimuth, elevation = trace.customdata[np.unravel_index(difference.argmax(), difference.shape)]
         return (
-            f"Largest sampled change at {x[column]:.1f}° azimuth, {y[row]:.1f}° elevation",
-            f"Turning the polarization by 90° changes the intensity there by {100 * difference[row, column] / peak:.3g}% of the peak across both maps." if peak else "Both maps have zero intensity.",
-            "Both maps use one color scale. Compare the same direction in each, especially near the dim bands.",
+            f"Largest sampled change at {azimuth:.1f}° azimuth, {elevation:.1f}° elevation",
+            f"Turning the polarization by 90° changes the intensity there by {100 * difference.max() / peak:.3g}% of the peak across both surfaces." if peak else "Both surfaces have zero intensity.",
+            "Drag to rotate each surface. Longer lobes indicate stronger scattering. Colors share a scale. Open Explore for the angular difference.",
         )
     if path == POPULATION:
         mean = float(x @ y)
@@ -210,14 +212,14 @@ def _explore(*, path: str, values: dict, run: Calculation, control: Calculation 
     figure = go.Figure()
     if path == PHASE:
         question = "Where does rotating the polarization make the biggest difference?"
-        delta = np.asarray(first.z) - np.asarray(second.z)
-        peak = max(np.max(first.z), np.max(second.z))
+        delta = np.asarray(first.surfacecolor) - np.asarray(second.surfacecolor)
+        peak = max(np.max(first.surfacecolor), np.max(second.surfacecolor))
         change = 100 * delta / peak if peak else np.zeros_like(delta)
         limit = np.max(abs(change)) or 1
-        figure.add_heatmap(x=first.x, y=first.y, z=change, zmin=-limit, zmax=limit, colorscale=[[0, "#cc5500"], [0.5, "#f5f7fb"], [1, "#165ab5"]], colorbar=dict(title="% peak", thickness=12), hovertemplate="%{x:.1f}° azimuth<br>%{y:.1f}° elevation<br>%{z:.3g}% of peak<extra></extra>")
+        figure.add_heatmap(x=first.customdata[0, :, 0], y=first.customdata[:, 0, 1], z=change, zmin=-limit, zmax=limit, colorscale=[[0, "#cc5500"], [0.5, "#f5f7fb"], [1, "#165ab5"]], colorbar=dict(title="% peak", thickness=12), hovertemplate="%{x:.1f}° azimuth<br>%{y:.1f}° elevation<br>%{z:.3g}% of peak<extra></extra>")
         figure.update_xaxes(title="Azimuth (°)")
         figure.update_yaxes(title="Elevation (°)")
-        note = "Blue directions brighten in your run and orange directions brighten in the rotated control. White means equal intensity. Differences are divided by the largest intensity in either map."
+        note = "Blue directions brighten in your run and orange directions brighten in the rotated control. White means equal intensity. Differences are divided by the largest intensity on either surface."
     elif path == MIE:
         question = "How is each unit of extinguished power divided?"
         for index, name, color in [(0, "Scattered", "#1664cd"), (1, "Absorbed", "#ce6415")]:
@@ -280,9 +282,9 @@ def guided_run(*, path: str, values: dict) -> ExperimentGuide:
     if control:
         first, second = run.figure.data[0], control.figure.data[0]
         if path == PHASE:
-            maximum = max(np.max(first.z), np.max(second.z))
+            maximum = max(np.max(first.surfacecolor), np.max(second.surfacecolor))
             for trace in (first, second):
-                trace.update(zmin=0, zmax=maximum)
+                trace.update(cmin=0, cmax=maximum)
         else:
             first.update(name=primary)
             second.update(name=reference)

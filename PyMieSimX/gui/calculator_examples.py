@@ -37,11 +37,24 @@ particle = Sphere(
     diameter={values['diameter']} * ureg.nm, material={values['index']}, medium={values['medium']},
 )
 simulation = Simulation(source=source, scatterer=particle)
-intensity = simulation.spf(sampling={settings['sampling']}).SPF
-plt.imshow(np.asarray(intensity), extent=(-180, 180, -90, 90), origin="lower")
-plt.xlabel("Azimuth (°)")
-plt.ylabel("Elevation (°)")
-plt.colorbar(label="SPF")
+intensity = np.asarray(simulation.spf(sampling={settings['sampling']}).SPF)
+azimuth, elevation = np.meshgrid(
+    np.linspace(-np.pi, np.pi, intensity.shape[1]),
+    np.linspace(-np.pi / 2, np.pi / 2, intensity.shape[0]),
+)
+radius = intensity / intensity.max()
+x = radius * np.cos(elevation) * np.cos(azimuth)
+y = radius * np.cos(elevation) * np.sin(azimuth)
+z = radius * np.sin(elevation)
+figure = plt.figure()
+axes = figure.add_subplot(projection="3d")
+axes.plot_surface(x, y, z, facecolors=plt.cm.viridis(radius),
+                  rstride=1, cstride=1, shade=False)
+axes.set(xlim=(-1, 1), ylim=(-1, 1), zlim=(-1, 1))
+axes.set_box_aspect((1, 1, 1))
+axes.set_axis_off()
+figure.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, intensity.max()),
+                                    cmap="viridis"), ax=axes, label="SPF")
 plt.show()
 """
 

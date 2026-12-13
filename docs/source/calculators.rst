@@ -27,13 +27,16 @@ Guided experiments
   compares extinction, absorption and scattering for one sphere. Set the
   extinction coefficient to zero to model a lossless particle.
 * `Rayleigh scattering <https://pymiesim.onrender.com/rayleigh-scattering>`__
-  compares the dipole approximation and Mie theory over 121 diameters.
+  compares the dipole approximation and Mie theory over 421 diameters.
+  The default scan spans 10 to 850 nm. Shading highlights the gap between the curves.
   The first 5% crossing is a sampled estimate.
 * `Core-shell scattering <https://pymiesim.onrender.com/core-shell-scattering>`__
   varies radial thickness with the core diameter held fixed.
 * `Phase function <https://pymiesim.onrender.com/phase-function>`__
-  maps scattering intensity against azimuth and elevation. The CSV contains
-  these angles in degrees in the x and y columns respectively.
+  displays two rotatable 3D surfaces. Radius shows intensity relative to each
+  peak, and color shows intensity on a shared scale. **Explore** shows their
+  angular difference. The CSV retains azimuth and elevation in degrees in
+  the x and y columns respectively.
 * `Scattering efficiency <https://pymiesim.onrender.com/scattering-efficiency>`__
   scans diameter or wavelength up to the value entered for that variable.
 * `Particle size distribution <https://pymiesim.onrender.com/particle-size-distribution>`__

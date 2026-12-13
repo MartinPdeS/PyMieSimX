@@ -94,7 +94,7 @@ def experiment_settings(*, path, values):
         )
     elif path == RAYLEIGH:
         axis = "diameter"
-        sphere[axis] = f"{number['start']}:{number['stop']}:121"
+        sphere[axis] = f"{number['start']}:{number['stop']}:421"
     elif path == EFFICIENCY:
         axis = number["axis"]
         if axis == "diameter":
@@ -155,13 +155,30 @@ def calculate(*, path, values):
             ),
             representation="spf",
             sampling=90,
-            projection="2d",
+            projection="3d_radial",
         )
-        figure, _ = build_single_figure(**settings)
-        figure.update_xaxes(title="Azimuth (°)", title_font_size=13, tickfont_size=11)
-        figure.update_yaxes(title="Elevation (°)", title_font_size=13, tickfont_size=11)
-        figure.update_traces(colorbar=dict(title=dict(text="SPF", font=dict(size=12)), thickness=12, tickfont_size=10))
-        csv = export_single_result_to_csv({"figure": figure.to_plotly_json()})
+        figure, _ = build_single_figure(**settings, plot_settings={"show_source": False})
+        surface = figure.data[0]
+        # Cartesian coordinates encode radius. Retain the angular grid for comparison and CSV.
+        rows, columns = surface.surfacecolor.shape
+        azimuth = np.linspace(-180, 180, columns)
+        elevation = np.linspace(-90, 90, rows)
+        surface.update(
+            customdata=np.stack(np.meshgrid(azimuth, elevation), axis=-1),
+            hovertemplate="Azimuth %{customdata[0]:.1f}°<br>Elevation %{customdata[1]:.1f}°<br>SPF %{surfacecolor:.4g}<extra></extra>",
+            colorbar=dict(orientation="h", title="SPF", exponentformat="power", thickness=10, tickfont_size=10, len=0.85, y=0, yanchor="top"),
+        )
+        # Center the forward lobe without stretching the transverse dimensions.
+        center = (surface.z.max() + surface.z.min()) / 2
+        extent = 1.08 * np.sqrt(surface.x**2 + surface.y**2 + (surface.z - center)**2).max()
+        figure.update_scenes(
+            xaxis_range=[-extent, extent], yaxis_range=[-extent, extent],
+            zaxis_range=[center - extent, center + extent],
+            camera=dict(eye=dict(x=1.2, y=0.65, z=0.45), projection=dict(type="orthographic")),
+            aspectmode="manual", aspectratio=dict(x=1.5, y=1.5, z=1.5), dragmode="orbit",
+        )
+        angular = go.Heatmap(x=azimuth, y=elevation, z=surface.surfacecolor)
+        csv = export_single_result_to_csv({"figure": go.Figure(angular).to_plotly_json()})
         metrics = {
             "Size parameter": f"{pi * values['medium'] * values['diameter'] / values['wavelength']:.3g}",
             "Polarization": f"{values['polarization']:g}°",
@@ -266,7 +283,7 @@ def calculate(*, path, values):
         csv = export_result_to_csv(result)
     figure.update_layout(
         title=None,
-        margin=dict(l=52, r=22, t=18, b=55),
+        margin=dict(l=0, r=0, t=0, b=42) if path == PHASE else dict(l=52, r=22, t=18, b=55),
         autosize=True,
         colorway=["#2387bf", "#e38927"],
         hovermode="closest",

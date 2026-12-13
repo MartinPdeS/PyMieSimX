@@ -59,9 +59,17 @@ def test_defaults(path):
     if path == RAYLEIGH:
         assert result.metrics["First error > 5%"] == "198 nm"
         mie, approximation = result.figure.data
+        assert mie.x[-1] == 850 and approximation.y[-1] > 10 * mie.y[-1]
         np.testing.assert_allclose(mie.y[0], approximation.y[0], rtol=2e-4)
     if path == PHASE:
-        assert np.shape(result.figure.data[0].z) == (90, 90)
+        surface = result.figure.data[0]
+        assert surface.type == "surface" and surface.z.shape == (90, 90)
+        radius = np.sqrt(surface.x**2 + surface.y**2 + surface.z**2)
+        np.testing.assert_allclose(radius, surface.surfacecolor / surface.surfacecolor.max())
+        assert read_simulation(target.query, target.path)["controls"]["single-projection"] == "3d_radial"
+        angular = np.loadtxt(result.csv.splitlines(), delimiter=",", skiprows=1, usecols=(1, 2, 3))
+        np.testing.assert_allclose(angular[:, :2], surface.customdata.reshape(-1, 2))
+        np.testing.assert_allclose(angular[:, 2], surface.surfacecolor.ravel())
     if path == POPULATION:
         assert sum(result.figure.data[0].y) == pytest.approx(1)
     if path == DETECTOR:
@@ -123,10 +131,14 @@ def test_standalone_python(*, path, values, monkeypatch, capsys):
     monkeypatch.setattr(plt, "show", lambda: None)
     figure, axes = plt.subplots()
     try:
-        exec(result.code, {})
+        namespace = {}
+        exec(result.code, namespace)
         trace = result.figure.data[0]
         if path == PHASE:
-            np.testing.assert_allclose(axes.images[0].get_array(), trace.z)
+            assert namespace["axes"].name == "3d"
+            for key in ("x", "y", "z"):
+                np.testing.assert_allclose(namespace[key], trace[key], atol=1e-14)
+            np.testing.assert_allclose(namespace["intensity"], trace.surfacecolor)
         elif path in (MIE, POPULATION):
             np.testing.assert_allclose([bar.get_height() for bar in axes.patches], trace.y)
             if path == POPULATION:
@@ -140,6 +152,8 @@ def test_standalone_python(*, path, values, monkeypatch, capsys):
                 np.testing.assert_allclose(line.get_xdata(), trace.x)
                 np.testing.assert_allclose(line.get_ydata(), trace.y)
     finally:
+        if path == PHASE and "figure" in namespace:
+            plt.close(namespace["figure"])
         plt.close(figure)
 
 @pytest.mark.parametrize("path", CALCULATORS)
@@ -162,8 +176,8 @@ def test_guided_comparisons(*, path):
         detail = guide.detail.data[0]
         if path == PHASE:
             other = guide.control.figure.data[0]
-            assert first.zmax == other.zmax
-            np.testing.assert_allclose(detail.z, (first.z - other.z) * 100 / first.zmax)
+            assert first.cmax == other.cmax
+            np.testing.assert_allclose(detail.z, (first.surfacecolor - other.surfacecolor) * 100 / first.cmax)
         elif path == POPULATION:
             assert detail.y[-1] == pytest.approx(100)
             assert np.all(np.diff(detail.y) >= 0)
