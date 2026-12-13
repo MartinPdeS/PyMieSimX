@@ -301,6 +301,7 @@ def test_single_computation_waits_for_run(monkeypatch):
         definition for definition in application.callback_map.values()
         if getattr(definition["callback"], "__wrapped__", None) is run_single
     )
+    assert application.callback_map["single-graph.figure"]["inputs"] == [{"id": "single-result", "property": "data"}]
     assert definition["inputs"] == [{"id": "run-single-button", "property": "n_clicks"}]
     assert {"id": "single-projection", "property": "value"} in definition["state"]
     assert {"id": "single-representation", "property": "value"} in definition["state"]

@@ -31,7 +31,7 @@ STATIC_CONTROLS = {
     "/population": [f"population-{name}" for name in ("wavelength", "distribution", "diameter", "width", "minimum", "maximum", "sampling", "concentration-basis", "concentration")],
 }
 PLOT_CONTROLS = [f"plot-{prefix}-{name}" for prefix in ("single", "experiment")
-                 for name in ("x-scale", "y-scale", "font-size", "line-width", "legend", "grid")]
+                 for name in ("x-scale", "y-scale", "font-size", "line-width", "legend", "grid")] + ["plot-single-axes", "plot-single-source"]
 CAPTURE_CONTROLS = list(dict.fromkeys([name for names in STATIC_CONTROLS.values() for name in names] + PLOT_CONTROLS))
 RUN_BUTTONS = {"/single": "run-single-button", "/experiment": "run-experiment-button", "/population": "population-compute"}
 

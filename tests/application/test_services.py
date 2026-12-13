@@ -369,3 +369,27 @@ def test_single_field_maps_use_native_simulation(*, representation):
     values = np.asarray(figure.data[0].z)
     assert values.shape == (24, 24)
     assert np.isfinite(values).all()
+
+
+@pytest.mark.parametrize("source_type", ["PlaneWave", "Gaussian"])
+@pytest.mark.parametrize("projection", ["3d", "3d_radial"])
+def test_source_overlay_preserves_field_and_export(source_type, projection):
+    """Keep schematic coordinates out of the optical data and respect polarization."""
+    arguments = dict(
+        source_type=source_type, source_values={"polarization": "90"}, scatterer_type="Sphere",
+        scatterer_values={}, representation="spf", sampling=24, projection=projection,
+    )
+    figure, _ = build_single_figure(**arguments)
+    plain, _ = build_single_figure(**arguments, plot_settings={"show_axes": True, "show_grid": False, "show_source": False})
+    assert len(plain.data) == 1
+    assert all(trace.meta == "source-schematic" for trace in figure.data[1:])
+    assert figure.data[1].type == ("surface" if source_type == "Gaussian" else "scatter3d")
+    electric = next(trace for trace in figure.data if trace.type == "scatter3d" and trace.name == "Polarization")
+    assert electric.x[-1] == pytest.approx(0)
+    assert electric.y[-1] > 0
+    for axis in ("xaxis", "yaxis", "zaxis"):
+        assert figure.layout.scene[axis].visible is False
+        assert plain.layout.scene[axis].visible is True
+        assert plain.layout.scene[axis].showgrid is False
+    np.testing.assert_array_equal(figure.data[0].surfacecolor, plain.data[0].surfacecolor)
+    assert computation.export_single_result_to_csv({"figure": figure.to_plotly_json()}) == computation.export_single_result_to_csv({"figure": plain.to_plotly_json()})

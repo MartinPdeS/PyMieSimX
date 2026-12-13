@@ -18,6 +18,7 @@ from PyMieSimX.gui.pages.install_local import build_install_local_page
 from PyMieSimX.gui.pages.experiment import build_experiment_page
 from PyMieSimX.gui.pages.settings import build_settings_page
 from PyMieSimX.gui.pages.single import build_single_page
+from PyMieSimX.gui.pages.single.sections.representations import projection_options
 from PyMieSimX.gui.pages.population import build_population_page, register_population_callbacks
 from PyMieSimX.gui.parsing import is_numeric_material_value, parse_numeric_expression
 from PyMieSimX.gui.population_service import parse_population_material
@@ -311,7 +312,10 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
             return build_page_with_footer(build_settings_page((theme_store or {}).get("theme", "light"), plot_settings or {})), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
         if route == "/single":
             active["single"] += " active"
-            return simulation_page(build_single_page((plot_settings or {}).get("particle_explorer", {}), setup)), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
+            particle_settings = (plot_settings or {}).get("particle_explorer", {})
+            empty_figure = build_single_empty_figure(particle_settings, (theme_store or {}).get("theme", "light"))
+            page = build_single_page(particle_settings, setup, empty_figure=empty_figure)
+            return simulation_page(page), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
         if route == "/population":
             active["population"] += " active"
             return simulation_page(build_population_page()), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
@@ -752,6 +756,16 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         State("single-nearfield-mode", "value"),
         State("single-include-incident-field", "value"),
         State("single-run-count", "data"),
+        State("plot-settings-store", "data"),
+        State("theme-store", "data"),
+        State("plot-single-x-scale", "value", allow_optional=True),
+        State("plot-single-y-scale", "value", allow_optional=True),
+        State("plot-single-font-size", "value", allow_optional=True),
+        State("plot-single-line-width", "value", allow_optional=True),
+        State("plot-single-legend", "value", allow_optional=True),
+        State("plot-single-grid", "value", allow_optional=True),
+        State("plot-single-axes", "value", allow_optional=True),
+        State("plot-single-source", "value", allow_optional=True),
         prevent_initial_call=True,
         running=[
             (Output("single-graph-loading", "display"), "show", "auto"),
@@ -772,11 +786,18 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         nearfield_mode: list[str] | str | None,
         include_incident_field: list[str] | None,
         single_runs: int,
+        plot_settings: dict | None = None,
+        theme_store: dict | None = None,
+        *local_values,
     ):
         if not _run_clicks:
             return no_update, no_update, no_update
 
+        # Snapshot presentation with the inputs so edits cannot redraw an old result.
+        particle_settings = (plot_settings or {}).get("particle_explorer", plot_settings or {})
         execution = execute_single_callback(
+            plot_settings=_merge_local_plot_values(particle_settings, local_values),
+            theme=(theme_store or {}).get("theme", "light"),
             source_type=source_type,
             source_values=source_values,
             source_ids=source_ids,
@@ -845,22 +866,16 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         State("single-projection", "value"),
     )
     def _update_single_projection_options(representation: str, current_projection: str | None):
-        if representation == "s1s2":
-            options = [{"label": "2D plot", "value": "2d"}, {"label": "Polar 1D", "value": "polar_1d"}]
-            hidden = {"display": "none"}
-            return options, current_projection if current_projection == "polar_1d" else "2d", hidden, hidden, hidden
+        options = projection_options(representation=representation)
+        projection = current_projection if any(option["value"] == current_projection for option in options) else "2d"
+        nearfield_style = {} if str(representation or "").startswith("nearfields") else {"display": "none"}
+        return options, projection, nearfield_style, nearfield_style, nearfield_style
 
-        supports_3d = representation in {"stokes", "stokes_q", "stokes_u", "stokes_v", "spf", "farfields"}
-        supports_heatmap = supports_3d or str(representation or "").startswith("nearfields")
-        options = [{"label": "2D heatmap" if supports_heatmap else "2D plot", "value": "2d"}]
-        if supports_3d:
-            options.extend([
-                {"label": "3D sphere", "value": "3d"},
-                {"label": "3D radial surface", "value": "3d_radial"},
-            ])
-        is_nearfield = str(representation or "").startswith("nearfields")
-        nearfield_style = {} if is_nearfield else {"display": "none"}
-        return options, current_projection if supports_3d and current_projection in {"3d", "3d_radial"} else "2d", nearfield_style, nearfield_style, nearfield_style
+    app.clientside_callback(
+        "function(axes) { return axes === false; }",
+        Output("plot-single-grid", "disabled"),
+        Input("plot-single-axes", "value", allow_optional=True),
+    )
 
     @app.callback(
         Output("single-plot-options-container", "children"),
@@ -874,6 +889,8 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         State("plot-single-line-width", "value", allow_optional=True),
         State("plot-single-legend", "value", allow_optional=True),
         State("plot-single-grid", "value", allow_optional=True),
+        State("plot-single-axes", "value", allow_optional=True),
+        State("plot-single-source", "value", allow_optional=True),
     )
     def _update_single_plot_options(representation: str, projection: str, plot_settings: dict | None, search: str = "", *local_values):
         setup = shared_setup(search, "/single")
@@ -926,26 +943,34 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
             restore_controls(card, {**setup, "controls": {}})
         return card
 
-    @app.callback(
+    # Render the stored result locally so large field arrays need no second server round trip.
+    app.clientside_callback(
+        """
+        function(result, emptyFigure) {
+            if (!result) return emptyFigure;
+            const figure = result.figure;
+            const width = document.getElementById("single-graph")?.clientWidth || window.innerWidth;
+            if (width >= 640 || figure.data[0]?.type !== "surface") return figure;
+
+            // Limit changes to display properties. Keep the saved arrays intact for CSV export.
+            const [surface, ...overlays] = figure.data;
+            const colorbar = {
+                ...surface.colorbar, orientation: "h", y: -0.02, yanchor: "top",
+                thickness: 12, len: 0.9, nticks: 3, tickfont: {size: 11},
+                title: {...surface.colorbar.title, side: "top", font: {size: 13}}
+            };
+            const scene = {...figure.layout.scene};
+            if (overlays.length) {
+                scene.camera = {eye: {x: 1.8, y: 1.8, z: 0.8}, up: {x: 0, y: 0, z: 1}};
+            }
+            const layout = {...figure.layout, scene, margin: {t: 34, l: 8, r: 8, b: 88}};
+            return {data: [{...surface, colorbar}, ...overlays], layout};
+        }
+        """,
         Output("single-graph", "figure"),
         Input("single-result", "data"),
-        Input("plot-settings-store", "data"),
-        Input("theme-store", "data"),
-        Input("plot-single-x-scale", "value", allow_optional=True),
-        Input("plot-single-y-scale", "value", allow_optional=True),
-        Input("plot-single-font-size", "value", allow_optional=True),
-        Input("plot-single-line-width", "value", allow_optional=True),
-        Input("plot-single-legend", "value", allow_optional=True),
-        Input("plot-single-grid", "value", allow_optional=True),
+        State("single-empty-figure", "data"),
     )
-    def _update_single_outputs(result: dict | None, plot_settings: dict | None, theme_store: dict | None, *local_values):
-        particle_settings = (plot_settings or {}).get("particle_explorer", plot_settings or {})
-        particle_settings = _merge_local_plot_values(particle_settings, local_values)
-        if not result:
-            return build_single_empty_figure(plot_settings=particle_settings, theme=(theme_store or {}).get("theme", "light"))
-        from plotly.graph_objects import Figure
-
-        return apply_plot_settings(Figure(result["figure"]), particle_settings, (theme_store or {}).get("theme", "light"))
 
     @app.callback(
         Output("export-single-csv", "disabled"),

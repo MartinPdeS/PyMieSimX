@@ -11,7 +11,7 @@ from PyMieSimX.gui.layout import PLOT_CONFIG, _plot_options_card, build_plot_opt
 from .sections import build_representation_section, build_scatterer_section, build_source_section
 
 
-def build_single_page(plot_settings: dict | None = None, simulation: dict | None = None):
+def build_single_page(plot_settings: dict | None = None, simulation: dict | None = None, *, empty_figure=None):
     """Build the single page from independent setup and plot sections."""
     controls = (simulation or {}).get("controls", {})
     representation = controls.get("single-representation", DEFAULT_WORKSPACE_SETTINGS["particle_explorer"]["representation"])
@@ -21,6 +21,7 @@ def build_single_page(plot_settings: dict | None = None, simulation: dict | None
         className="tab-content-stack single-tab-content",
         children=[
             workspace_header("Single scatterer"),
+            dcc.Store(id="single-empty-figure", data=empty_figure),
             dcc.Store(id="single-right-sidebar-active", data=None),
             build_setup_toolbar(
                 panel_group_id="single-right-sidebar",
@@ -37,7 +38,7 @@ def build_single_page(plot_settings: dict | None = None, simulation: dict | None
                         className="result-column",
                         children=[
                             run_toolbar(path="/single", export_id="export-single-csv", status_id="single-run-status"),
-                            build_representation_section(),
+                            build_representation_section(representation=representation, projection=projection),
                             html.Section(className="panel graph-panel single-graph-panel", children=[dcc.Loading(id="single-graph-loading", type="circle", color="#4f8df7", custom_spinner=html.Div("Computing…", className="plot-computing-indicator"), delay_show=150, delay_hide=150, children=dcc.Graph(id="single-graph", config=PLOT_CONFIG))]),
                         ],
                     ),

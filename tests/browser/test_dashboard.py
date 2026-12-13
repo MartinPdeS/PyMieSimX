@@ -946,3 +946,30 @@ def test_setup_panel_stays_open_on_run_and_closes_on_background(dash_duo, route,
     assert dash_duo.driver.execute_script(button_positions) == pytest.approx(initial_positions, abs=1)
     dash_duo.find_element(".workspace-header").click()
     dash_duo.wait_for_class_to_equal(f"#{sidebar}", "simulation-setup-panels")
+
+
+def test_single_plot_edits_wait_for_run(dash_duo):
+    """Keep the rendered surface stable and the plot options open across Run."""
+    dash_duo.driver.set_window_size(1440, 1100)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(f"{dash_duo.server_url}/single")
+    dash_duo.wait_for_element("#single-representation-card #single-projection")
+    dash_duo.find_element("#single-tab-plot-options").click()
+    dash_duo.wait_for_element("#plot-single-axes")
+    dash_duo.find_element("#run-single-button").click()
+    wait = WebDriverWait(dash_duo.driver, 30)
+    graph = "const plot = document.querySelector('#single-graph .js-plotly-plot');"
+    wait.until(lambda driver: driver.execute_script(graph + "return plot?.data?.length > 1 && plot.layout.scene.xaxis.visible === false;"))
+    dash_duo.driver.execute_script(graph + "window.plotUpdates = 0; plot.on('plotly_afterplot', () => window.plotUpdates++);")
+    dash_duo.select_dcc_dropdown("#plot-single-axes", "Show")
+    dash_duo.select_dcc_dropdown("#plot-single-grid", "Hide")
+    dash_duo.select_dcc_dropdown("#plot-single-source", "Hide")
+    dash_duo.select_dcc_dropdown("#single-projection", "3D sphere")
+    dash_duo.wait_for_text_to_equal("#plot-single-source", "Hide")
+    assert dash_duo.driver.execute_script(graph + "return window.plotUpdates === 0 && plot.layout.scene.xaxis.visible === false;")
+    dash_duo.find_element("#run-single-button .toolbar-button-icon").click()
+    wait.until(lambda driver: driver.execute_script(
+        graph + "return plot?.data?.length === 1 && plot.layout.scene.xaxis.visible && !plot.layout.scene.zaxis.showgrid;"
+    ))
+    assert dash_duo.find_element("#single-panel-plot-options").is_displayed()
+    assert dash_duo.get_logs() == []

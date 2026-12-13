@@ -4232,6 +4232,9 @@ html .home-page-hero .hero-text {
     padding: 12px;
 }
 .simulation-setup-panel .plot-options-card { padding: 12px; }
+#single-panel-plot-options .plot-options-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
 .sidebar-section-body > .panel-body,
 .sidebar-section-body .setup-field-grid { display: contents; }
 

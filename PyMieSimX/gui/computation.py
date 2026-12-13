@@ -32,6 +32,7 @@ from PyMieSimX.gui.parsing import (
 )
 from PyMieSimX.gui.defaults import DEFAULT_PLOT_SETTINGS
 from PyMieSimX.gui.models import ExperimentResult
+from PyMieSimX.gui.source_overlay import SOURCE_META, add_source_overlay
 from PyMieSimX.gui.schemas import (
     DETECTOR_FIELDS,
     SCATTERER_FIELDS,
@@ -402,6 +403,9 @@ def build_single_figure(
                         "aspectmode": "cube",
                     }
                 )
+                if (plot_settings or {}).get("show_source", True):
+                    polarization = parse_quantity_expression(source_values.get("polarization", "0"), ureg.degree)
+                    add_source_overlay(figure=figure, source_type=source_type, polarization=float(polarization.to(ureg.radian).magnitude))
             else:
                 figure = go.Figure(data=go.Heatmap(x=azimuth, y=polar, z=values, colorscale="Viridis", colorbar={"title": value_unit}))
                 figure.update_xaxes(title="Azimuth angle [degree]")
@@ -779,6 +783,8 @@ def export_single_result_to_csv(result: dict[str, Any] | None) -> str:
     traces = result["figure"].get("data", [])
     rows: list[dict[str, Any]] = []
     for trace in traces:
+        if trace.get("meta") == SOURCE_META:
+            continue
         name = trace.get("name", "value")
         if trace.get("type") == "scatterpolar":
             theta_values = _plotly_array(trace.get("theta", []))
@@ -1045,8 +1051,12 @@ def apply_plot_settings(
             showarrow=False,
             font={"size": max(10, int(settings["font_size"] * 0.78)), "color": "#f3f5f7" if is_dark else "#52616d"},
         )
+    if any(trace.type == "surface" for trace in figure.data):
+        axis = dict(visible=settings.get("show_axes", False), showgrid=bool(settings["show_grid"]), zeroline=False)
+        figure.update_scenes(xaxis=axis, yaxis=axis, zaxis=axis)
+        figure.update_layout(margin=dict(l=20, r=20, t=38, b=24))
     for trace in figure.data:
-        if getattr(trace, "line", None) is not None:
+        if trace.meta != SOURCE_META and getattr(trace, "line", None) is not None:
             trace.line.width = settings["line_width"]
 
     if figure.layout.polar is not None:

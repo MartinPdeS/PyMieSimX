@@ -47,7 +47,7 @@ def pair_ids_with_values(ids: list[dict[str, str]], values: list[str]) -> dict[s
 def merge_local_plot_values(settings: dict | None, values: tuple[Any, ...]) -> dict:
     """Overlay values from a plot-local options card onto stored preferences."""
     merged = dict(settings or {})
-    names = ("x_scale", "log_y", "font_size", "line_width", "show_legend", "show_grid")
+    names = ("x_scale", "log_y", "font_size", "line_width", "show_legend", "show_grid", "show_axes", "show_source")
     for name, value in zip(names, values):
         if value is not None:
             merged[name] = value
@@ -102,6 +102,8 @@ def execute_single_callback(
     nearfield_mode: list[str] | str | None,
     include_incident_field: list[str] | None,
     run_count: int | None,
+    plot_settings: dict | None = None,
+    theme: str = "light",
 ) -> CallbackExecution:
     """Execute a particle representation and convert errors into UI state."""
     next_count = int(run_count or 0)
@@ -114,6 +116,8 @@ def execute_single_callback(
             scatterer_values=pair_ids_with_values(scatterer_ids, scatterer_values),
             representation=representation,
             projection=projection,
+            plot_settings=plot_settings,
+            theme=theme,
             sampling=sampling or 120,
             nearfield_mode="absolute" if "absolute" in nearfield_values else "real",
             include_incident_field="include" in (include_incident_field or []),
