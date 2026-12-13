@@ -218,7 +218,7 @@ def test_sidebar_icons_and_settings_navigation(dash_duo, viewport):
     dash_duo.start_server(create_dash_app())
     settings = dash_duo.wait_for_element("#sidebar-link-settings")
     links = dash_duo.find_elements(".sidebar-nav .sidebar-link")
-    assert len(links) == 7
+    assert len(links) == 16
     for link in links:
         icon = link.find_element("css selector", ".sidebar-link-icon")
         assert icon.get_attribute("aria-hidden") == "true"
@@ -227,13 +227,13 @@ def test_sidebar_icons_and_settings_navigation(dash_duo, viewport):
         )
 
     groups = dash_duo.find_elements(".sidebar-nav .sidebar-group")
-    assert [group.get_attribute("aria-label") for group in groups] == ["Compute", "Resources"]
+    assert [group.get_attribute("aria-label") for group in groups] == ["Guided simulations", "Custom simulations", "Resources"]
     assert [
         [link.text for link in group.find_elements("css selector", ".sidebar-link")]
-        for group in groups
+        for group in groups[1:]
     ] == [
         ["Single Scatterer", "Parameter Scan", "Ensemble Optics"],
-        ["Examples", "Documentation"],
+        ["Examples", "Documentation", "Interactive tutorials", "Citation"],
     ]
 
     assert dash_duo.find_element(".sidebar-footer > #sidebar-link-settings") == settings
@@ -972,4 +972,46 @@ def test_single_plot_edits_wait_for_run(dash_duo):
         graph + "return plot?.data?.length === 1 && plot.layout.scene.xaxis.visible && !plot.layout.scene.zaxis.showgrid;"
     ))
     assert dash_duo.find_element("#single-panel-plot-options").is_displayed()
+    assert dash_duo.get_logs() == []
+
+
+@pytest.mark.parametrize("width", [1440, 390])
+def test_calculator_navigation(dash_duo, width):
+    """Check calculation, a changed scan axis, a saved URL and the advanced handoff."""
+    dash_duo.driver.set_window_size(width, 950)
+    if width == 390:
+        dash_duo.driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+            "width": width, "height": 844, "deviceScaleFactor": 1, "mobile": False,
+        })
+    dash_duo.start_server(create_dash_app())
+    wait = WebDriverWait(dash_duo.driver, 25)
+    dash_duo.wait_for_text_to_equal("#calculator-menu summary", "Guided simulations")
+    dash_duo.find_element("#calculator-menu summary").click()
+    icons = dash_duo.find_elements("#calculator-menu .sidebar-link-icon")
+    assert len({icon.get_attribute("style") for icon in icons}) == 7
+    assert all(icon.is_displayed() for icon in icons)
+    _scroll_to_clickable(dash_duo, dash_duo.find_element('a[href="/scattering-efficiency"]')).click()
+    dash_duo.wait_for_text_to_equal(".calc-page h1", "Scattering efficiency calculator")
+    dash_duo.wait_for_text_to_equal(".calc-graph .xtitle", "Diameter (nm)")
+    _scroll_to_clickable(dash_duo, dash_duo.find_element("#calculator-tab-1")).click()
+    dash_duo.wait_for_element("#calculator-panel-1 input[name=diameter]")
+    dash_duo.wait_for_text_to_equal("#calculator-detail-1", "500 nm")
+    axis = _scroll_to_clickable(dash_duo, dash_duo.find_element(".calc-axis .dashboard-dropdown"))
+    dash_duo.select_dcc_dropdown(axis, "Wavelength")
+    _scroll_to_clickable(dash_duo, dash_duo.find_element(".calc-page .toolbar-button-primary")).click()
+    dash_duo.wait_for_text_to_equal(".calc-graph .xtitle", "Vacuum wavelength (nm)")
+    _scroll_to_clickable(dash_duo, dash_duo.find_element("#calculator-run-actions")).click()
+    export_link = dash_duo.find_element(".calc-actions a[download]")
+    assert export_link.get_attribute("href").startswith("data:text/csv")
+    assert dash_duo.driver.execute_script(
+        "return document.querySelector('.calc-graph .main-svg').getBoundingClientRect().bottom <= arguments[0].getBoundingClientRect().top + 1",
+        dash_duo.find_element(".calc-metrics"),
+    )
+    _scroll_to_clickable(dash_duo, dash_duo.find_element(".calc-share a")).click()
+    wait.until(lambda driver: "axis=wavelength" in driver.current_url)
+    dash_duo.wait_for_text_to_equal(".calc-graph .xtitle", "Vacuum wavelength (nm)")
+    dash_duo.wait_for_text_to_equal(".calc-advanced", "Open in Parameter Scan →")
+    _scroll_to_clickable(dash_duo, dash_duo.find_element(".calc-advanced")).click()
+    wait.until(lambda driver: driver.find_elements("css selector", "#export-csv:enabled"))
+    assert "/experiment?simulation=" in dash_duo.driver.current_url
     assert dash_duo.get_logs() == []

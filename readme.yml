@@ -1,4 +1,9 @@
 introduction: |
+  `Open the free online Mie scattering calculator <https://pymiesim.onrender.com/>`__. No installation is required.
+
+  Try the `interactive scattering tutorials <https://martinpdes.github.io/PyMieSimX/docs/latest/tutorials.html>`__
+  on the Rayleigh limit, resonances and detector collection.
+
   Explore how particle size, composition, and illumination change scattering with
   `PyMieSim <https://github.com/MartinPdeS/PyMieSim>`_. Open a setup from the
   **Examples** page, adjust its inputs, and select **Run**.
@@ -22,3 +27,9 @@ quickstart:
     Compute the scattering efficiency of a 500 nm sphere at a wavelength of 650 nm.
     With these inputs, the dimensionless scattering efficiency is approximately 1.629.
   source: docs/examples/sphere_efficiency.py
+sections:
+- title: Citation
+  content: |
+    Cite `PyMieSimX <https://github.com/MartinPdeS/PyMieSimX/blob/HEAD/CITATION.cff>`__ as the interface
+    and the `PyMieSim article <https://doi.org/10.1364/OPTCON.473102>`__ for the solver.
+    Report both versions and save the simulation link alongside the exported data.

@@ -5,13 +5,18 @@ PyMieSimX
    :alt: PyMieSimX logo
    :width: 100%
 
-Interactive Mie scattering simulations for individual particles, parameter sweeps, and dilute particle populations.
+Free online Mie scattering calculator for single particles, parameter sweeps and dilute populations.
 
 |mps-pypi| |mps-downloads| |mps-pypi-release|
 
 |mps-conda| |mps-conda-downloads| |mps-conda-release|
 
 |mps-demo|
+
+`Open the free online Mie scattering calculator <https://pymiesim.onrender.com/>`__. No installation is required.
+
+Try the `interactive scattering tutorials <https://martinpdes.github.io/PyMieSimX/docs/latest/tutorials.html>`__
+on the Rayleigh limit, resonances and detector collection.
 
 Explore how particle size, composition, and illumination change scattering with
 `PyMieSim <https://github.com/MartinPdeS/PyMieSim>`_. Open a setup from the
@@ -83,6 +88,13 @@ Documentation
 
 Use the `PyMieSimX documentation <https://martinpdes.github.io/PyMieSimX/>`__ to work through
 examples and look up the inputs and return values of individual functions.
+
+Citation
+--------
+
+Cite `PyMieSimX <https://github.com/MartinPdeS/PyMieSimX/blob/HEAD/CITATION.cff>`__ as the interface
+and the `PyMieSim article <https://doi.org/10.1364/OPTCON.473102>`__ for the solver.
+Report both versions and save the simulation link alongside the exported data.
 
 Contributing
 ------------

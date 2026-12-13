@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "PyMieSimX"
 version = "0.5.11"
-description = "Interactive Mie scattering simulations for individual particles, parameter sweeps, and dilute particle populations."
+description = "Free online Mie scattering calculator for single particles, parameter sweeps and dilute populations."
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.rst"
@@ -77,3 +77,4 @@ readme = ["martinpdes-maintenance"]
 version-file = "PyMieSimX/_version.py"
 version-method = "literal"
 conda-recipe = "conda.recipe/meta.yaml"
+citation = "CITATION.cff"

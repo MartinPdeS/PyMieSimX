@@ -8,6 +8,8 @@ from dash import ALL, MATCH, Dash, Input, Output, State, ctx, dcc, no_update
 
 from PyMieSimX.gui.layout import THEME_DARK, THEME_LIGHT, build_page_with_footer, render_fields
 from PyMieSimX.gui.defaults import DEFAULT_APPLICATION_SETTINGS, DEFAULT_PARTICLE_PLOT_SETTINGS, DEFAULT_SWEEP_PLOT_SETTINGS
+from PyMieSimX.gui.calculators import CALCULATORS
+from PyMieSimX.gui.pages.calculators import build_calculator, register_calculators
 from PyMieSimX.gui.pages.documentation import build_documentation_page
 from PyMieSimX.gui.pages.sellmeier import build_sellmeier_page
 from PyMieSimX.gui.pages.field_syntax import build_field_syntax_page
@@ -117,6 +119,7 @@ def _bench_details(source_values, scatterer_values, source_ids, scatterer_ids):
 def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
     """Register all dashboard callbacks."""
     register_population_callbacks(app)
+    register_calculators(app)
     LOGGER.debug("Registering dashboard callbacks")
 
     @app.callback(
@@ -169,6 +172,23 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         expanded = [new_open and new_active == tab_id for tab_id in tab_ids]
         panel_styles = [{} if visible else {"display": "none"} for visible in expanded]
         return group_class, new_active, *("true" if visible else "false" for visible in expanded), *panel_styles
+
+    calculator_tabs = [f"calculator-tab-{index}" for index in range(3)]
+
+    @app.callback(
+        Output("calculator-panels", "className"),
+        Output("calculator-active", "data"),
+        *[Output(tab, "aria-expanded") for tab in calculator_tabs],
+        *[Output(f"calculator-panel-{index}", "style") for index in range(3)],
+        *[Input(tab, "n_clicks") for tab in calculator_tabs],
+        Input("sidebar-background-click", "data"),
+        State("calculator-panels", "className"),
+        State("calculator-active", "data"),
+        prevent_initial_call=True,
+    )
+    def _handle_calculator_tabs(_first, _second, _third, _background, current_class, current_active):
+        """Toggle calculator panels with the same dismissal rules as custom simulations."""
+        return _handle_sidebar_tabs(tab_ids=calculator_tabs, current_class=current_class, current_active=current_active)
 
     @app.callback(
         Output("single-right-sidebar", "className"),
@@ -284,6 +304,9 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
             except Exception:
                 LOGGER.exception("Failed to record PyMieSimX home-page visit metric.")
                 home_visits = float("nan")
+        if route in CALCULATORS:
+            page = build_calculator(path=route, search=search)
+            return build_page_with_footer(page), *active.values(), home_visits
         if route == "/admin":
             if not has_admin_session():
                 return dcc.Location(id="admin-sign-in-redirect", href="/admin/login", refresh=True), *active.values(), home_visits
@@ -296,7 +319,6 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
             active["documentation"] += " active"
             return build_page_with_footer(build_documentation_page()), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
         if route == "/citation":
-            active["home"] += " active"
             return build_page_with_footer(build_citation_page()), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
         if route == "/documentation/install-local":
             active["documentation"] += " active"

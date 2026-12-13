@@ -4,6 +4,7 @@ from html import escape
 import json
 from dash import Dash, Input, Output
 from flask import Response, has_request_context, request
+from PyMieSimX.gui.calculators import CALCULATORS, PAPER, THEORY, TUTORIALS
 
 
 PAGE_METADATA = {
@@ -58,6 +59,10 @@ PAGE_METADATA = {
 }
 
 
+PAGE_METADATA.update({
+    path: {"title": page.title + " | PyMieSimX", "description": page.description}
+    for path, page in CALCULATORS.items()
+})
 PUBLIC_URL = "https://pymiesim.onrender.com"
 PUBLIC_PATHS = sorted(PAGE_METADATA.keys() - {"/admin", "/settings"})
 PREVIEW = "https://martinpdes.github.io/PyMieSimX/docs/latest/_static/app-screenshot.png"
@@ -72,6 +77,29 @@ APP_SCHEMA = {
     "image": PREVIEW,
     "sameAs": "https://github.com/MartinPdeS/PyMieSimX",
 }
+
+SCHEMAS = {"/": APP_SCHEMA, **{
+    path: {**APP_SCHEMA, "name": page.title, "description": page.description,
+           "url": PUBLIC_URL + path, "citation": PAPER}
+    for path, page in CALCULATORS.items()
+}}
+
+
+def preview_html(*, path):
+    """Provide crawlable copy from the same trusted content as the hydrated page."""
+    page = CALCULATORS.get(path)
+    paths = page.related if page else CALCULATORS
+    links = " · ".join(f'<a href="{route}">{escape(CALCULATORS[route].name)}</a>' for route in paths)
+    title = page.title if page else "Online Mie scattering calculator"
+    content = (f"<h2>Understanding the result</h2><p>{escape(page.interpretation)}</p>"
+               f"<p>{escape(page.equation)}</p><p>{escape(page.limitation)}</p>") if page else ""
+    return (
+        f'<main class="calc-preview"><h1>{escape(title)}</h1><p>{escape(PAGE_METADATA[path]["description"])}</p>'
+        f'{content}<h2>Guided simulations</h2><nav>{links}</nav><p><a href="{THEORY}">Scattering theory</a> · '
+        f'<a href="{PAPER}">PyMieSim paper</a> · <a href="{TUTORIALS}">Interactive tutorials</a></p>'
+        '<noscript>Enable JavaScript to calculate and export results.</noscript></main>'
+    )
+
 
 class SearchDash(Dash):
     """Include route-specific metadata in the initial HTML response."""
@@ -97,8 +125,9 @@ class SearchDash(Dash):
             )
         else:
             kwargs["metas"] += '<meta name="robots" content="noindex">'
-        if path == "/":
-            kwargs["metas"] += f'<script type="application/ld+json">{json.dumps(APP_SCHEMA)}</script>'
+        if path in SCHEMAS:
+            kwargs["metas"] += f'<script type="application/ld+json">{json.dumps(SCHEMAS[path])}</script>'
+            kwargs["app_entry"] = f'<div id="react-entry-point">{preview_html(path=path)}</div>'
         return super().interpolate_index(**kwargs)
 
 
@@ -147,13 +176,24 @@ def register_page_metadata(application: Dash) -> None:
             update('meta', 'property', 'og:type', visible && 'website');
             update('meta', 'name', 'twitter:card', visible && 'summary_large_image');
             const schema = document.head.querySelector('script[type="application/ld+json"]');
-            if (path === '/' && !schema) {
-                const script = document.createElement('script');
+            const schemas = """ + json.dumps(SCHEMAS) + """;
+            if (schemas[path]) {
+                const script = schema || document.createElement('script');
                 script.type = 'application/ld+json';
-                script.textContent = JSON.stringify(""" + json.dumps(APP_SCHEMA) + """);
-                document.head.appendChild(script);
-            } else if (path !== '/' && schema) {
+                script.textContent = JSON.stringify(schemas[path]);
+                if (!schema) document.head.appendChild(script);
+            } else if (schema) {
                 schema.remove();
+            }
+            const menu = document.getElementById('calculator-menu');
+            if (menu) {
+                const active = path !== '/' && Boolean(schemas[path]);
+                menu.open = active && window.innerWidth > 1080;
+            }
+            for (const link of document.querySelectorAll('#calculator-menu a, #sidebar-link-citation')) {
+                link.classList.toggle('active', link.pathname === path);
+                if (link.pathname === path) link.setAttribute('aria-current', 'page');
+                else link.removeAttribute('aria-current');
             }
             return path;
         }""",

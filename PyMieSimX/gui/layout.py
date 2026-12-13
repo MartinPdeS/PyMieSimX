@@ -2,6 +2,7 @@
 
 
 from dash import dcc, html
+from PyMieSimX.gui.calculators import CALCULATORS, DETECTOR, EFFICIENCY, MIE, PHASE, POPULATION, RAYLEIGH, SHELL, TUTORIALS
 from PyMieSimX.gui.defaults import DEFAULT_APPLICATION_SETTINGS, DEFAULT_PLOT_SETTINGS
 from PyMieSimX.gui.material_catalog import material_dropdown_options
 from PyMieSimX.gui.parsing import is_numeric_material_value
@@ -21,11 +22,26 @@ PLOT_CONFIG = {
     "toImageButtonOptions": {"format": "png", "filename": "pymiesim_plot", "scale": 2},
 }
 
+CUSTOM_SIMULATIONS = {
+    "/single": "Single Scatterer",
+    "/experiment": "Parameter Scan",
+    "/population": "Ensemble Optics",
+}
+
 SIDEBAR_ICONS = {
     "/": '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',
     "/single": '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="4" ry="10"/>',
     "/experiment": '<path d="M4 20V4m0 16h16M7 16l4-5 3 2 5-7"/><circle cx="19" cy="6" r="1"/>',
     "/population": '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="12" cy="16" r="4"/>',
+    MIE: '<circle cx="11" cy="12" r="4"/><path d="M2 12h5m8 0h7M15 8l5-4m-5 12 5 4"/>',
+    RAYLEIGH: '<circle cx="12" cy="12" r="1.6"/><path d="M2 12h6m8 0h6M12 2v5m0 10v5M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/>',
+    SHELL: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',
+    PHASE: '<path d="M2 12h20M9 12c12-15 18 15 0 0-9 10-9-10 0 0ZM9 3v18"/>',
+    EFFICIENCY: '<path d="M3 3v18h18M5 17c3 0 3-12 6-12s2 10 5 10 2-6 5-6"/>',
+    POPULATION: '<path d="M2 20h20M2 16c6 0 5-12 10-12s4 12 10 12M9 14v6m3-10v10m3-6v6"/>',
+    DETECTOR: '<path d="m3 5 12 7-12 7m0-7h12M16 4h4v16h-4zM20 12h2"/>',
+    TUTORIALS: '<path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/>',
+    "/citation": '<path d="M10 6C5 6 3 10 3 14v4h7v-7H6m15-5c-5 0-7 4-7 8v4h7v-7h-4"/>',
     "/examples": '<path d="M9 3h6M10 3v6l-5 8a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-5-8V3M7 15h10"/>',
     "/documentation": '<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8"/>',
     "/settings": '<path d="M10 2h4l.6 2.2 2 .8 2-1 2.8 2.8-1 2 .8 2L23 11v3l-2.2.6-.8 2 1 2-2.8 2.8-2-1-2 .8L14 23h-4l-.6-2.2-2-.8-2 1-2.8-2.8 1-2-.8-2L1 14v-3l2.2-.6.8-2-1-2L5.8 3.6l2 1 2-.8z"/><circle cx="12" cy="12" r="3"/>',
@@ -330,19 +346,21 @@ def _build_sidebar():
                 className="sidebar-nav",
                 children=[
                     _sidebar_link("Home", "/"),
+                    html.Details([
+                        html.Summary("Guided simulations", className="sidebar-group-title"),
+                        *[_sidebar_link(page.name, path) for path, page in CALCULATORS.items()],
+                    ], id="calculator-menu", className="sidebar-group calc-menu", **{"aria-label": "Guided simulations"}),
                     _sidebar_group(
-                        label="Compute",
-                        links=[
-                            _sidebar_link("Single Scatterer", "/single"),
-                            _sidebar_link("Parameter Scan", "/experiment"),
-                            _sidebar_link("Ensemble Optics", "/population"),
-                        ],
+                        label="Custom simulations",
+                        links=[_sidebar_link(label, path) for path, label in CUSTOM_SIMULATIONS.items()],
                     ),
                     _sidebar_group(
                         label="Resources",
                         links=[
                             _sidebar_link("Examples", "/examples"),
                             _sidebar_link("Documentation", "/documentation"),
+                            _sidebar_link("Interactive tutorials", TUTORIALS),
+                            _sidebar_link("Citation", "/citation"),
                         ],
                     ),
                     html.Div(_sidebar_link("Settings", "/settings"), className="sidebar-footer"),
@@ -353,7 +371,7 @@ def _build_sidebar():
     )
 
 
-def _sidebar_group(*, label: str, links: list[dcc.Link]) -> html.Section:
+def _sidebar_group(*, label: str, links: list[dcc.Link | html.A]) -> html.Section:
     """Group related sidebar links under a visible navigation heading."""
     return html.Section(
         [html.H2(label, className="sidebar-group-title"), *links],
@@ -397,6 +415,8 @@ def _sidebar_link(label: str, href: str):
         style={"maskImage": mask, "WebkitMaskImage": mask},
         **{"aria-hidden": "true"},
     )
+    if href == TUTORIALS:
+        return html.A([icon, html.Span(label)], href=href, className="sidebar-link")
     return dcc.Link([icon, html.Span(label)], id=link_id, href=href, refresh=False, className="sidebar-link active" if label == "Home" else "sidebar-link")
 
 

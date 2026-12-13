@@ -1,5 +1,6 @@
 """Sphinx configuration for PyMieSimX."""
 
+import csv
 from html import escape
 import json
 import subprocess
@@ -102,7 +103,22 @@ def write_sitemap(app, exception):
     sitemap.write_text(f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>', encoding="utf-8")
 
 
+def embed_lesson_data(app, docname, source):
+    """Embed the downloadable numeric samples so sliders also work offline."""
+    if docname != "tutorials":
+        return
+    for lesson in ("rayleigh", "resonances", "collection"):
+        path = Path(app.srcdir).parent / "lessons" / f"{lesson}.csv"
+        app.env.note_dependency(str(path))
+        with path.open(newline="") as stream:
+            reader = csv.reader(stream)
+            next(reader)
+            samples = [[float(value) for value in row] for row in reader]
+        source[0] = source[0].replace(f"@{lesson}@", json.dumps(samples, allow_nan=False))
+
+
 def setup(app):
     """Register HTML documentation hooks."""
+    app.connect("source-read", embed_lesson_data)
     app.connect("html-page-context", add_search_metadata)
     app.connect("build-finished", write_sitemap)
