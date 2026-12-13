@@ -4034,9 +4034,18 @@ html .home-page-hero .hero-text {
         padding-inline: .75rem;
     }
 
+    .home-support-actions {
+        display: grid;
+        width: 100%;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: .4rem;
+    }
+
     .home-support-button {
         min-height: 44px;
-        padding-inline: .55rem;
+        padding-inline: .35rem;
+        gap: .25rem;
+        font-size: .78rem;
     }
 
     .home-support-arrow {

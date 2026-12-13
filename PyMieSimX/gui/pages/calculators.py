@@ -3,8 +3,8 @@
 from base64 import b64encode
 from urllib.parse import urlencode, urlsplit
 from dash import ALL, MATCH, Input, Output, State, dcc, html
-from PyMieSimX.gui.calculators import CALCULATORS, DETECTOR, FIELDS, PAPER, POPULATION, SHELL, THEORY, TUTORIALS, shared_inputs
-from PyMieSimX.gui.calculator_service import calculate
+from PyMieSimX.gui.calculators import CALCULATORS, DETECTOR, FIELDS, PAPER, PHASE, POPULATION, SHELL, THEORY, TUTORIALS, shared_inputs
+from PyMieSimX.gui.guided import LESSONS, guided_run
 from PyMieSimX.gui.components.cards import Card, workspace_header
 from PyMieSimX.gui.components.run_toolbar import split_run_button
 from PyMieSimX.gui.layout import CUSTOM_SIMULATIONS, PLOT_CONFIG, build_setup_toolbar
@@ -66,6 +66,8 @@ def build_calculator(*, path, search):
     except ValueError as error:
         warning = html.P(f"Showing defaults. {error}", role="alert")
         values = shared_inputs(path=path, search="")
+    lesson = LESSONS[path]
+    trials = [dcc.Link(name, href=path + "?" + urlencode(parameters), className="guide-trial") for name, parameters in lesson.trials]
     controls = html.Div(
         [
             html.Div(
@@ -90,9 +92,16 @@ def build_calculator(*, path, search):
     )
     return html.Div(
         className="calc-page tab-content-stack experiment-tab-content",
-        key=path,
+        key=path + (search or ""),
         children=[
             workspace_header(page.title),
+            html.Section(
+                [
+                    html.H2(lesson.question),
+                    html.Div([html.Span("Try a preset"), *trials], className="guide-trials"),
+                ],
+                className="guide-question",
+            ),
             dcc.Store(id="calculator-active"),
             _setup_tabs(path=path, values=values),
             warning,
@@ -115,13 +124,14 @@ def build_calculator(*, path, search):
             html.Section(
                 className=Card.classes(extra="panel"),
                 children=[
-                    html.H2("Understanding the result", className="card-header panel-header"),
+                    html.H2("Behind the calculation", className="card-header panel-header"),
                     html.Div(
                         className="card-body",
                         children=[
-                            html.P(page.description),
                             html.P(page.interpretation),
-                            html.Div(page.equation, className="calc-equation"),
+                            dcc.Markdown("$$" + lesson.equation + "$$", mathjax=True, className="calc-equation"),
+                            html.P(lesson.mechanism),
+                            html.H3("Model assumptions", className="h6"),
                             html.P(page.limitation),
                             html.H3("Explore further", className="h6"),
                             html.Div(
@@ -147,14 +157,34 @@ def build_calculator(*, path, search):
 def render_result(*, path, values, location, theme):
     """Display the completed run and exports for that exact set of inputs."""
     try:
-        result = calculate(path=path, values=values)
+        guide = guided_run(path=path, values=values)
+        result = guide.run
     except (ValueError, ArithmeticError) as error:
         return html.P(str(error), role="alert", className="calc-error"), []
-    result.figure.update_layout(
-        template="plotly_dark" if theme == "dark" else "plotly_white",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-    )
+    lesson = LESSONS[path]
+    charts = [(guide.primary_label, result.figure)]
+    if path == PHASE:
+        charts.append((guide.control_label, guide.control.figure))
+    for figure in [guide.detail, *[figure for _, figure in charts]]:
+        figure.update_layout(
+            template="plotly_dark" if theme == "dark" else "plotly_white",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            margin_autoexpand=True,
+            xaxis_automargin=True,
+            yaxis_automargin=True,
+        )
+    plots = []
+    for label, figure in charts:
+        plots.append(
+            html.Div(
+                [
+                    html.Strong(label, className="guide-map-label") if path == PHASE else None,
+                    html.Div(dcc.Graph(figure=figure, responsive=True, style={"height": "100%", "width": "100%"}, config={**PLOT_CONFIG, "displayModeBar": "hover"}), className="calc-graph"),
+                ],
+                className="guide-plot",
+            )
+        )
     encoded = b64encode(result.csv.encode()).decode()
     share = path + "?" + urlencode(values)
     origin = urlsplit(location or "")
@@ -170,10 +200,29 @@ def render_result(*, path, values, location, theme):
         ),
         html.A("Export CSV", download=path[1:] + ".csv", href="data:text/csv;base64," + encoded, className=action_class),
     ]
+    scripts = [html.Pre(result.code)]
+    if guide.control:
+        control_csv = b64encode(guide.control.csv.encode()).decode()
+        actions.append(html.A("Control CSV", download=path[1:] + "-control.csv", href="data:text/csv;base64," + control_csv, className=action_class))
+        scripts.insert(0, html.Strong("Your run · " + guide.primary_label))
+        scripts.append(html.Details([html.Summary("Control · " + guide.control_label), html.Pre(guide.control.code)]))
     return [
         html.Section(
-            dcc.Graph(figure=result.figure, responsive=True, style={"height": "100%", "width": "100%"}, config={**PLOT_CONFIG, "displayModeBar": "hover"}),
-            className="panel graph-panel calc-graph",
+            [
+                html.Div(plots, className="guide-plots" + (" guide-maps" if path == PHASE else "")),
+                html.Aside(
+                    [
+                        html.Div("What changed?" if guide.control else "Accuracy check", className="guide-eyebrow"),
+                        html.Small(f"Your run · {guide.primary_label}   /   Control · {guide.control_label}") if guide.control else None,
+                        html.H3(guide.finding),
+                        html.P(guide.explanation),
+                        html.Div([html.Strong("Read the plot"), html.P(guide.cue)], className="guide-cue"),
+                    ],
+                    className="guide-finding",
+                    **{"aria-live": "polite"},
+                ),
+            ],
+            className="panel graph-panel guide-result",
         ),
         html.Div(
             className="calc-metrics",
@@ -182,7 +231,22 @@ def render_result(*, path, values, location, theme):
                 dcc.Link(f"Open in {destination} →", href=result.advanced, className="calc-advanced"),
             ],
         ),
-        html.Details([html.Summary("Equivalent Python code"), html.Pre(result.code)], className="calc-python"),
+        html.Details(
+            [
+                html.Summary([html.Span("Explore", className="guide-eyebrow"), guide.follow_up]),
+                html.P(guide.note),
+                dcc.Graph(figure=guide.detail, responsive=True, style={"height": "320px"}, config={**PLOT_CONFIG, "displayModeBar": "hover"}),
+            ],
+            className="guide-prediction guide-detail",
+        ),
+        html.Details(
+            [
+                html.Summary([html.Span("Predict", className="guide-eyebrow"), lesson.prediction]),
+                html.P(lesson.answer),
+            ],
+            className="guide-prediction",
+        ),
+        html.Details([html.Summary("Equivalent Python code"), *scripts], className="calc-python"),
     ], actions
 
 

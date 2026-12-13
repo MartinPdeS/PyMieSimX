@@ -1,12 +1,27 @@
 Online optical calculators
 ==========================
 
-Choose **Guided simulations** in the sidebar to explore one scattering question.
-Choose **Custom simulations** to configure your own experiment, scan or ensemble.
+Choose **Simulations** in the sidebar to configure your own experiment, scan or ensemble.
+Choose **Guided simulations** to explore one scattering question.
 Each page runs a default example. Open a setup card to edit inputs.
-Enter absolute refractive indices
-and lengths in nanometres. Press **Run** to update the plot,
+Enter absolute refractive indices and lengths in nanometres. Press **Run** to update the plot,
 headline values, Python example and downloads together.
+
+Reading a comparison
+--------------------
+
+Choose a preset to start a fresh experiment with the other inputs at their
+defaults. The first trace shows your run. The control changes one setting
+and holds the rest fixed. Rayleigh scattering instead compares two models
+for the same spheres. Select a legend entry to hide or restore a curve.
+
+Open **Explore** to see a second plot calculated from the same samples.
+For example, try **Invisible shell** in Core-shell scattering. The cross
+section stays constant. The efficiency falls as the projected area grows.
+Use **Predict** to check your explanation before trying another preset.
+
+Guided experiments
+------------------
 
 * `Mie scattering <https://pymiesim.onrender.com/mie-scattering-calculator>`__
   compares extinction, absorption and scattering for one sphere. Set the
@@ -33,11 +48,12 @@ Reusing a calculation
 Open the arrow beside **Run** to share, export or reset.
 **Share link** opens the last calculated inputs in a new URL. Use the
 clipboard icon to copy it. Parameter values are visible in the URL.
-**Reset** reopens the original defaults. **Export CSV** saves the
-numerical results. Expand **Equivalent Python code** to reproduce the last run
+**Reset** reopens the original defaults. **Export CSV** saves your results.
+**Control CSV** saves the comparison when a second simulation was run.
+The Rayleigh export includes both models and their relative error. Expand **Equivalent Python code** to reproduce the last run
 with PyMieSim, NumPy and Matplotlib. The script runs without PyMieSimX.
 
-The link below the plot names the custom simulation that will receive your inputs,
+The link below the plot names the simulation workspace that will receive your inputs,
 for example **Open in Parameter Scan**. The destination reruns the model
 and uses the workspace's native units and plots. For example, the
 Rayleigh calculator hands off the Mie efficiency sweep, and the detector

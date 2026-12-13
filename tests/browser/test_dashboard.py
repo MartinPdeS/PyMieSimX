@@ -227,10 +227,10 @@ def test_sidebar_icons_and_settings_navigation(dash_duo, viewport):
         )
 
     groups = dash_duo.find_elements(".sidebar-nav .sidebar-group")
-    assert [group.get_attribute("aria-label") for group in groups] == ["Guided simulations", "Custom simulations", "Resources"]
+    assert [group.get_attribute("aria-label") for group in groups] == ["Simulations", "Guided simulations", "Resources"]
     assert [
         [link.text for link in group.find_elements("css selector", ".sidebar-link")]
-        for group in groups[1:]
+        for group in (groups[0], groups[2])
     ] == [
         ["Single Scatterer", "Parameter Scan", "Ensemble Optics"],
         ["Examples", "Documentation", "Interactive tutorials", "Citation"],
@@ -956,10 +956,18 @@ def test_single_plot_edits_wait_for_run(dash_duo):
     dash_duo.wait_for_element("#single-representation-card #single-projection")
     dash_duo.find_element("#single-tab-plot-options").click()
     dash_duo.wait_for_element("#plot-single-axes")
-    dash_duo.find_element("#run-single-button").click()
     wait = WebDriverWait(dash_duo.driver, 30)
     graph = "const plot = document.querySelector('#single-graph .js-plotly-plot');"
-    wait.until(lambda driver: driver.execute_script(graph + "return plot?.data?.length > 1 && plot.layout.scene.xaxis.visible === false;"))
+    # Plotly assigns the new data before its asynchronous WebGL draw completes.
+    wait.until(lambda driver: driver.execute_script(graph + "return Boolean(plot?.on);"))
+    dash_duo.driver.execute_script(graph + """
+        window.surfaceReady = false;
+        plot.on('plotly_afterplot', () => {
+            if (plot.data.length > 1 && plot.layout.scene?.xaxis.visible === false) window.surfaceReady = true;
+        });
+    """)
+    dash_duo.find_element("#run-single-button").click()
+    wait.until(lambda driver: driver.execute_script(graph + "return window.surfaceReady && plot.data.length > 1 && plot.layout.scene.xaxis.visible === false;"))
     dash_duo.driver.execute_script(graph + "window.plotUpdates = 0; plot.on('plotly_afterplot', () => window.plotUpdates++);")
     dash_duo.select_dcc_dropdown("#plot-single-axes", "Show")
     dash_duo.select_dcc_dropdown("#plot-single-grid", "Hide")
@@ -993,6 +1001,8 @@ def test_calculator_navigation(dash_duo, width):
     _scroll_to_clickable(dash_duo, dash_duo.find_element('a[href="/scattering-efficiency"]')).click()
     dash_duo.wait_for_text_to_equal(".calc-page h1", "Scattering efficiency calculator")
     dash_duo.wait_for_text_to_equal(".calc-graph .xtitle", "Diameter (nm)")
+    _scroll_to_clickable(dash_duo, dash_duo.find_element(".guide-detail summary")).click()
+    dash_duo.wait_for_text_to_equal(".guide-detail .ytitle", "Cross section (nm²)")
     _scroll_to_clickable(dash_duo, dash_duo.find_element("#calculator-tab-1")).click()
     dash_duo.wait_for_element("#calculator-panel-1 input[name=diameter]")
     dash_duo.wait_for_text_to_equal("#calculator-detail-1", "500 nm")
@@ -1014,4 +1024,18 @@ def test_calculator_navigation(dash_duo, width):
     _scroll_to_clickable(dash_duo, dash_duo.find_element(".calc-advanced")).click()
     wait.until(lambda driver: driver.find_elements("css selector", "#export-csv:enabled"))
     assert "/experiment?simulation=" in dash_duo.driver.current_url
+    assert dash_duo.get_logs() == []
+
+def test_guided_presets(dash_duo):
+    """Switch presets on the same page and inspect the resulting comparison."""
+    dash_duo.driver.set_window_size(1440, 1000)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(f"{dash_duo.server_url}/mie-scattering-calculator")
+    dash_duo.wait_for_element(".guide-finding h3")
+    _scroll_to_clickable(dash_duo, dash_duo.find_elements(".guide-trial")[2]).click()
+    dash_duo.wait_for_text_to_equal(".guide-finding h3", "The particle is optically invisible")
+    _scroll_to_clickable(dash_duo, dash_duo.find_element(".calc-python summary")).click()
+    assert "from PyMieSim import" in dash_duo.wait_for_element(".calc-python pre").text
+    _scroll_to_clickable(dash_duo, dash_duo.find_element("#calculator-run-actions")).click()
+    assert len(dash_duo.find_elements(".calc-actions a[download]")) == 2
     assert dash_duo.get_logs() == []

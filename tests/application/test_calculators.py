@@ -17,6 +17,7 @@ from PyMieSimX.gui.calculators import (
     shared_inputs,
 )
 from PyMieSimX.gui.calculator_service import calculate
+from PyMieSimX.gui.guided import LESSONS, guided_run
 from PyMieSimX.gui.interface import create_dash_app
 from PyMieSimX.gui.sharing import read_simulation
 
@@ -140,3 +141,51 @@ def test_standalone_python(*, path, values, monkeypatch, capsys):
                 np.testing.assert_allclose(line.get_ydata(), trace.y)
     finally:
         plt.close(figure)
+
+@pytest.mark.parametrize("path", CALCULATORS)
+def test_guided_comparisons(*, path):
+    """Check all presets, the single changed variable and the secondary plot units."""
+    for _, values in LESSONS[path].trials:
+        guide = guided_run(path=path, values=values)
+        first = guide.run.figure.data[0]
+        if path == RAYLEIGH:
+            assert guide.control is None
+            expected = 100 * np.abs(guide.run.figure.data[1].y / first.y - 1)
+            np.testing.assert_allclose(guide.detail.data[0].y, expected, atol=1e-10)
+            continue
+        current_url = urlsplit(guide.run.advanced)
+        control_url = urlsplit(guide.control.advanced)
+        current = read_simulation(current_url.query, current_url.path)["controls"]
+        reference = read_simulation(control_url.query, control_url.path)["controls"]
+        assert current.keys() == reference.keys()
+        assert sum(current[key] != reference[key] for key in current) == 1
+        detail = guide.detail.data[0]
+        if path == PHASE:
+            other = guide.control.figure.data[0]
+            assert first.zmax == other.zmax
+            np.testing.assert_allclose(detail.z, (first.z - other.z) * 100 / first.zmax)
+        elif path == POPULATION:
+            assert detail.y[-1] == pytest.approx(100)
+            assert np.all(np.diff(detail.y) >= 0)
+        elif path == MIE:
+            if first.y[2] == 0:
+                assert detail.x[0] is None
+            else:
+                assert detail.x[0] + guide.detail.data[1].x[0] == pytest.approx(100)
+        elif path == SHELL:
+            np.testing.assert_allclose(detail.x, 200 + 2 * first.x)
+            np.testing.assert_allclose(detail.y * np.pi * (detail.x / 2)**2, first.y)
+        elif path == DETECTOR:
+            np.testing.assert_allclose(np.sin(np.deg2rad(detail.x)), first.x)
+            assert detail.y[-1] == pytest.approx(100)
+        else:
+            diameter = values["diameter"] if values.get("axis") == "wavelength" else first.x
+            np.testing.assert_allclose(detail.y, first.y * np.pi * (diameter / 2)**2)
+
+
+def test_guided_detector_in_medium():
+    """Recover the configured NA from cone half-angles in a non-vacuum medium."""
+    guide = guided_run(path=DETECTOR, values={"medium": 1.33, "angle": 35, "aperture": 0.6})
+    np.testing.assert_allclose(1.33 * np.sin(np.deg2rad(guide.detail.data[0].x)), guide.run.figure.data[0].x)
+    invisible = guided_run(path=DETECTOR, values={"medium": 1.5})
+    assert np.all(np.isnan(invisible.detail.data[0].y))

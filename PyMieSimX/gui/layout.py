@@ -346,14 +346,14 @@ def _build_sidebar():
                 className="sidebar-nav",
                 children=[
                     _sidebar_link("Home", "/"),
+                    _sidebar_group(
+                        label="Simulations",
+                        links=[_sidebar_link(label, path) for path, label in CUSTOM_SIMULATIONS.items()],
+                    ),
                     html.Details([
                         html.Summary("Guided simulations", className="sidebar-group-title"),
                         *[_sidebar_link(page.name, path) for path, page in CALCULATORS.items()],
                     ], id="calculator-menu", className="sidebar-group calc-menu", **{"aria-label": "Guided simulations"}),
-                    _sidebar_group(
-                        label="Custom simulations",
-                        links=[_sidebar_link(label, path) for path, label in CUSTOM_SIMULATIONS.items()],
-                    ),
                     _sidebar_group(
                         label="Resources",
                         links=[
