@@ -224,10 +224,10 @@ body {
     cursor: pointer;
 }
 
-.simulation-setup-color--yellow { --setup-tab-border: #b98b24; --setup-tab-bg: #fff9e6; }
-.simulation-setup-color--blue { --setup-tab-border: #5980bd; --setup-tab-bg: #eff5ff; }
-.simulation-setup-color--cyan { --setup-tab-border: #368a95; --setup-tab-bg: #edf9fa; }
-.simulation-setup-color--purple { --setup-tab-border: #9364bb; --setup-tab-bg: #f7effc; }
+.simulation-setup {
+    --setup-tab-border: #427ac1;
+    --setup-tab-bg: var(--surface);
+}
 
 .simulation-setup-tab::after {
     content: "";
@@ -723,22 +723,6 @@ html .rosettax-workflow-step-card p {
     }
 }
 
-/* RosettaX card parity: the final cascade block keeps the shared card tokens
-   identical to RosettaX (15px radius, 5px accent, 18px body, soft shadow). */
-.ui-card {
-    border: 1px solid rgba(128, 128, 128, .25);
-    border-radius: 15px;
-    background: #fff;
-    box-shadow: 0 .35rem .9rem rgba(0, 0, 0, .08);
-    overflow: visible;
-}
-
-.ui-card--blue { border-left: 5px solid rgba(13, 110, 253, .75); }
-.ui-card--green { border-left: 5px solid rgba(25, 135, 84, .75); }
-.ui-card--yellow { border-left: 5px solid rgba(255, 215, 0, .75); }
-.ui-card--cyan { border-left: 5px solid rgba(13, 202, 240, .75); }
-.ui-card--purple { border-left: 5px solid rgba(111, 66, 193, .75); }
-
 .ui-card > .card-header,
 .ui-card > .panel-header,
 .ui-card > .home-section-header {
@@ -751,23 +735,6 @@ html .rosettax-workflow-step-card p {
     font-size: 1.02rem;
     font-weight: 750;
 }
-
-.ui-card--green > .card-header,
-.ui-card--green > .panel-header,
-.ui-card--green > .home-section-header,
-.ui-card--green > summary { background: rgba(25, 135, 84, .10); border-bottom-color: rgba(25, 135, 84, .20); }
-.ui-card--yellow > .card-header,
-.ui-card--yellow > .panel-header,
-.ui-card--yellow > .home-section-header,
-.ui-card--yellow > summary { background: rgba(255, 215, 0, .10); border-bottom-color: rgba(255, 215, 0, .20); }
-.ui-card--cyan > .card-header,
-.ui-card--cyan > .panel-header,
-.ui-card--cyan > .home-section-header,
-.ui-card--cyan > summary { background: rgba(13, 202, 240, .10); border-bottom-color: rgba(13, 202, 240, .20); }
-.ui-card--purple > .card-header,
-.ui-card--purple > .panel-header,
-.ui-card--purple > .home-section-header,
-.ui-card--purple > summary { background: rgba(111, 66, 193, .10); border-bottom-color: rgba(111, 66, 193, .20); }
 
 /* Final proportional sizing for the desktop shell. */
 @media (min-width: 1081px) {
@@ -1089,7 +1056,6 @@ html .rosettax-workflow-step-card--purple { border-left: 4px solid #8d6bd8 !impo
 /* Keep PyMieSim surfaces on the active Bootswatch palette, matching
    RosettaX's FLATLY/SLATE theme behavior. */
 html body,
-html .dashboard-main,
 html .dashboard-sidebar {
     background-color: var(--bs-body-bg, #fff) !important;
     color: var(--bs-body-color, #212529) !important;
@@ -1604,83 +1570,6 @@ html .theme-mode-control label {
 .helper-chip-note {
     border-left-color: #7d8790;
 }
-
-/* Final card accent guarantee: every card variant, including all workflow
-   configuration cards, keeps its highlighted left edge. */
-html .ui-card,
-html .workflow-card,
-html .panel,
-html .page-hero,
-html .hero,
-html .home-action-card,
-html .documentation-card,
-html .documentation-note,
-html .graph-panel,
-html .single-graph-panel,
-html .summary-card,
-html .meta-chip,
-html .helper-chip,
-html .home-metric-tile,
-html .sidebar-card,
-html .empty-section {
-    border-left: 5px solid #4f8df7 !important;
-}
-
-html .workflow-card--green,
-html .ui-card--green,
-html .header-step-card--green { border-left-color: #20b486 !important; background-color: rgba(32, 180, 134, .04) !important; }
-html .workflow-card--blue,
-html .ui-card--blue,
-html .header-step-card--blue { border-left-color: #4f8df7 !important; background-color: rgba(79, 141, 247, .04) !important; }
-html .workflow-card--yellow,
-html .ui-card--yellow,
-html .header-step-card--yellow { border-left-color: #f2b233 !important; background-color: rgba(242, 178, 51, .06) !important; }
-html .workflow-card--cyan,
-html .ui-card--cyan { border-left-color: #20c7d5 !important; background-color: rgba(32, 199, 213, .04) !important; }
-html .workflow-card--purple,
-html .ui-card--purple,
-html .header-step-card--purple { border-left-color: #8d6bd8 !important; background-color: rgba(141, 107, 216, .05) !important; }
-html .helper-chip-note { border-left-color: #7d8790 !important; }
-
-/* Keep the rounded corner geometry continuous between the tinted surface and
-   its highlighted left edge. */
-html .ui-card,
-html .workflow-card,
-html .header-step-card {
-    background-clip: border-box;
-}
-
-html .workflow-card--green,
-html .ui-card--green { border-color: rgba(32, 180, 134, .28) !important; }
-html .workflow-card--blue,
-html .ui-card--blue { border-color: rgba(79, 141, 247, .28) !important; }
-html .workflow-card--yellow,
-html .ui-card--yellow { border-color: rgba(242, 178, 51, .34) !important; }
-html .workflow-card--cyan,
-html .ui-card--cyan { border-color: rgba(32, 199, 213, .30) !important; }
-html .workflow-card--purple,
-html .ui-card--purple { border-color: rgba(141, 107, 216, .30) !important; }
-
-html .header-step-card--green { border-color: rgba(32, 180, 134, .28) !important; }
-html .header-step-card--blue { border-color: rgba(79, 141, 247, .28) !important; }
-html .header-step-card--yellow { border-color: rgba(242, 178, 51, .34) !important; }
-html .header-step-card--purple { border-color: rgba(141, 107, 216, .30) !important; }
-
-html .workflow-card--green,
-html .ui-card--green,
-html .header-step-card--green { border-left-color: #20b486 !important; }
-html .workflow-card--blue,
-html .ui-card--blue,
-html .header-step-card--blue { border-left-color: #4f8df7 !important; }
-html .workflow-card--yellow,
-html .ui-card--yellow,
-html .header-step-card--yellow { border-left-color: #f2b233 !important; }
-html .workflow-card--cyan,
-html .ui-card--cyan { border-left-color: #20c7d5 !important; }
-html .workflow-card--purple,
-html .ui-card--purple,
-html .header-step-card--purple { border-left-color: #8d6bd8 !important; }
-
 
 /* Slightly larger dashboard type and more generous syntax-guide spacing. */
 html body {
@@ -3612,8 +3501,7 @@ html body .single-workspace {
     margin-bottom: 0;
 }
 
-/* Shared card geometry: keep every card's header clipped to the same outer
-   corner and aligned with its left accent, including home-page cards. */
+/* Clip card headers to their outer corners. */
 .ui-card,
 .panel,
 .workflow-card,
@@ -3636,13 +3524,7 @@ html body .single-workspace {
     border-top-right-radius: 8px;
 }
 
-/* Match each workflow header to its left accent, including the summary
-   headers used by Experiment and Single setup cards. */
-.ui-card--blue > summary { background: rgba(13, 110, 253, .10); border-bottom-color: rgba(13, 110, 253, .20); }
-.ui-card--green > summary { background: rgba(25, 135, 84, .10); border-bottom-color: rgba(25, 135, 84, .20); }
-.ui-card--yellow > summary { background: rgba(255, 215, 0, .10); border-bottom-color: rgba(255, 215, 0, .20); }
-.ui-card--cyan > summary { background: rgba(13, 202, 240, .10); border-bottom-color: rgba(13, 202, 240, .20); }
-.ui-card--purple > summary { background: rgba(111, 66, 193, .10); border-bottom-color: rgba(111, 66, 193, .20); }
+
 
 @media (min-width: 700px) {
     .dashboard-frame {
@@ -3746,23 +3628,10 @@ html .workflow-card .dashboard-dropdown .Select--single > .Select-control .Selec
     max-width: none;
     height: fit-content;
     min-height: 0;
-    margin: 0 14px;
+    margin: 0;
     align-self: start;
     box-sizing: border-box;
     padding: 8px 12px;
-    border: 1px solid rgba(96, 110, 123, .20);
-    border-radius: 8px;
-    background: #f7f8f9;
-    box-shadow: none;
-}
-
-/* Override the inherited blue workflow-card treatment for this neutral
-   controls surface. */
-html .single-workspace .representation-card {
-    border: 1px solid rgba(96, 110, 123, .20) !important;
-    border-left: 1px solid rgba(96, 110, 123, .20) !important;
-    background: #f7f8f9 !important;
-    background-color: #f7f8f9 !important;
 }
 
 .single-workspace .representation-card > .representation-card-header {
@@ -3900,7 +3769,8 @@ html .single-workspace .representation-card {
     min-height: clamp(21rem, 32vw, 29rem);
     overflow: hidden;
     border-radius: 1.1rem;
-    background: #041223;
+    background: linear-gradient(112deg, #041223, #061b32 52%, #021326);
+    box-shadow: 0 2px 5px #112c4712, 0 10px 24px #112c471c;
     color: #fff;
 }
 
@@ -3912,6 +3782,33 @@ html .single-workspace .representation-card {
     overflow: hidden;
     padding: clamp(1.5rem, 4vw, 4rem);
 }
+
+.home-hero-main::after {
+    content: "";
+    position: absolute;
+    inset: 68% 0 0 38%;
+    background: url("workflow-wave.svg") right bottom / 100% 100% no-repeat;
+    opacity: .48;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .home-hero-main::after { animation: wave-arrival 1.6s ease-out; }
+}
+
+@keyframes wave-arrival {
+    from { transform: translate(8%, 35%); opacity: 0; }
+}
+
+.home-hero-version strong {
+    padding: .18rem .55rem;
+    border: 1px solid #86eaff55;
+    border-radius: 1rem;
+    background: #64e1ff12;
+    color: #95efff;
+}
+
+.home-hero-copy h1 span { color: #79e7f2; }
 
 .home-hero-copy {
     z-index: 1;
@@ -3976,15 +3873,15 @@ html .home-page-hero .hero-text {
     min-height: 2.8rem;
     padding: .65rem 1rem;
     border-radius: .65rem;
-    background: #1762d5;
-    color: #fff;
+    background: white;
+    color: #102942;
     font-weight: 700;
     text-decoration: none;
 }
 
 .home-hero-link:hover {
-    background: #1452b3;
-    color: #fff;
+    background: #c6f7ff;
+    color: #102942;
 }
 
 .home-hero-actions {
@@ -4222,23 +4119,95 @@ html .home-page-hero .hero-text {
     isolation: isolate;
 }
 
-#page-content::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: min(50%, 50svh);
-    transform: translate(-50%, -50%);
-    width: min(52%, 29rem, 50svh);
-    aspect-ratio: 70.5 / 87.3;
-    background: url("amsterdam-umc-flower.svg") center / contain no-repeat;
-    opacity: 0.075;
-    pointer-events: none;
-    z-index: -1;
+/* Shared workspace and resource surfaces follow the selected Bootswatch theme. */
+.dashboard-main {
+    --surface: var(--bs-body-bg, white);
+    --surface-ink: var(--bs-body-color, #202936);
+    --surface-edge: color-mix(in srgb, var(--surface-ink) 17%, var(--surface));
+    --surface-shadow: 0 1px 3px #162b450d, 0 3px 8px #162b450a;
+    --surface-radius: 14px;
+    background: color-mix(in srgb, #488fd4 7%, var(--surface));
+    color: var(--surface-ink);
+    padding-top: 16px;
+}
+
+#page-content :is(.ui-card, .panel, .home-workflow-tile, .summary-card, .documentation-note) {
+    border: 1px solid var(--surface-edge) !important;
+    border-radius: var(--surface-radius);
+    background: var(--surface) !important;
+    box-shadow: var(--surface-shadow);
+}
+
+#page-content .ui-card > :is(.card-header, .panel-header, summary, .home-section-header) {
+    border-radius: 0;
+    border-bottom: 1px solid var(--surface-edge);
+    background: color-mix(in srgb, var(--surface-ink) 4%, var(--surface));
+    color: var(--surface-ink);
+}
+
+#page-content .home-workflow-tile:is(:hover, :focus-visible) {
+    border-color: #427ac1 !important;
+    box-shadow: 0 5px 16px #162b451a;
+}
+
+/* Slate keeps the input widgets white and the surrounding cards dark. */
+:root:has(#theme-link[href*="slate"]) {
+    .dashboard-main {
+        --surface-ink: #e4e9f1;
+        --muted: #becbd9;
+    }
+
+    .sidebar-link:not(.active),
+    #page-content :is(.documentation-step h3, .settings-label, .field-block label, .population-setup-fields label) {
+        color: #e4e9f1;
+    }
+
+    #page-content :is(.documentation-page p, .documentation-bullet-list, .documentation-card-kicker,
+                      .settings-help, .settings-card-subtitle, .example-description, .example-parameters) {
+        color: var(--muted);
+    }
+
+    #page-content :is(.inline-action, .documentation-step-number, .example-topic) {
+        color: #87caff;
+    }
+
+    .bench-sketch { filter: invert(1); }
+    .dashboard-dropdown .dash-dropdown-value { color: #172635; }
+}
+
+#page-content .page-hero > .eyebrow { display: none; }
+
+#page-content .page-hero {
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+    box-shadow: none;
+}
+
+#page-content :is(.workspace-header, .page-hero h1) {
+    margin: 0;
+    padding: clamp(1rem, 2vw, 1.5rem) clamp(1rem, 2.2vw, 1.7rem);
+    border-radius: var(--surface-radius);
+    background: url("workflow-wave.svg") right center / 53% 110% no-repeat,
+        linear-gradient(112deg, #102942, #103c66 60%, #0a5980);
+    color: white;
+    font-size: clamp(1.45rem, 2.4vw, 2rem);
+    font-weight: 750;
+    line-height: 1.28;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+
+#page-content .page-hero .hero-text {
+    margin: .8rem 0 0;
+    color: var(--surface-ink);
 }
 
 @media print {
-    #page-content::before {
-        display: none;
+    #page-content :is(.workspace-header, .page-hero h1) {
+        background: none;
+        color: black;
+        padding: 0;
     }
 }
 
@@ -4248,7 +4217,7 @@ html .home-page-hero .hero-text {
     --control-columns: repeat(auto-fill, minmax(min(100%, var(--control-width)), var(--control-width)));
 }
 .workspace-header { margin: 0; font-size: 1.65rem; font-weight: 700; }
-#page-content:has(.simulation-setup)::before { display: none; }
+
 .simulation-setup { padding: 0; border: 0; background: transparent; }
 .simulation-setup-tab { min-height: 48px; }
 .simulation-setup-panel .sidebar-section-body,
@@ -4315,7 +4284,9 @@ html .home-page-hero .hero-text {
 }
 .graph-axis-field label { margin: 0; white-space: nowrap; }
 .graph-axis-field .graph-axis-control { width: 100%; }
-.single-workspace .representation-controls-row { grid-template-columns: var(--control-columns); }
+.single-workspace .representation-controls-row {
+    grid-template-columns: repeat(auto-fit, min(100%, 17rem));
+}
 @media (max-width: 620px) {
     .simulation-setup-panel .sidebar-section-body,
     .simulation-setup-panel .plot-options-grid,

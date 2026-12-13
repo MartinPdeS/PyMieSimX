@@ -30,12 +30,20 @@
 
 .optical-bench-setup .simulation-setup-tab,
 .optical-bench-setup .simulation-setup-panel {
-    border: 1px solid color-mix(in srgb, var(--setup-tab-border), white 27%);
+    border: 1px solid var(--surface-edge);
+    border-radius: var(--surface-radius);
+    background: var(--surface);
+    color: var(--surface-ink);
+    box-shadow: var(--surface-shadow);
 }
 
-.optical-bench-setup .simulation-setup-panel {
-    background: color-mix(in srgb, var(--setup-tab-bg), var(--setup-tab-border) 13%);
+.optical-bench-setup .simulation-setup-tab:is(:hover, [aria-expanded="true"]) {
+    border-color: var(--setup-tab-border);
+    background: color-mix(in srgb, var(--setup-tab-border) 8%, var(--surface));
+    box-shadow: inset 0 0 0 1px var(--setup-tab-border);
 }
+
+.optical-bench-setup .sidebar-type-label { color: var(--surface-ink); }
 
 .bench-sketch {
     grid-area: 1 / 1 / 4 / 2;
@@ -62,7 +70,7 @@
 .optical-bench-setup .simulation-setup-summary,
 .bench-detail {
     grid-column: 2;
-    color: #172635;
+    color: var(--surface-ink);
     font-size: .94rem;
     overflow: hidden;
     white-space: nowrap;
@@ -81,7 +89,7 @@
     width: 36px;
     text-align: center;
     font-size: 24px;
-    color: var(--ink);
+    color: var(--surface-ink);
     pointer-events: none;
 }
 
@@ -123,7 +131,7 @@
 }
 
 .experiment-tab-content .graph-panel { border: 0; box-shadow: none; padding: 0; }
-html .experiment-tab-content .graph-panel { border-left: none !important; }
+
 .bench-sketch {
     border-right: 1px solid color-mix(in srgb, var(--setup-tab-border), transparent 60%);
 }
@@ -173,8 +181,14 @@ html .experiment-tab-content .graph-panel { border-left: none !important; }
     border-radius: 7px 0 0 7px;
 }
 
+.bench-run-controls .toolbar-button-primary:hover {
+    transform: none;
+    background: #1255cc;
+}
+
 .bench-run-menu { position: relative; }
 .bench-run-menu[open] { z-index: 3; }
+.bench-run-menu:not([open]) > .bench-run-actions { display: none; }
 
 .bench-run-menu > summary {
     display: grid;

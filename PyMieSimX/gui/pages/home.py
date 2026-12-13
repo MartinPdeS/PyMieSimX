@@ -41,10 +41,10 @@ def build_home_page(*, home_visits: int | float | None = None):
                             html.Div(
                                 [
                                     html.Div(
-                                        [html.Span("Version:"), html.Strong(_package_version())],
+                                        [html.Span("PyMieSimX"), html.Strong(f"v{_package_version()}")],
                                         className="home-hero-version",
                                     ),
-                                    html.H1("Light scattering simulation"),
+                                    html.H1(["Light scattering ", html.Span("simulation")]),
                                     html.P(
                                         "Model one particle, sweep parameters, or simulate a particle ensemble with PyMieSim.",
                                         className="hero-text",
