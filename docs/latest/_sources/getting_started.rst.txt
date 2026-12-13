@@ -23,11 +23,19 @@ Run ``pymiesimx --help`` for the complete list.
 First workflow
 --------------
 
-#. Open **Single scatterer** to configure a wavelength, source, particle, and
-   detector.
+#. Open **Single scatterer** and configure the source and particle.
 #. Choose a named material from PyOptik or enter a complex refractive index.
-#. Select a measure such as ``Qsca`` or ``Qext`` and press **Run**.
-#. Use the plot controls to inspect the result and export the data as CSV.
+#. Select **Representation**, **Projection**, and **Angular sampling** in the
+   same card. For example, try **Scattering phase function** with **3D radial surface**.
+#. Press **Run** to apply your settings. Edits leave the last plot and its CSV
+   unchanged until the next run. Use the arrow beside **Run** to export the data.
+
+In **Plot options**, turn on **Axes** to show the 3D axes and enable the grid
+control. **Source schematic** shows parallel wavefronts or a Gaussian envelope.
+The red arrow indicates propagation along +z and the blue arrow indicates
+linear polarization. The schematic uses display coordinates and is excluded
+from CSV exports. The Gaussian model uses plane-wave scattering at the beam's
+peak irradiance.
 
 For parameter studies, use **Parameter scan** to select the varied quantities
 and their ranges. PyMieSimX validates the sweep size before submitting it to a

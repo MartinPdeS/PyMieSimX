@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.5.10 documentation</title>
+    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.5.11 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=264956e8"></script>
+    <script src="../../../_static/documentation_options.js?v=8f09228e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.10';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.11';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.10" />
+  <meta name="docsearch:version" content="0.5.11" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -553,6 +553,7 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.defaults</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_PLOT_SETTINGS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExperimentResult</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.source_overlay</span><span class="w"> </span><span class="kn">import</span> <span class="n">SOURCE_META</span><span class="p">,</span> <span class="n">add_source_overlay</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.schemas</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DETECTOR_FIELDS</span><span class="p">,</span>
     <span class="n">SCATTERER_FIELDS</span><span class="p">,</span>
@@ -926,6 +927,9 @@
                         <span class="s2">"aspectmode"</span><span class="p">:</span> <span class="s2">"cube"</span><span class="p">,</span>
                     <span class="p">}</span>
                 <span class="p">)</span>
+                <span class="k">if</span> <span class="p">(</span><span class="n">plot_settings</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"show_source"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+                    <span class="n">polarization</span> <span class="o">=</span> <span class="n">parse_quantity_expression</span><span class="p">(</span><span class="n">source_values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"polarization"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">),</span> <span class="n">ureg</span><span class="o">.</span><span class="n">degree</span><span class="p">)</span>
+                    <span class="n">add_source_overlay</span><span class="p">(</span><span class="n">figure</span><span class="o">=</span><span class="n">figure</span><span class="p">,</span> <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">polarization</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">polarization</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">ureg</span><span class="o">.</span><span class="n">radian</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">))</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">figure</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">go</span><span class="o">.</span><span class="n">Heatmap</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">azimuth</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">polar</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="n">values</span><span class="p">,</span> <span class="n">colorscale</span><span class="o">=</span><span class="s2">"Viridis"</span><span class="p">,</span> <span class="n">colorbar</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="n">value_unit</span><span class="p">}))</span>
                 <span class="n">figure</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Azimuth angle [degree]"</span><span class="p">)</span>
@@ -1320,6 +1324,8 @@
     <span class="n">traces</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"figure"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="p">[])</span>
     <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">trace</span> <span class="ow">in</span> <span class="n">traces</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">trace</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"meta"</span><span class="p">)</span> <span class="o">==</span> <span class="n">SOURCE_META</span><span class="p">:</span>
+            <span class="k">continue</span>
         <span class="n">name</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">trace</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"scatterpolar"</span><span class="p">:</span>
             <span class="n">theta_values</span> <span class="o">=</span> <span class="n">_plotly_array</span><span class="p">(</span><span class="n">trace</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"theta"</span><span class="p">,</span> <span class="p">[]))</span>
@@ -1587,8 +1593,12 @@
             <span class="n">showarrow</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="n">font</span><span class="o">=</span><span class="p">{</span><span class="s2">"size"</span><span class="p">:</span> <span class="nb">max</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">settings</span><span class="p">[</span><span class="s2">"font_size"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">0.78</span><span class="p">)),</span> <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#f3f5f7"</span> <span class="k">if</span> <span class="n">is_dark</span> <span class="k">else</span> <span class="s2">"#52616d"</span><span class="p">},</span>
         <span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">trace</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"surface"</span> <span class="k">for</span> <span class="n">trace</span> <span class="ow">in</span> <span class="n">figure</span><span class="o">.</span><span class="n">data</span><span class="p">):</span>
+        <span class="n">axis</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">visible</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"show_axes"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="n">showgrid</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">settings</span><span class="p">[</span><span class="s2">"show_grid"</span><span class="p">]),</span> <span class="n">zeroline</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">figure</span><span class="o">.</span><span class="n">update_scenes</span><span class="p">(</span><span class="n">xaxis</span><span class="o">=</span><span class="n">axis</span><span class="p">,</span> <span class="n">yaxis</span><span class="o">=</span><span class="n">axis</span><span class="p">,</span> <span class="n">zaxis</span><span class="o">=</span><span class="n">axis</span><span class="p">)</span>
+        <span class="n">figure</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">margin</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">l</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="mi">38</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">24</span><span class="p">))</span>
     <span class="k">for</span> <span class="n">trace</span> <span class="ow">in</span> <span class="n">figure</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
-        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">trace</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">trace</span><span class="o">.</span><span class="n">meta</span> <span class="o">!=</span> <span class="n">SOURCE_META</span> <span class="ow">and</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">trace</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">trace</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">width</span> <span class="o">=</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"line_width"</span><span class="p">]</span>
 
     <span class="k">if</span> <span class="n">figure</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">polar</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>

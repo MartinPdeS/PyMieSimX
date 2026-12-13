@@ -5,6 +5,11 @@
     "url": "https://martinpdes.github.io/PyMieSimX/docs/latest"
   },
   {
+    "name": "v0.5.11",
+    "version": "v0.5.11",
+    "url": "https://martinpdes.github.io/PyMieSimX/docs/v0.5.11"
+  },
+  {
     "name": "v0.5.10",
     "version": "v0.5.10",
     "url": "https://martinpdes.github.io/PyMieSimX/docs/v0.5.10"
@@ -23,10 +28,5 @@
     "name": "v0.5.7",
     "version": "v0.5.7",
     "url": "https://martinpdes.github.io/PyMieSimX/docs/v0.5.7"
-  },
-  {
-    "name": "v0.5.4",
-    "version": "v0.5.4",
-    "url": "https://martinpdes.github.io/PyMieSimX/docs/v0.5.4"
   }
 ]

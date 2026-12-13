@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content="Getting started — PyMieSimX uses PyOptik’s material catalogue. Initialize the local catalogue explicitly when setting up a new environment:"><meta property="og:title" content="Getting started"><meta property="og:description" content="Getting started — PyMieSimX uses PyOptik’s material catalogue. Initialize the local catalogue explicitly when setting up a new environment:"><meta property="og:url" content="https://martinpdes.github.io/PyMieSimX/docs/latest/getting_started.html"><meta property="og:image" content="https://martinpdes.github.io/PyMieSimX/docs/latest/_static/app-screenshot.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-    <title>Getting started &#8212; PyMieSimX 0.5.10 documentation</title>
+    <title>Getting started &#8212; PyMieSimX 0.5.11 documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=264956e8"></script>
+    <script src="_static/documentation_options.js?v=8f09228e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -50,7 +50,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.10';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.11';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.10" />
+  <meta name="docsearch:version" content="0.5.11" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -597,12 +597,19 @@ Run <code class="docutils literal notranslate"><span class="pre">pymiesimx</span
 <section id="first-workflow">
 <h2>First workflow<a class="headerlink" href="#first-workflow" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
-<li><p>Open <strong>Single scatterer</strong> to configure a wavelength, source, particle, and
-detector.</p></li>
+<li><p>Open <strong>Single scatterer</strong> and configure the source and particle.</p></li>
 <li><p>Choose a named material from PyOptik or enter a complex refractive index.</p></li>
-<li><p>Select a measure such as <code class="docutils literal notranslate"><span class="pre">Qsca</span></code> or <code class="docutils literal notranslate"><span class="pre">Qext</span></code> and press <strong>Run</strong>.</p></li>
-<li><p>Use the plot controls to inspect the result and export the data as CSV.</p></li>
+<li><p>Select <strong>Representation</strong>, <strong>Projection</strong>, and <strong>Angular sampling</strong> in the
+same card. For example, try <strong>Scattering phase function</strong> with <strong>3D radial surface</strong>.</p></li>
+<li><p>Press <strong>Run</strong> to apply your settings. Edits leave the last plot and its CSV
+unchanged until the next run. Use the arrow beside <strong>Run</strong> to export the data.</p></li>
 </ol>
+<p>In <strong>Plot options</strong>, turn on <strong>Axes</strong> to show the 3D axes and enable the grid
+control. <strong>Source schematic</strong> shows parallel wavefronts or a Gaussian envelope.
+The red arrow indicates propagation along +z and the blue arrow indicates
+linear polarization. The schematic uses display coordinates and is excluded
+from CSV exports. The Gaussian model uses plane-wave scattering at the beam’s
+peak irradiance.</p>
 <p>For parameter studies, use <strong>Parameter scan</strong> to select the varied quantities
 and their ranges. PyMieSimX validates the sweep size before submitting it to a
 bounded background worker, so the interface remains responsive while a run is
