@@ -13,12 +13,20 @@ PyMieSimX
    :width: 520px
    :class: only-dark
 
+`Open the free online Mie scattering calculator <https://pymiesim.onrender.com/>`__ or follow the :doc:`mie-scattering-calculator` example for a 500 nm sphere.
+
 Configure and explore `PyMieSim <https://martinpdes.github.io/PyMieSim/>`_
 scattering simulations in the Dash interface, or call the lightweight Python
 API from scripts and notebooks.
 
 .. grid:: 1 2 3 3
    :gutter: 2
+
+   .. grid-item-card:: Interactive tutorials
+      :link: tutorials
+      :link-type: doc
+
+      Test the Rayleigh approximation, find resonances and measure detector collection.
 
    .. grid-item-card:: Getting started
       :link: getting_started
@@ -56,6 +64,9 @@ API from scripts and notebooks.
    :caption: User guide
 
    getting_started
+   calculators
+   mie-scattering-calculator
+   tutorials
    how_it_works
    sharing
    Reference <reference>

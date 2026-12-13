@@ -13,3 +13,19 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
+.mie-lesson {
+    padding: 1rem;
+    margin: 1rem 0;
+    border: 1px solid var(--pst-color-border);
+    border-radius: .75rem;
+    font-variant-numeric: tabular-nums;
+}
+.mie-lesson svg { width: 100%; fill: currentColor; font-size: 15px; }
+.mie-lesson input { width: 88%; margin: .5rem 5% .75rem 7%; accent-color: #148b9c; }
+.mie-lesson output { display: block; font-weight: 600; }
+.mie-lesson strong { padding-left: .5rem; }
+
+@media (max-width: 550px) {
+    .mie-lesson svg { font-size: 19px; }
+}

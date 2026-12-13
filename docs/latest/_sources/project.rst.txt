@@ -8,6 +8,29 @@ Find guidance for sharing simulations and contributing to PyMieSimX.
 
    contributing
 
+Citing PyMieSimX
+-------------------
+
+Cite PyMieSimX as the interface and record both software versions. Keep the
+exported CSV and :doc:`shared setup <sharing>` with your analysis.
+Use :download:`the software citation file <../../CITATION.cff>` for release
+metadata. Cite the `PyMieSim article <https://doi.org/10.1364/OPTCON.473102>`__
+for the underlying scattering library. The article DOI identifies the paper
+and should be kept separate from software version identifiers.
+
+.. code-block:: bibtex
+
+   @article{Poinsinet2023PyMieSim,
+     author = {Poinsinet de Sivry-Houle, Martin and Godbout, Nicolas and Boudoux, Caroline},
+     title = {{PyMieSim}: an open-source library for fast and flexible far-field Mie scattering simulations},
+     journal = {Optics Continuum},
+     volume = {2},
+     number = {3},
+     pages = {520--534},
+     year = {2023},
+     doi = {10.1364/OPTCON.473102}
+   }
+
 Server-side usage metrics
 -------------------------
 
