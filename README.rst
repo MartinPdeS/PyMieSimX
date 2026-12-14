@@ -1,7 +1,11 @@
 PyMieSimX
 =========
 
-.. image:: https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/HEAD/docs/source/_static/logo.svg
+.. image:: https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/HEAD/docs/images/logo-light.svg#gh-light-mode-only
+   :alt: PyMieSimX logo
+   :width: 100%
+
+.. image:: https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/HEAD/docs/images/logo-dark.svg#gh-dark-mode-only
    :alt: PyMieSimX logo
    :width: 100%
 
