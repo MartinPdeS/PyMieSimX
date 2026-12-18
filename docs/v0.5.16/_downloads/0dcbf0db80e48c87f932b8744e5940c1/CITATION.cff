@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "Cite PyMieSimX as the interface and the referenced PyMieSim paper for the scattering model. Report both software versions."
+title: PyMieSimX
+type: software
+authors:
+  - family-names: Poinsinet de Sivry-Houle
+    given-names: Martin
+    orcid: "https://orcid.org/0000-0002-3637-7673"
+version: "0.5.16"
+license: MIT
+repository-code: "https://github.com/MartinPdeS/PyMieSimX"
+url: "https://pymiesim.onrender.com/"
+keywords:
+  - Mie scattering
+  - optical simulation
+  - science education
+references:
+  - type: article
+    title: "PyMieSim: an open-source library for fast and flexible far-field Mie scattering simulations"
+    authors:
+      - family-names: "Poinsinet de Sivry-Houle"
+        given-names: Martin
+        orcid: "https://orcid.org/0000-0002-3637-7673"
+      - family-names: Godbout
+        given-names: Nicolas
+        orcid: "https://orcid.org/0000-0001-9494-1175"
+      - family-names: Boudoux
+        given-names: Caroline
+        orcid: "https://orcid.org/0000-0002-2145-9086"
+    journal: Optics Continuum
+    year: 2023
+    volume: 2
+    issue: 3
+    start: 520
+    end: 534
+    doi: "10.1364/OPTCON.473102"
