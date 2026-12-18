@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content="Graphical interface — Run pymiesimx --host 127.0.0.1 to open Studio. The command-line launcher and PyMieSimX.application.wsgi:server both use the Flask application.…"><meta property="og:title" content="Graphical interface"><meta property="og:description" content="Graphical interface — Run pymiesimx --host 127.0.0.1 to open Studio. The command-line launcher and PyMieSimX.application.wsgi:server both use the Flask application.…"><meta property="og:url" content="https://martinpdes.github.io/PyMieSimX/docs/latest/gui.html"><meta property="og:image" content="https://martinpdes.github.io/PyMieSimX/docs/latest/_static/app-screenshot.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-    <title>Graphical interface &#8212; PyMieSimX 0.5.14 documentation</title>
+    <title>Graphical interface &#8212; PyMieSimX 0.5.15 documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=eedb8db3"></script>
+    <script src="_static/documentation_options.js?v=479bf9d5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -50,7 +50,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.14';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.15';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.14" />
+  <meta name="docsearch:version" content="0.5.15" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -562,8 +562,6 @@
     
     <li class="nav-item"><a class="nav-link" href="#PyMieSimX.gui.interface.OpticalSetupGUI">OpticalSetupGUI</a></li>
     
-    <li class="nav-item"><a class="nav-link" href="#PyMieSimX.gui.interface.create_dash_app">create_dash_app</a></li>
-    
     <li class="nav-item"><a class="nav-link" href="#PyMieSimX.gui.interface.create_studio_app">create_studio_app</a></li>
     
   </ul>
@@ -658,7 +656,7 @@ Single and scan scripts display their plots. Ensemble scripts print CSV.</p>
 bar is the number fraction times the scattering or absorption cross section
 in nm². Summing a color across all bins gives the corresponding mean cross
 section. Zoom out to include the tails.</p>
-<p id="module-PyMieSimX.gui.interface">Studio server and optional Dash embedding factory.</p>
+<p id="module-PyMieSimX.gui.interface">Studio web server and local launcher.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="PyMieSimX.gui.interface.OpticalSetupGUI">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">OpticalSetupGUI</span></span><a class="reference internal" href="_modules/PyMieSimX/gui/interface.html#OpticalSetupGUI"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#PyMieSimX.gui.interface.OpticalSetupGUI" title="Link to this definition">#</a></dt>
@@ -684,12 +682,6 @@ section. Zoom out to include the tails.</p>
 </dl>
 </dd></dl>
 
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="PyMieSimX.gui.interface.create_dash_app">
-<span class="sig-name descname"><span class="pre">create_dash_app</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/PyMieSimX/gui/interface.html#create_dash_app"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#PyMieSimX.gui.interface.create_dash_app" title="Link to this definition">#</a></dt>
-<dd><p>Create and configure the experiment dashboard Dash application.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -736,8 +728,18 @@ clears jobs. Saved setup files remain usable.</p>
 <p>Three.js 0.180.0 browser modules and their MIT license are bundled in
 <code class="docutils literal notranslate"><span class="pre">gui/studio/</span></code>. The server supplies Plotly.js from the installed Plotly
 Python package. Running Studio requires no Node.js build step.</p>
-<p>Existing integrations that explicitly call <code class="docutils literal notranslate"><span class="pre">create_dash_app()</span></code> can install
-<code class="docutils literal notranslate"><span class="pre">PyMieSimX[dash]</span></code> for the optional Dash embedding factory.</p>
+</section>
+<section id="example-gallery">
+<h2>Example gallery<a class="headerlink" href="#example-gallery" title="Link to this heading">#</a></h2>
+<p>Open <strong>Examples</strong> to filter simulations by workspace or topic. Search by
+material, title or parameter value. Expand <strong>Parameters</strong> to inspect a setup
+before opening it. Each card opens a versioned simulation that runs once
+and remains editable. Copy the gallery URL to share a filtered selection.</p>
+<p>The gallery uses precomputed previews. Ensemble curves are scaled to their
+individual peaks. Open the example to inspect the full distribution and
+absolute values. After changing a setup in <code class="docutils literal notranslate"><span class="pre">gui/examples.py</span></code>, regenerate
+the gallery images from the checkout with
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">tools.generate_example_previews</span></code>.</p>
 </section>
 </section>
 
@@ -771,11 +773,11 @@ Python package. Running Studio requires no Node.js build step.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#PyMieSimX.gui.interface.OpticalSetupGUI.run"><code class="docutils literal notranslate"><span class="pre">OpticalSetupGUI.run()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#PyMieSimX.gui.interface.create_dash_app"><code class="docutils literal notranslate"><span class="pre">create_dash_app()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#PyMieSimX.gui.interface.create_studio_app"><code class="docutils literal notranslate"><span class="pre">create_studio_app()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#studio">Studio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-gallery">Example gallery</a></li>
 </ul>
   </nav></div>
 

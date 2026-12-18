@@ -34,7 +34,7 @@ and should be kept separate from software version identifiers.
 Server-side usage metrics
 -------------------------
 
-The dashboard can share a PostgreSQL metrics database with RosettaX. Configure
+Studio can share a PostgreSQL metrics database with RosettaX. Configure
 the Render service with::
 
     PYMIESIMX_USAGE_METRICS_BACKEND=postgres

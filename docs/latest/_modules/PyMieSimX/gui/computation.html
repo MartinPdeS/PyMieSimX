@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.5.14 documentation</title>
+    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.5.15 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=eedb8db3"></script>
+    <script src="../../../_static/documentation_options.js?v=479bf9d5"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.14';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.15';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.14" />
+  <meta name="docsearch:version" content="0.5.15" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -643,7 +643,7 @@
     <span class="n">message</span><span class="p">:</span> <span class="nb">str</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">as_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return a JSON-serializable representation for Dash state."""</span>
+<span class="w">        </span><span class="sd">"""Return a JSON-serializable representation for Studio state."""</span>
         <span class="k">return</span> <span class="p">{</span><span class="s2">"field"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">field</span><span class="p">,</span> <span class="s2">"message"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">message</span><span class="p">}</span>
 
 
@@ -656,7 +656,7 @@
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">ResultSizeLimitError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Raised when a result is too large to safely store in Dash state."""</span>
+<span class="w">    </span><span class="sd">"""Raised when a result is too large to safely store in Studio state."""</span>
 
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -830,19 +830,19 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_source_set</span><span class="p">(</span><span class="n">source_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">raw_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Build the selected source from raw dashboard values."""</span>
+<span class="w">    </span><span class="sd">"""Build the selected source from raw Studio values."""</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Building source </span><span class="si">%s</span><span class="s2"> with raw values: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">source_type</span><span class="p">,</span> <span class="n">raw_values</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">SOURCE_TYPES</span><span class="p">[</span><span class="n">source_type</span><span class="p">](</span><span class="o">**</span><span class="n">_parse_section_fields</span><span class="p">(</span><span class="n">SOURCE_FIELDS</span><span class="p">[</span><span class="n">source_type</span><span class="p">],</span> <span class="n">raw_values</span><span class="p">))</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_scatterer_set</span><span class="p">(</span><span class="n">scatterer_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">raw_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Build the selected scatterer from raw dashboard values."""</span>
+<span class="w">    </span><span class="sd">"""Build the selected scatterer from raw Studio values."""</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Building scatterer </span><span class="si">%s</span><span class="s2"> with raw values: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">scatterer_type</span><span class="p">,</span> <span class="n">raw_values</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">SCATTERER_TYPES</span><span class="p">[</span><span class="n">scatterer_type</span><span class="p">](</span><span class="o">**</span><span class="n">_parse_section_fields</span><span class="p">(</span><span class="n">SCATTERER_FIELDS</span><span class="p">[</span><span class="n">scatterer_type</span><span class="p">],</span> <span class="n">raw_values</span><span class="p">))</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_detector_set</span><span class="p">(</span><span class="n">detector_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">raw_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Build the selected detector from raw dashboard values."""</span>
+<span class="w">    </span><span class="sd">"""Build the selected detector from raw Studio values."""</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Building detector </span><span class="si">%s</span><span class="s2"> with raw values: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">detector_type</span><span class="p">,</span> <span class="n">raw_values</span><span class="p">)</span>
     <span class="n">detector_class</span> <span class="o">=</span> <span class="n">DETECTOR_TYPES</span><span class="p">[</span><span class="n">detector_type</span><span class="p">]</span>
 
@@ -953,7 +953,7 @@
             <span class="n">values</span> <span class="o">=</span> <span class="n">quantity</span><span class="o">.</span><span class="n">magnitude</span>
             <span class="n">value_label</span> <span class="o">=</span> <span class="s2">"Intensity"</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Representation '</span><span class="si">{</span><span class="n">representation</span><span class="si">}</span><span class="s2">' is not supported by the dashboard."</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Representation '</span><span class="si">{</span><span class="n">representation</span><span class="si">}</span><span class="s2">' is not supported by Studio."</span><span class="p">)</span>
 
         <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
         <span class="n">value_unit</span> <span class="o">=</span> <span class="n">_unit_label</span><span class="p">(</span><span class="n">quantity</span><span class="p">,</span> <span class="s2">"dimensionless"</span><span class="p">)</span>
@@ -1064,7 +1064,7 @@
     <span class="n">detector_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExperimentResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Execute the selected experiment and serialize the result for Dash."""</span>
+<span class="w">    </span><span class="sd">"""Execute the selected experiment and serialize the result for Studio."""</span>
     <span class="n">request</span> <span class="o">=</span> <span class="n">prepare_experiment</span><span class="p">(</span>
         <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span>
         <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span>
@@ -1096,7 +1096,7 @@
 
     <span class="n">measures</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">measures</span><span class="p">)</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">*</span><span class="n">measures</span><span class="p">,</span> <span class="n">drop_unique_level</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">as_labeled_array</span><span class="p">()</span>
-    <span class="c1"># Strip section prefixes so the exported columns match the dashboard field names.</span>
+    <span class="c1"># Strip section prefixes so the exported columns match Studio field names.</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">as_dataframe</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
     <span class="n">frame_memory_bytes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">memory_usage</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Experiment dataframe shape=</span><span class="si">%s</span><span class="s2"> memory_bytes=</span><span class="si">%d</span><span class="s2">"</span><span class="p">,</span> <span class="n">frame</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">frame_memory_bytes</span><span class="p">)</span>
@@ -1744,7 +1744,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_summary</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""Build compact summary metadata for the dashboard result cards."""</span>
+<span class="w">    </span><span class="sd">"""Build compact summary metadata for Studio result cards."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">result</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[]</span>
 
