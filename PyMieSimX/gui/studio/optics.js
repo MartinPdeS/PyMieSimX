@@ -95,9 +95,12 @@ function draw() {
   }
 }
 
-export function sharedCamera() {
+// Leave room for the coordinate box without changing the shared orbit or zoom.
+let framing = 1;
+export function sharedCamera(showAxes) {
+  if (showAxes !== undefined) framing = showAxes ? 1.55 : 1;
   return {
-    eye: { x: eye.x, y: eye.y, z: eye.z },
+    eye: { x: eye.x * framing, y: eye.y * framing, z: eye.z * framing },
     up: { x: up.x, y: up.y, z: up.z },
     center: { x: center.x, y: center.y, z: center.z },
     projection: { type: "perspective" },
@@ -107,14 +110,17 @@ export function sharedCamera() {
 function followPlot(change) {
   const view = change["scene.camera"];
   if (!view?.eye || !view.up || !plot.classList.contains("spatial")) return;
-  eye.copy(view.eye);
+  eye.copy(view.eye).divideScalar(framing);
   up.copy(view.up);
   if (view.center) center.copy(view.center);
   draw();
 }
 
-export function bindCamera() {
+export function syncPlot(showGrid) {
+  floor.visible = showGrid;
+  analysisFloor.domElement.hidden = !showGrid;
   draw();
+  if (!plot.classList.contains("spatial")) return;
   for (const event of ["plotly_relayouting", "plotly_relayout"]) {
     plot.removeListener(event, followPlot);
     plot.on(event, followPlot);

@@ -53,6 +53,11 @@ def simulation_arguments(*, path: str, controls: dict, settings: dict, theme: st
         value = controls.get(plot_prefix + control)
         if value is not None:
             plot[key] = value
+    # The workspace selection takes precedence over the browser's saved default.
+    if single:
+        plot["coordinate_system"] = "polar" if controls["single-projection"] == "polar_1d" else "cartesian"
+    elif controls.get("plot-experiment-projection"):
+        plot["coordinate_system"] = controls["plot-experiment-projection"]
     presentation: dict = {"plot_settings": plot, "theme": theme}
     if single:
         arguments.update(

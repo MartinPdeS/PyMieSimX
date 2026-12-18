@@ -16,7 +16,7 @@
         {% for key, label, choices in [('template','Plot theme',{'match-theme':'Match application','plotly_white':'Light','plotly_dark':'Dark'}),('coordinate_system','Coordinates',{'cartesian':'Cartesian','polar':'Polar when supported'}),('x_scale','X scale',{'linear':'Linear','log':'Logarithmic'})] %}
           <label>{{ label }}<select name="{{ key }}">{% for value, name in choices.items() %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></label>
         {% endfor %}
-        {% for key, label in [('show_legend','Legend'),('show_grid','Grid'),('log_y','Logarithmic Y axis')] %}
+        {% for key, label in [('show_legend','Legend or color scale' if route == '/single' else 'Legend'),('show_grid','Grid'),('log_y','Logarithmic Y axis')] %}
           <label>{{ label }}<input name="{{ key }}" type="checkbox" {% if defaults[key] %}checked{% endif %}></label>
         {% endfor %}
       </article>

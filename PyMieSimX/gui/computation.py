@@ -907,6 +907,8 @@ def build_figure(result: dict[str, Any] | None, x_axis: str | None, plot_setting
             figure.update_layout(polar={"angularaxis": {"direction": "counterclockwise", "rotation": 90}})
         else:
             figure = px.line(frame, **plot_kwargs)
+            if not extra_axes:
+                figure.update_traces(name=measure, showlegend=True)
 
     measure_unit = units.get(measure)
     xaxis_unit = locals().get("xaxis_unit", units.get(resolved_x_axis))
@@ -1052,11 +1054,20 @@ def apply_plot_settings(
             font={"size": max(10, int(settings["font_size"] * 0.78)), "color": "#f3f5f7" if is_dark else "#52616d"},
         )
     if any(trace.type == "surface" for trace in figure.data):
-        axis = dict(visible=settings.get("show_axes", False), showgrid=bool(settings["show_grid"]), zeroline=False)
+        axis = dict(
+            visible=settings.get("show_axes", False), showgrid=bool(settings["show_grid"]),
+            showbackground=False, showline=True, ticks="outside", zeroline=False,
+            tickfont={"size": max(9, round(settings["font_size"] * 0.75))},
+            title_font_size=settings["font_size"],
+        )
         figure.update_scenes(xaxis=axis, yaxis=axis, zaxis=axis)
         figure.update_layout(margin=dict(l=20, r=20, t=38, b=24))
     for trace in figure.data:
-        if trace.meta != SOURCE_META and getattr(trace, "line", None) is not None:
+        if trace.meta == SOURCE_META:
+            continue
+        if trace.type in {"surface", "heatmap"}:
+            trace.showscale = bool(settings["show_legend"])
+        elif getattr(trace, "line", None) is not None:
             trace.line.width = settings["line_width"]
 
     if figure.layout.polar is not None:

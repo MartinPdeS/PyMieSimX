@@ -236,6 +236,8 @@ function render() {
     field(parent, label, c[key], options, (value) =>
       edit((controls) => {
         controls[key] = value;
+        if (key === "single-representation" && value === "s1s2")
+          controls["single-projection"] = setup.plot_settings.coordinate_system === "polar" ? "polar_1d" : "2d";
       }, !!options),
     );
   form.replaceChildren();
@@ -442,32 +444,37 @@ function render() {
       bind(plot, "Projection", "single-projection", projections);
     } else {
       bind(plot, "Projection", "plot-experiment-projection", [
-        "cartesian",
-        "polar",
+        { value: "cartesian", label: "Cartesian" },
+        { value: "polar", label: "Polar (angular X only)" },
       ]);
     }
     const prefix = single ? "plot-single-" : "plot-experiment-";
+    const spatial = single && ["3d", "3d_radial"].includes(c["single-projection"]);
+    const curves = scan || c["single-representation"] === "s1s2";
     for (const [name, label, key] of [
       ["font-size", "Font size", "font_size"],
       ["line-width", "Line width", "line_width"],
       ["grid", "Grid", "show_grid"],
-      ["legend", "Legend", "show_legend"],
+      ["legend", curves ? "Legend" : "Color scale", "show_legend"],
       ...(single
         ? [
             ["axes", "Axes", "show_axes"],
-            ["source", "Source", "show_source"],
+            ["source", "Source overlay", "show_source"],
           ]
         : [
             ["x-scale", "X scale", "x_scale"],
             ["y-scale", "Log Y", "log_y"],
           ]),
     ]) {
+      if (!curves && name === "line-width") continue;
+      if (!spatial && (name === "axes" || name === "source")) continue;
+      if (!curves && !spatial && name === "grid") continue;
       const value =
         c[prefix + name] ??
         setup.plot_settings[key] ??
         schema.plot[key] ??
         false;
-      field(
+      const input = field(
         plot,
         label,
         value,
@@ -475,14 +482,21 @@ function render() {
         (next) =>
           edit(() => {
             c[prefix + name] = typeof value === "number" ? Number(next) : next;
-          }),
+          }, false),
       );
+      if (typeof value === "number") {
+        const font = key === "font_size";
+        Object.assign(input, {
+          type: "number", required: true,
+          min: font ? 8 : 0.5, max: font ? 32 : 8, step: font ? 1 : 0.5,
+        });
+      }
     }
   }
 }
 const plotOptions = { responsive: true, displaylogo: false, scrollZoom: true };
 async function run() {
-  if (busy || !setup) return;
+  if (busy || !setup || !form.reportValidity()) return;
   const start = revision;
   $("#theme").disabled = true;
   const payload = structuredClone(setup);
@@ -591,22 +605,26 @@ async function run() {
         $("#plot").style.height = payload.plot_settings.graph_height + "px";
         if (single) $("#optical-view").style.height = $("#plot").style.height;
       }
+      const fixedTheme = payload.plot_settings.template !== "match-theme";
+      const spatial = single && data.some((trace) => trace.type === "surface");
+      $("#plot").classList.toggle("fixed-theme", fixedTheme);
       delete layout.height;
       delete layout.width;
       Object.assign(layout, {
         autosize: true,
         title: { text: "" },
         margin: { l: 55, r: 30, b: 65, t: 42 },
-        paper_bgcolor: "transparent",
+        paper_bgcolor: fixedTheme && !spatial ? layout.plot_bgcolor : "transparent",
       });
       $("#title").textContent = single
         ? result.summary.Representation
         : payload.controls["measure-select"].join(" · ");
-      const spatial = single && data.some((trace) => trace.type === "surface");
       $("#plot").classList.toggle("spatial", spatial);
+      // The floor sits behind Plotly, so paint fixed backgrounds below both layers.
+      $("#plot").parentElement.style.setProperty("--scene-paper", spatial && fixedTheme ? layout.plot_bgcolor : "");
       if (spatial && scene) {
         Object.assign(layout.scene, {
-          camera: scene.sharedCamera(),
+          camera: scene.sharedCamera(layout.scene.xaxis.visible),
           bgcolor: "transparent",
           dragmode: "orbit",
         });
@@ -616,18 +634,18 @@ async function run() {
           ...data[0].colorbar,
           len: 0.72,
           thickness: 15,
-          tickfont: { size: 11 },
         };
       }
       await Plotly.react("plot", data, layout, plotOptions);
-      if (spatial) scene?.bindCamera();
+      if (single) scene?.syncPlot(spatial ? layout.scene.xaxis.showgrid : layout.xaxis.showgrid);
     }
     if (revision === start) {
       csv = result.csv;
       $("#csv").disabled = !csv;
-      status(
-        scan ? result.rows.toLocaleString() + " rows · Completed" : "Completed",
-      );
+      const fallback = scan && payload.controls["plot-experiment-projection"] === "polar"
+        && !result.figure.data.some((trace) => trace.type === "scatterpolar");
+      const summary = scan ? result.rows.toLocaleString() + " rows · Completed" : "Completed";
+      status(fallback ? summary + " · Polar needs an angular X axis. Showing Cartesian." : summary);
     }
   } catch (error) {
     status(error.message, true);
@@ -677,6 +695,7 @@ $("#theme").onclick = () => {
   localStorage.studioTheme = theme();
   render();
   for (const node of document.querySelectorAll("article .js-plotly-plot")) {
+    if (node.classList.contains("fixed-theme")) continue;
     const ink = style().font.color;
     Plotly.relayout(node, {
       "font.color": ink,

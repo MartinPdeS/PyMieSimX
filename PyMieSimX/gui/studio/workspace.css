@@ -227,12 +227,13 @@ body.single #plot.spatial {
   left: 0;
   pointer-events: none;
 }
-.analysis-floor:has(+ #plot.spatial) {
+.analysis-floor:not([hidden]):has(+ #plot.spatial) {
   display: block;
 }
 body.single #optical-view,
-.analysis-floor {
-  background: radial-gradient(ellipse at 50% 40%, var(--paper), var(--bg));
+.analysis-floor,
+.analysis-floor[hidden] + #plot.spatial {
+  background: var(--scene-paper, radial-gradient(ellipse at 50% 40%, var(--paper), var(--bg)));
 }
 .orientation {
   position: absolute;
