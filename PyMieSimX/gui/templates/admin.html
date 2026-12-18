@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block head %}
+<script defer src="/studio/plotly.js"></script>
+<script type="module" src="/studio/static/activity.js"></script>
+{% endblock %}
+{% block content %}
+<header>
+  <h1>Administration</h1>
+  <span id="updated" role="status"></span>
+  <button id="pause">Pause updates</button><button id="refresh">Refresh</button>
+  <form method="post" action="/admin/logout"><button>Sign out</button></form>
+</header>
+<main class="library">
+  <h2>Server totals</h2>
+  <div class="stats">{% for name in ['Home visits','Parameter scans','Single scatterer runs'] %}<div>{{ name }}<strong class="total"></strong></div>{% endfor %}</div>
+  <div class="bar"><strong>Traffic overview</strong><select id="period" aria-label="Period">
+    <option value="all">All retained visits</option><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option>
+  </select></div>
+  <p id="scope"></p>
+  <div class="stats">{% for name in ['Views','Distinct IPs','Views today','Distinct IPs today'] %}<div>{{ name }}<strong class="count"></strong></div>{% endfor %}</div>
+  <div class="cards"><article><h3>Page views over time</h3><div id="traffic"></div></article><article><h3>Most visited pages</h3><div id="pages"></div></article></div>
+  <p>Periods use UTC calendar days. Distinct IPs exclude missing addresses and may represent multiple people.</p>
+  <article>
+    <div class="bar">
+      <strong>Visit log</strong><input type="search" id="search" aria-label="Search visits" placeholder="Location, page or network">
+      <label><input id="addresses" type="checkbox">Show IPs</label><button id="clear">Clear</button>
+    </div>
+    <div class="scroll"><table><thead><tr id="columns"></tr></thead><tbody></tbody></table></div>
+    <div class="bar"><strong id="count"></strong><button id="previous">Previous</button><button id="next">Next</button></div>
+  </article>
+  <dialog><h2>Visit details</h2><dl></dl><form method="dialog"><button>Close</button></form></dialog>
+</main>
+{% endblock %}

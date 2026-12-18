@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<header><h1>{{ metadata.title.split(' |')[0].split(' — ')[0] }}</h1></header>
+<div class="topics" role="navigation" aria-label="Resource topics">
+  {% for route, label in [
+      ('/documentation', 'Getting started'),
+      ('/documentation/field-syntax', 'Field syntax'),
+      ('/documentation/sellmeier', 'Material models'),
+      ('/documentation/install-local', 'Install locally'),
+      ('/citation', 'Citation'),
+      (tutorials, 'Interactive tutorials ↗')] %}
+    <a href="{{ route }}" {% if path == route %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</div>
+<main class="library reference">
+  <article>
+  {% if path == '/documentation' %}
+    <h2>Quick start</h2>
+    <p>Choose an <a href="/examples">example</a> or open a workspace. Studio runs its initial setup automatically. Edit the inputs, then click Run or press Ctrl+Enter (⌘+Enter on macOS).</p>
+    <h3><a href="/single">Single scatterer</a></h3>
+    <p>Choose a plane wave or Gaussian source and a sphere, core–shell particle or infinite cylinder. Use one value per input. Choose S1 / S2, Stokes, the scattering phase function, far fields or near fields. Rotate either 3D view to inspect both from the same angle. The illumination diagram is schematic.</p>
+    <h3><a href="/experiment">Parameter scan</a></h3>
+    <p>Enter a range or list in one or more fields. Use Add measure to compare scattering, absorption and extinction. Select the horizontal axis and run the scan. Studio combines every input choice with every other one. Start with a small sample count.</p>
+    <h3><a href="/population">Ensemble optics</a></h3>
+    <p>Set the diameter distribution and number concentration or volume fraction. Compare number fractions with the optical contribution of each diameter. This independent-scattering model excludes host absorption.</p>
+    <h3>Save and reproduce</h3>
+    <p>Save JSON captures the inputs and plot settings. Open JSON in the same workspace to recalculate. Copy link shares a setup. Python exports the current form as an editable script. CSV exports the completed result.</p>
+    <div class="links"><a href="{{ theory }}">Scattering theory</a><a href="https://martinpdes.github.io/PyMieSimX/docs/latest/">Python documentation</a></div>
+  {% elif path.endswith('field-syntax') %}
+    <h2>Field syntax</h2>
+    <p>Use the unit printed beside each input. Wavelengths and diameters use nanometers. Angles use degrees.</p>
+    <dl>{% for label, value in [('600','One value'),('600,800,1000','Three discrete values'),('0:1:100','100 equally spaced values including both endpoints'),('lin:0:1:100','Explicit linear spacing'),('log:1:1000:100','100 logarithmically spaced values'),('LP01,HG11','A list of spatial modes')] %}<dt><code>{{ label }}</code></dt><dd>{{ value }}</dd>{% endfor %}</dl>
+    <h2>Optical vocabulary</h2>
+    <p>The source illuminates the scatterer. A Gaussian source sets the peak irradiance using power and numerical aperture. A plane wave uses field amplitude. Enter the absolute particle index as n or n+ik. The medium is the surrounding material.</p>
+    <p>Efficiencies Q normalize cross sections C by projected area. Scattering redirects light, absorption removes it, and extinction combines both. The anisotropy factor g describes the mean cosine of the scattering angle.</p>
+    <h2>Detector definitions</h2>
+    <dl><dt>Photodiode</dt><dd>Integrates the collected power over the acceptance cone.</dd>
+    <dt>Coherent mode</dt><dd>Projects the collected field onto a selected mode such as LP01 or HG11, preserving phase information.</dd>
+    <dt>No detector</dt><dd>Computes source and particle measures. Choose a detector to enable coupling.</dd></dl>
+  {% elif path.endswith('sellmeier') %}
+    <h2>Sellmeier dispersion and tabulated materials</h2>
+    <p>Open Materials to compare n and k from PyOptik and apply a supported dataset. Stay within its published wavelength interval. Tabulated datasets can include a nonzero extinction coefficient.</p>
+    <p>For the three-term Sellmeier model, n² = 1 + Σ Bᵢ λ² / (λ² − Cᵢ). Use wavelength in µm for Cᵢ in µm². Other formulas use their own coefficients.</p>
+    <div class="scroll"><table><thead><tr>{% for key in ['Material','Formula','B₁','B₂','B₃','C₁ (µm²)','C₂ (µm²)','C₃ (µm²)','Parameters'] %}<th>{{ key }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in materials %}<tr>{% for key in ['material','formula','B1','B2','B3','C1_um2','C2_um2','C3_um2','parameters'] %}<td>{{ row.get(key,'—') }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+  {% elif path.endswith('install-local') %}
+    <h2>Run Studio locally</h2>
+    <p>Use a Python 3.11 or newer environment. The first material catalog download needs an internet connection.</p>
+    <pre>python -m pip install PyMieSimX
+python -m PyOptik setup --no-progress
+pymiesimx --host 127.0.0.1</pre>
+    <p>Open <code>http://127.0.0.1:8050</code> in a browser. Use <code>--port</code> to choose a different port or <code>--no-browser</code> to suppress automatic opening.</p>
+    <div class="links">{% for platform in ['Windows','macOS','Linux'] %}<a href="/download/latest/{{ platform|lower }}">Download {{ platform }}</a>{% endfor %}<a href="https://github.com/MartinPdeS/PyMieSimX/releases">All releases</a></div>
+  {% else %}
+    <h2>PyMieSim</h2>
+    <p>Martin Poinsinet de Sivry-Houle, Nicolas Godbout and Caroline Boudoux. PyMieSim, an open-source library for fast and flexible far-field Mie scattering simulations. <em>Optics Continuum</em> 2, 520–534 (2023).</p>
+    <div class="links"><a href="{{ paper }}">DOI 10.1364/OPTCON.473102</a><a href="{{ article }}">Read the article</a></div>
+    <h3>BibTeX</h3><pre>{{ bibtex }}</pre>
+  {% endif %}
+  </article>
+</main>
+{% endblock %}

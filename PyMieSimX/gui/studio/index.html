@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scattering Studio · PyMieSimX</title>
+    <link rel="icon" href="/assets/pymiesim-favicon.svg?v=4" />
+    <link rel="stylesheet" href="/studio/static/style.css" />
+    <link rel="stylesheet" href="/studio/static/banners.css" />
+    <script type="module" src="/studio/static/studio.js"></script>
+  </head>
+  <body class="teaching">
+    <header>
+      <h1>Sphere explorer</h1>
+      <button id="pin" disabled>Compare</button>
+      <button id="reset">↺ &nbsp; Reset</button>
+      <button id="export" disabled>↓ &nbsp; Export CSV</button>
+    </header>
+    <main>
+      <aside>
+        <form id="parameters">
+          <div class="presets">
+            <label for="preset">Experiment</label>
+            <select id="preset">
+              <option value="900">900 nm · Dielectric</option>
+              <option value="150">150 nm · Small sphere</option>
+              <option value="1200">1.2 µm · Large sphere</option>
+              <option value="custom" disabled>Custom sphere</option>
+            </select>
+          </div>
+          <section>
+            <h2>
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M2 6h19M2 12h19M2 18h19M17 2l4 4-4 4m0 4 4 4-4 4"
+                /></svg
+              >Plane wave
+            </h2>
+            <p>Unpolarized · Air (n = 1)</p>
+            <label for="wave"
+              >Wavelength<span class="value"
+                ><input
+                  aria-label="Wavelength in nm"
+                  type="number"
+                  required
+                  id="wave"
+                  title="400 to 800 nm in 4 nm steps"
+                  min="400"
+                  max="800"
+                  value="560"
+                  step="4"
+                />nm</span
+              ></label
+            >
+            <p>400–800 nm · 4 nm steps</p>
+          </section>
+          <section>
+            <h2>
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <ellipse
+                  cx="12"
+                  cy="12"
+                  rx="5"
+                  ry="10"
+                  transform="rotate(35 12 12)"
+                /></svg
+              >Sphere
+            </h2>
+            <label for="diameter"
+              >Diameter<span class="value"
+                ><input
+                  aria-label="Diameter in nm"
+                  type="number"
+                  required
+                  id="diameter"
+                  min="100"
+                  max="1500"
+                  value="900"
+                  step="1"
+                />nm</span
+              ></label
+            >
+            <label for="index"
+              >Refractive index<span class="value"
+                ><input
+                  aria-label="Refractive index"
+                  type="number"
+                  required
+                  id="index"
+                  min="1.05"
+                  max="2.5"
+                  value="1.59"
+                  step="0.01" /></span
+            ></label>
+            <p>Lossless · Constant index</p>
+          </section>
+          <section>
+            <h2>
+              <svg viewBox="0 0 24 24"><path d="M3 12 19 3v18zM22 5v14" /></svg
+              >Detector
+            </h2>
+            <label for="angle"
+              >Polar angle<span class="value"
+                ><input
+                  aria-label="Detector angle in degrees"
+                  type="number"
+                  required
+                  id="angle"
+                  min="0"
+                  max="180"
+                  value="48"
+                  step="1"
+                />°</span
+              ></label
+            >
+            <label for="na"
+              >Numerical aperture<span class="value"
+                ><input
+                  aria-label="Numerical aperture"
+                  type="number"
+                  required
+                  id="na"
+                  min=".05"
+                  max="1"
+                  value="0.32"
+                  step="0.01" /></span
+            ></label>
+            <div class="collection">
+              Collected fraction<strong id="fraction">—</strong>
+            </div>
+          </section>
+        </form>
+      </aside>
+      <article>
+        <div class="scene">
+          <canvas
+            id="view"
+            aria-label="Rotatable scattering surface with detector aperture"
+          ></canvas>
+          <div class="title">
+            Far field <small id="status" role="status">Computing…</small>
+          </div>
+          <button id="camera" title="Reset camera">Reset view</button>
+          <div class="legend"><i></i> Relative intensity <b></b> Detector</div>
+          <div class="hint">Drag to rotate</div>
+        </div>
+        <div class="sweep">
+          <div class="row">
+            <h2>Wavelength sweep</h2>
+            <span id="selected"></span>
+          </div>
+          <p>Scattering efficiency (Qsca) <span id="reference"></span></p>
+          <canvas
+            id="plot"
+            aria-label="Select a wavelength on the scattering efficiency curve"
+          ></canvas>
+          <div class="axis">Wavelength (nm)</div>
+        </div>
+      </article>
+    </main>
+    <footer>
+      PyMieSim &nbsp; / &nbsp; 101 wavelengths · 4 nm spacing &nbsp; / &nbsp;
+      Surface radius uses the fourth root of relative intensity. Collection
+      assumes an ideal circular aperture.
+    </footer>
+  </body>
+</html>

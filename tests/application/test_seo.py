@@ -4,8 +4,8 @@ from html.parser import HTMLParser
 import json
 import xml.etree.ElementTree as ET
 import pytest
-from PyMieSimX.gui.interface import create_dash_app
-from PyMieSimX.gui.seo import PAGE_METADATA
+from PyMieSimX.gui.interface import create_studio_app
+from PyMieSimX.gui.metadata import PAGE_METADATA
 
 
 class HeadParser(HTMLParser):
@@ -38,7 +38,7 @@ class HeadParser(HTMLParser):
 
 @pytest.fixture(scope="module")
 def client():
-    return create_dash_app().server.test_client()
+    return create_studio_app().test_client()
 
 
 @pytest.mark.parametrize("path", PAGE_METADATA)
@@ -81,7 +81,7 @@ def test_crawler_endpoints(client):
 
 
 def test_preview_and_structured_data(client):
-    """Check the initial HTML before Dash mounts."""
+    """Check the initial HTML before Studio loads."""
     head = client.get("/?simulation=private-input").text.split("</head>")[0]
     assert "private-input" not in head
     assert 'property="og:image"' in head

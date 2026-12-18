@@ -5,14 +5,7 @@ from PyMieSimX.gui.components import Card
 from PyMieSimX.gui.defaults import DEFAULT_WORKSPACE_SETTINGS
 
 
-def projection_options(*, representation: str) -> list[dict[str, str]]:
-    """Return the projections available for the selected representation."""
-    if representation == "s1s2":
-        return [{"label": "2D plot", "value": "2d"}, {"label": "Polar 1D", "value": "polar_1d"}]
-    options = [{"label": "2D heatmap", "value": "2d"}]
-    if representation in {"stokes", "stokes_q", "stokes_u", "stokes_v", "spf", "farfields"}:
-        options.extend([{"label": "3D sphere", "value": "3d"}, {"label": "3D radial surface", "value": "3d_radial"}])
-    return options
+from PyMieSimX.gui.schemas import projection_options
 
 
 def build_representation_section(*, representation: str | None = None, projection: str | None = None):

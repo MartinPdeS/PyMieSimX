@@ -1,7 +1,7 @@
 Python API
 ==========
 
-The top-level API is independent of the Dash server and is useful in scripts,
+The top-level API is independent of the Studio server and is useful in scripts,
 notebooks, and automated workflows.
 
 .. autosummary::

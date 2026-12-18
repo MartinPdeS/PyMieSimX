@@ -79,6 +79,8 @@ def compute_population_optics(*, wavelength_nm=650, material="1.5+0.01j", medium
 
     Diameters and vacuum wavelength are in nm. Number concentration is particles/mL;
     volume concentration is a fraction from 0 to 1. Cross sections are per particle.
+    The distribution includes number-weighted scattering and absorption cross
+    sections per size bin in nm², ordered by diameter.
     Gaussian distributions are truncated and renormalized within the supplied bounds.
     Undefined albedo and anisotropy are returned as None. Host absorption is excluded.
     """
@@ -133,9 +135,15 @@ def compute_population_optics(*, wavelength_nm=650, material="1.5+0.01j", medium
         g = float(np.asarray(setup.average_size_distribution(particles, "g").as_numpy()).item())
         if not np.isfinite(g):
             raise ValueError("The solver returned nonfinite anisotropy.")
-    q_number = np.asarray(setup.run("Qsca", "Qabs", "Qext").as_numpy()).reshape(3, -1) @ weights
+    efficiencies = np.asarray(setup.run("Qsca", "Qabs", "Qext").as_numpy()).reshape(3, -1)
+    q_number = efficiencies @ weights
+    # Each bin contributes its number fraction times the particle cross section in nm².
+    contributions = np.maximum(efficiencies[:2], 0) * (weights * (np.pi / 4) * (diameters * 1e9) ** 2)
+    if values["Cabs"] == 0:
+        contributions[1] = 0
     if matched:
         q_number[:] = 0
+        contributions[:] = 0
     if not np.all(np.isfinite(q_number)):
         raise ValueError("The solver returned nonfinite averaged efficiencies.")
     rows = []
@@ -160,7 +168,8 @@ def compute_population_optics(*, wavelength_nm=650, material="1.5+0.01j", medium
     add("mean_diameter", float(weights @ diameters) * 1e9, "nm", "Number-averaged diameter")
     return {
         "results": rows,
-        "distribution": {"diameters_nm": (diameters * 1e9).tolist(), "number_fractions": weights.tolist()},
+        "distribution": {"diameters_nm": (diameters * 1e9).tolist(), "number_fractions": weights.tolist(),
+                         "scattering_nm2": contributions[0].tolist(), "absorption_nm2": contributions[1].tolist()},
         "inputs": {"wavelength_nm": wavelength, "material": str(material), "medium": str(medium),
                    "distribution": distribution, "diameter_nm": serialize_value(diameter_nm), "width": serialize_value(width),
                    "minimum_nm": serialize_value(minimum_nm), "maximum_nm": serialize_value(maximum_nm), "sampling": serialize_value(sampling),

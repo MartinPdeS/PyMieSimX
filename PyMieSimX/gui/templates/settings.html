@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block head %}<script type="module" src="/studio/static/settings.js"></script>{% endblock %}
+{% block content %}
+<header><h1>Settings</h1></header>
+<main class="library">
+  <h2>Plot defaults</h2>
+  <p>These preferences stay in this browser. Shared links and saved setups keep their own settings.</p>
+  <form id="preferences">
+    <div class="cards">
+    {% for route in ['/single','/experiment'] %}
+      <article data-route="{{ route }}">
+        <h2>{{ workspaces[route] }}</h2>
+        {% for key, label, low, high, step in [('font_size','Font size',8,32,1),('line_width','Line width',0.5,8,0.5),('graph_height','Plot height (px)',300,1400,10)] %}
+          <label>{{ label }}<input required type="number" name="{{ key }}" value="{{ defaults[key] }}" min="{{ low }}" max="{{ high }}" step="{{ step }}"></label>
+        {% endfor %}
+        {% for key, label, choices in [('template','Plot theme',{'match-theme':'Match application','plotly_white':'Light','plotly_dark':'Dark'}),('coordinate_system','Coordinates',{'cartesian':'Cartesian','polar':'Polar when supported'}),('x_scale','X scale',{'linear':'Linear','log':'Logarithmic'})] %}
+          <label>{{ label }}<select name="{{ key }}">{% for value, name in choices.items() %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></label>
+        {% endfor %}
+        {% for key, label in [('show_legend','Legend'),('show_grid','Grid'),('log_y','Logarithmic Y axis')] %}
+          <label>{{ label }}<input name="{{ key }}" type="checkbox" {% if defaults[key] %}checked{% endif %}></label>
+        {% endfor %}
+      </article>
+    {% endfor %}
+    </div>
+    <div class="bar"><button id="run">Save defaults</button><button type="reset">Reset</button><span role="status"></span></div>
+  </form>
+</main>
+{% endblock %}

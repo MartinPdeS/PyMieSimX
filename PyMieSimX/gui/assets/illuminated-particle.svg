@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 88">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#4deeff" stop-opacity=".85"/><stop offset="1" stop-color="#108aff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glass" cx=".27" cy=".35" r=".75"><stop stop-color="white"/><stop offset=".18" stop-color="#68efff"/><stop offset=".52" stop-color="#199bff"/><stop offset=".89" stop-color="#123b99"/><stop offset="1" stop-color="#45cfff"/></radialGradient>
+    <path id="rays" d="M0 19L311 40L640 -38M0 27L311 41L640 -5M0 35L311 43L640 23M0 44H640"/>
+  </defs>
+  <ellipse cx="306" cy="44" rx="240" ry="38" fill="url(#glow)"/>
+  <g stroke="#aceeff" fill="none" opacity=".8"><use href="#rays"/><use href="#rays" transform="translate(0 88) scale(1 -1)"/>
+    <path d="M378 -10Q417 44 378 98M403 -10Q437 44 403 98M429 -10Q457 44 429 98M454 -10Q478 44 454 98" opacity=".5"/>
+  </g>
+  <circle cx="320" cy="44" r="30" fill="url(#glass)" stroke="#92efff"/>
+  <ellipse cx="293" cy="44" rx="52" ry="6" fill="url(#glow)"/>
+</svg>

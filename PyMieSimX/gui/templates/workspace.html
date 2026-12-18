@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block head %}
+<script defer src="/studio/plotly.js"></script>
+<script type="module" src="/studio/static/workspace.js"></script>
+{% endblock %}
+{% block content %}
+    <header>
+      <h1>{{ workspaces[path] }}</h1>
+      <button id="open">Open JSON</button
+      ><input id="file" type="file" accept=".json" hidden />
+      <button id="save">Save JSON</button><button id="link">Copy link</button>
+    </header>
+    <main>
+      <aside>
+        <div class="bar">
+          <strong>Setup</strong><button id="undo" title="Undo">↶</button
+          ><button id="redo" title="Redo">↷</button
+          ><button id="reset">Reset</button>
+        </div>
+        <form id="inputs"></form>
+      </aside>
+      <section>
+        <div class="bar actions">
+          <button id="toggle" title="Toggle setup panel">☰</button
+          ><span id="status" role="status">Loading models…</span>
+          <button id="materials">Materials</button
+          ><button id="python">Python ↓</button
+          ><button id="csv" disabled>CSV ↓</button>
+          <button id="cancel" hidden>Cancel</button
+          ><button id="run" disabled>▶ &nbsp; Run</button>
+        </div>
+        <div
+          id="measures"
+          class="bar"
+          role="group"
+          aria-label="Scan measures"
+          hidden
+        >
+          <strong>Measures</strong>
+          <div id="selected-measures"></div>
+          <button id="add-measure" aria-haspopup="dialog">+ Add measure</button>
+        </div>
+        <div id="charts">
+          <article id="setup">
+            <div class="bar">
+              <strong id="setup-title">Optical setup</strong
+              ><button id="camera">Reset view</button>
+            </div>
+            <div id="optical-view"></div>
+            <footer id="scale"></footer>
+          </article>
+          <article>
+            <div class="bar">
+              <strong id="title">Analysis</strong
+              ><button id="expand">Expand</button>
+            </div>
+            <div id="plot"></div>
+          </article>
+        </div>
+        <div id="results"></div>
+        {% if path != "/single" %}
+        <p class="workspace-guide">{{ metadata.description }} <a href="/documentation/field-syntax">Input syntax</a></p>
+        {% endif %}
+      </section>
+    </main>
+    <dialog>
+      <div class="bar">
+        <strong>Optical materials</strong><button id="close">Close ×</button>
+      </div>
+      <div id="selectors"></div>
+      <div id="probe" role="status"></div>
+      <div id="spectrum"></div>
+      <div class="bar">
+        Apply first material to
+        <select id="target" aria-label="Destination"></select
+        ><button id="apply">Apply</button>
+      </div>
+    </dialog>
+    <dialog id="measure-picker" aria-labelledby="measure-heading">
+      <h2 id="measure-heading">Choose measures</h2>
+      <input
+        id="measure-search"
+        type="search"
+        aria-label="Search measures"
+        placeholder="Search by name or symbol"
+      />
+      <div id="measure-list"></div>
+      <p id="no-measures" hidden>
+        No matches. Try a name like scattering or a symbol like Qsca.
+      </p>
+      <div class="bar">
+        <span id="measure-count" role="status"></span>
+        <button id="cancel-measures">Cancel</button>
+        <button id="apply-measures">Apply</button>
+      </div>
+    </dialog>
+{% endblock %}

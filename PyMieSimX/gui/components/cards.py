@@ -6,9 +6,28 @@ from collections.abc import Sequence
 from dash import html
 
 
-def workspace_header(title: str):
+def workspace_header(title: str, *, materials: bool = False):
     """Build the heading shared by simulation workspaces."""
-    return html.H1(title, className="workspace-header")
+    return html.Div(className="workspace-banner", children=[
+        html.H1(title, className="workspace-header"),
+        html.Div(className="edit-tools", role="group", **{"aria-label": "Workspace tools"}, children=[
+            *([html.Button("Materials", id="browse-materials", n_clicks=0, title="Compare optical constants and apply a material")] if materials else []),
+            html.Button("↶", id="undo-field", disabled=True, title="Undo field edit (Ctrl or ⌘ + Z)", **{"aria-label": "Undo field edit"}),
+            html.Button("↷", id="redo-field", disabled=True, title="Redo field edit (Ctrl or ⌘ + Shift + Z)", **{"aria-label": "Redo field edit"}),
+            html.Button("?", id="keyboard-help", title="Keyboard shortcuts", **{"aria-label": "Keyboard shortcuts"}),
+        ]),
+        html.Dialog(id="shortcuts", children=[
+            html.H2("Keyboard shortcuts"),
+            html.P("Use Ctrl on Windows and Linux or ⌘ on macOS."),
+            html.Dl([item for label, keys in (
+                ("Run simulation", "Ctrl + Enter"), ("Undo field edit", "Ctrl + Z"),
+                ("Redo field edit", "Ctrl + Shift + Z"), ("Toggle sidebar", "Ctrl + B"),
+                ("Resize focused divider", "←  →"), ("Close shortcuts", "Esc"),
+            ) for item in (html.Dt(label), html.Dd(html.Kbd(keys)))]),
+            html.P("History covers text and number fields on this page. While typing, undo and redo edit the text."),
+            html.Button("Close", id="close-shortcuts"),
+        ]),
+    ])
 
 
 class Card:

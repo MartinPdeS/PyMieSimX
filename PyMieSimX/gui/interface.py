@@ -1,4 +1,4 @@
-"""Dash application construction and backwards-compatible launcher."""
+"""Studio server and optional Dash embedding factory."""
 
 import json
 import logging
@@ -7,15 +7,14 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 import webbrowser
 
-from dash import Dash
 from flask import Flask, redirect, request
 
-from PyMieSimX.gui.admin import admin_login, has_admin_session
-from PyMieSimX.gui.callbacks import register_callbacks
-from PyMieSimX.gui.layout import create_layout
+from PyMieSimX.gui.admin import admin_login, admin_logout, has_admin_session
 from PyMieSimX.gui.material_catalog import ensure_material_catalog
-from PyMieSimX.gui.services import available_measures
-from PyMieSimX.gui.seo import PAGE_METADATA, SearchDash, register_page_metadata
+from PyMieSimX.gui.studio_api import studio
+from PyMieSimX.gui.workspace_api import workspace
+from PyMieSimX.gui.metadata import PAGE_METADATA, register_crawlers
+from PyMieSimX.gui.site import site
 
 LOGGER = logging.getLogger(__name__)
 GITHUB_RELEASES_URL = "https://github.com/MartinPdeS/PyMieSimX/releases"
@@ -36,8 +35,40 @@ def _initialize_material_catalog() -> None:
         LOGGER.warning("Unable to initialize the PyOptik material catalog: %s", error)
 
 
-def create_dash_app() -> Dash:
+def create_studio_app() -> Flask:
+    """Create the standalone Studio application.
+
+    Returns
+    -------
+    flask.Flask
+        Public pages, optical simulations, downloads and protected administration.
+    """
+    application = Flask(__name__, static_folder="assets", static_url_path="/assets")
+    application.register_blueprint(studio)
+    application.register_blueprint(workspace)
+    application.register_blueprint(site)
+    application.add_url_rule("/admin/login", view_func=admin_login, methods=["GET", "POST"])
+    application.add_url_rule("/admin/logout", view_func=admin_logout, methods=["POST"])
+    _register_latest_download_route(application)
+    register_crawlers(application)
+
+    @application.errorhandler(404)
+    def missing_page(error):
+        """Keep unknown URLs out of search indexes."""
+        return ('<!doctype html><html lang="en"><head><title>Page not found</title>'
+                '<meta name="robots" content="noindex"></head><body><h1>Page not found</h1>'
+                '<a href="/">Return to Studio</a></body></html>'), 404
+
+    return application
+
+
+def create_dash_app():
     """Create and configure the experiment dashboard Dash application."""
+    from PyMieSimX.gui.callbacks import register_callbacks
+    from PyMieSimX.gui.layout import create_layout
+    from PyMieSimX.gui.services import available_measures
+    from PyMieSimX.gui.seo import SearchDash, register_page_metadata
+
     application = SearchDash(
         __name__,
         title=PAGE_METADATA["/"]["title"],
@@ -50,7 +81,10 @@ def create_dash_app() -> Dash:
         '<link rel="icon" type="image/svg+xml" href="/assets/pymiesim-favicon.svg?v=3">'
         '<link rel="shortcut icon" type="image/svg+xml" href="/assets/pymiesim-favicon.svg?v=3">',
     )
+    application.server.register_blueprint(studio)
+    application.server.register_blueprint(workspace)
     application.server.add_url_rule("/admin/login", view_func=admin_login, methods=["GET", "POST"])
+    application.server.add_url_rule("/admin/logout", view_func=admin_logout, methods=["POST"])
 
     @application.server.get("/admin", strict_slashes=False)
     def admin_entry():
@@ -59,7 +93,9 @@ def create_dash_app() -> Dash:
             return redirect("/admin/login")
         if request.query_string or request.path.endswith("/"):
             return redirect("/admin")
-        return application.index()
+        page = application.server.make_response(application.index())
+        page.headers["Cache-Control"] = "no-store"
+        return page
 
     _register_latest_download_route(application.server)
     initial_measures = available_measures("SphereSet", "PhotodiodeSet")
@@ -100,7 +136,7 @@ def _register_latest_download_route(server: Flask) -> None:
 
 
 class OpticalSetupGUI:
-    """Backward-compatible wrapper around the Dash application."""
+    """Launch the Studio web application."""
 
     def __init__(self) -> None:
         self.app = app
@@ -112,8 +148,7 @@ class OpticalSetupGUI:
 
 
 _initialize_material_catalog()
-app = create_dash_app()
-server = app.server
+server = app = create_studio_app()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ metadata.title }}</title>
+  <meta name="description" content="{{ metadata.description }}">
+  {% if canonical %}
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:title" content="{{ metadata.title }}">
+  <meta property="og:description" content="{{ metadata.description }}">
+  <meta property="og:image" content="{{ preview }}">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  {% else %}<meta name="robots" content="noindex">{% endif %}
+  {% if schema %}<script type="application/ld+json">{{ schema|tojson }}</script>{% endif %}
+  <link rel="icon" type="image/svg+xml" href="/assets/pymiesim-favicon.svg?v=4">
+  <link rel="apple-touch-icon" href="/assets/studio-180.png">
+  <link rel="manifest" href="/assets/studio.webmanifest">
+  <meta name="theme-color" content="#081d39">
+  <link rel="stylesheet" href="/studio/static/workspace.css">
+  <link rel="stylesheet" href="/studio/static/site.css">
+  <link rel="stylesheet" href="/studio/static/banners.css">
+  {% block head %}{% endblock %}
+  <script type="module" src="/studio/static/navigation.js"></script>
+</head>
+{% set section = path[1:] if path in workspaces else 'resource' %}
+{% set guided = path in calculators or path == '/studio' %}
+{% set resources = path.startswith('/documentation') or path == '/citation' %}
+{% if guided %}
+  {% set section = 'resource teaching' %}
+{% elif resources %}
+  {% set section = 'resource documentation' %}
+{% endif %}
+<body class="{{ section }}">
+  <nav aria-label="Studio">
+    <a class="brand" href="/" aria-label="PyMieSimX Studio home"><span>PyMieSim<img src="/assets/studio-x.svg" width="20" height="20" alt="X"></span> <small>Studio</small></a>
+    {% for route, label in workspaces.items() %}
+    <a href="{{ route }}" {% if route == path %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    <a href="/studio" {% if guided %}class="active" aria-current="true"{% endif %}>Guided simulations</a>
+    <a href="/examples">Examples</a>
+    <a href="/documentation" {% if resources %}class="active" aria-current="true"{% endif %}>Resources</a>
+    <a href="/settings">Settings</a>
+    <button id="theme">Dark mode</button>
+  </nav>
+  {% block content %}{% endblock %}
+  <footer class="credits">PyMieSimX · <a href="mailto:martin.poinsinet.de.sivry@gmail.com">Martin Poinsinet de Sivry-Houle</a> · <a href="https://www.vesiclecenter.com/">Amsterdam Vesicle Center</a> · <a href="/citation">Cite PyMieSim</a></footer>
+</body>
+</html>

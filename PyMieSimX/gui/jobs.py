@@ -8,6 +8,7 @@ import logging
 from threading import Lock
 from uuid import uuid4
 
+from PyMieSimX.gui import usage_metrics
 from PyMieSimX.gui.models import ExperimentResult, JobSnapshot
 from PyMieSimX.gui.computation import PreparedExperiment, execute_experiment
 
@@ -39,7 +40,7 @@ class _Job:
 
 
 class ExperimentJobManager:
-    """Submit and inspect bounded experiment jobs without blocking Dash."""
+    """Submit and inspect bounded experiment jobs without blocking the HTTP request."""
 
     def __init__(self, *, max_workers: int = 1) -> None:
         self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="pymiesimx-worker")
@@ -113,6 +114,11 @@ class ExperimentJobManager:
             job.status = "succeeded"
             job.result = result
             job.finished_at = _now()
+        # Count a successful scan once, even when the client polls repeatedly or disconnects.
+        try:
+            usage_metrics.record_experiment_run()
+        except Exception:
+            LOGGER.exception("Failed to record PyMieSimX experiment-run metric.")
         LOGGER.info("Finished experiment job_id=%s rows=%d", job_id, result.get("row_count", 0))
 
     def _prune_locked(self, *, reserve_slot: bool = False) -> None:

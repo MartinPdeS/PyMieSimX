@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block head %}<script defer src="/assets/home-banner-motion.js"></script>{% endblock %}
+{% block content %}
+<header class="hero home-hero-main">
+  <img class="home-hero-art" src="/assets/home-angular-scattering.webp" alt="">
+  <canvas class="home-hero-surface" aria-hidden="true" data-mesh="/assets/home-angular-mesh.json"></canvas>
+  <div>
+  <span>PyMieSimX Studio</span>
+  <h1>Explore light scattering.</h1>
+  <p>Simulate individual particles, scan parameters and compare ensembles in your browser with PyMieSim.</p>
+  <div class="support-actions">
+    <a href="https://github.com/sponsors/MartinPdeS" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">♥</span> Support the developer</a>
+    <a href="https://github.com/MartinPdeS/PyMieSim" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">★</span> Star on GitHub</a>
+  </div>
+</div></header>
+<main class="library">
+  <div class="cards">
+  {% for route, description in [
+      ('/single','Inspect the optical setup, angular scattering, Stokes parameters and near fields.'),
+      ('/experiment','Sweep wavelength, size or refractive index and compare multiple measures.'),
+      ('/population','Explore size distributions, optical contributions and bulk coefficients.')] %}
+    <a class="tile" href="{{ route }}"><h2>{{ workspaces[route] }} →</h2><p>{{ description }}</p></a>
+  {% endfor %}
+  </div>
+  <section class="guides">
+    <h2>Guided simulations</h2>
+    <a href="/studio">Sphere explorer</a>
+    {% for route, page in calculators.items() %}
+      <a href="{{ route }}">{{ page.name }}</a>
+    {% endfor %}
+  </section>
+  <div class="links">
+    <a href="/documentation">Getting started</a><a href="/documentation/install-local">Install locally</a>
+    <a href="{{ theory }}">Scattering theory</a><a href="{{ paper }}">PyMieSim paper</a>
+    <a href="/examples">Browse examples</a>
+    {% if visits is number and visits == visits %}<span>{{ visits }} visits</span>{% endif %}
+  </div>
+</main>
+{% endblock %}

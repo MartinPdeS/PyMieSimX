@@ -65,8 +65,17 @@ window.dash_clientside = Object.assign({}, window.dash_clientside, {
             });
             // Field classes depend on the existing validation callbacks; this
             // also waits for dynamic fields and material-mode restoration.
-            if (!fieldClasses || fieldClasses.length < config.field_keys.length ||
-                !config.field_keys.every(key => Object.prototype.hasOwnProperty.call(actual, key))) {
+            let required = config.field_keys;
+            if (config.models && Object.keys(config.models).length) {
+                required = [];
+                for (const [selector, models] of Object.entries(config.models)) {
+                    const fields = models[actual[selector]];
+                    if (!fields) return [unchanged, unchanged];
+                    required.push(...fields);
+                }
+            }
+            if (!fieldClasses || fieldClasses.length < required.length ||
+                !required.every(key => actual[key] !== undefined)) {
                 return [unchanged, unchanged];
             }
             const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);

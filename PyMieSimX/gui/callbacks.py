@@ -4,10 +4,11 @@
 import logging
 from math import isfinite
 
-from dash import ALL, MATCH, Dash, Input, Output, State, ctx, dcc, no_update
+from dash import ALL, MATCH, Dash, Input, Output, State, ctx, dcc, html, no_update, set_props
 
+from PyMieSimX.gui.single_service import build_single_setup
 from PyMieSimX.gui.layout import THEME_DARK, THEME_LIGHT, build_page_with_footer, render_fields
-from PyMieSimX.gui.defaults import DEFAULT_APPLICATION_SETTINGS, DEFAULT_PARTICLE_PLOT_SETTINGS, DEFAULT_SWEEP_PLOT_SETTINGS
+from PyMieSimX.gui.defaults import DEFAULT_PARTICLE_PLOT_SETTINGS, DEFAULT_SWEEP_PLOT_SETTINGS
 from PyMieSimX.gui.calculators import CALCULATORS
 from PyMieSimX.gui.pages.calculators import build_calculator, register_calculators
 from PyMieSimX.gui.pages.documentation import build_documentation_page
@@ -21,6 +22,7 @@ from PyMieSimX.gui.pages.experiment import build_experiment_page
 from PyMieSimX.gui.pages.settings import build_settings_page
 from PyMieSimX.gui.pages.single import build_single_page
 from PyMieSimX.gui.pages.single.sections.representations import projection_options
+from PyMieSimX.gui.material_browser import register_material_browser
 from PyMieSimX.gui.pages.population import build_population_page, register_population_callbacks
 from PyMieSimX.gui.parsing import is_numeric_material_value, parse_numeric_expression
 from PyMieSimX.gui.population_service import parse_population_material
@@ -119,24 +121,31 @@ def _bench_details(source_values, scatterer_values, source_ids, scatterer_ids):
 def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
     """Register all dashboard callbacks."""
     register_population_callbacks(app)
+    register_material_browser(app)
     register_calculators(app)
     LOGGER.debug("Registering dashboard callbacks")
 
     @app.callback(
         Output("theme-link", "href"),
         Output("theme-store", "data"),
-        Output("settings-theme-mode", "value"),
         Output("sidebar-logo", "src"),
-        Input("settings-theme-mode", "value"),
+        Output("theme-label", "children"),
+        Input("theme-toggle", "n_clicks"),
+        Input("settings-theme-mode", "value", allow_optional=True),
         State("theme-store", "data"),
     )
-    def _sync_theme(settings_theme: str | None, stored_theme: dict | None):
-        theme_mode = settings_theme
-        if theme_mode not in {"light", "dark"}:
-            theme_mode = (stored_theme or {}).get("theme", DEFAULT_APPLICATION_SETTINGS["theme"])
-        mode = "light" if theme_mode == "light" else "dark"
-        logo = "/assets/pymiesim-logo.svg" if mode == "light" else "/assets/pymiesim-logo-dark.svg"
-        return (THEME_LIGHT if mode == "light" else THEME_DARK), {"theme": mode}, mode, logo
+    def _sync_theme(clicks, selection, stored):
+        """Apply the shared session theme even when Settings is unmounted."""
+        mode = (stored or {}).get("theme", "light")
+        if ctx.triggered_id == "theme-toggle" and clicks:
+            mode = "light" if mode == "dark" else "dark"
+            if selection is not None:
+                set_props("settings-theme-mode", {"value": mode})
+        elif selection in {"light", "dark"}:
+            mode = selection
+        if mode == "dark":
+            return THEME_DARK, {"theme": mode}, "/assets/pymiesim-logo-dark.svg", "Light mode"
+        return THEME_LIGHT, {"theme": "light"}, "/assets/pymiesim-logo.svg", "Dark mode"
 
     for tab_id, dropdown_id in (
         ("single-tab-source", "single-source-type"),
@@ -281,8 +290,7 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         plot_settings = shared_plot_settings(plot_settings, setup)
 
         def simulation_page(page):
-            from dash import html
-            restore_controls(page, setup)
+            restore_controls(page, setup, opening=route if not setup and not share_message else None)
             if share_message:
                 page.children.insert(0, html.Div(share_message, role="status", className="simulation-link-notice"))
             return build_page_with_footer(page)
@@ -332,6 +340,8 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         if route == "/settings":
             active["settings"] += " active"
             return build_page_with_footer(build_settings_page((theme_store or {}).get("theme", "light"), plot_settings or {})), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
+        if route.rstrip("/") == "/studio":
+            return html.Iframe(src="/studio/static/index.html", title="Sphere Explorer", id="sphere-explorer"), *active.values(), home_visits
         if route == "/single":
             active["single"] += " active"
             particle_settings = (plot_settings or {}).get("particle_explorer", {})
@@ -346,6 +356,16 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
             return simulation_page(build_experiment_page(default_measure_options, plot_settings or {}, setup)), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
         active["home"] += " active"
         return build_page_with_footer(build_home_page(home_visits=home_visits)), *(active[key] for key in ("home", "experiment", "single", "documentation", "settings", "examples", "population")), home_visits
+
+    @app.callback(
+        Output("admin-session-location", "href"),
+        Input("admin-session-check", "n_intervals"),
+        Input("admin-refresh-button", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def _check_admin_session(_intervals, _clicks):
+        """Leave the dashboard when access expires, even while updates are paused."""
+        return no_update if has_admin_session() else "/admin/login"
 
     @app.callback(
         Output("admin-home-page-visits", "children"),
@@ -368,17 +388,18 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
         Output("admin-unique-visitors-today", "children"),
         Output("admin-visits-over-time-graph", "figure"),
         Output("admin-page-breakdown-graph", "figure"),
-        Output("admin-recent-visits-table", "data"),
+        Output("admin-visit-snapshot", "data"),
         Input("admin-refresh-interval", "n_intervals"),
         Input("admin-refresh-button", "n_clicks"),
-        State("theme-store", "data"),
+        Input("theme-store", "data"),
+        Input("admin-period", "value"),
         prevent_initial_call=True,
     )
-    def _refresh_admin_activity(_n_intervals: int, _n_clicks: int, theme_store: dict | None):
+    def _refresh_admin_activity(_n_intervals: int, _n_clicks: int, theme_store: dict | None, period: str = "all"):
         """Refresh retained visit analytics for authenticated administrators."""
         if not has_admin_session():
             return (no_update,) * 7
-        return activity_values(theme=(theme_store or {}).get("theme", "light"))
+        return activity_values(theme=(theme_store or {}).get("theme", "light"), period=period)
 
     @app.callback(
         Output("admin-visit-details-content", "children"),
@@ -849,6 +870,96 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
     def _show_experiment_computing(run_disabled: bool):
         return "show" if run_disabled else "auto"
 
+    app.clientside_callback(
+        """
+        function(clicks) {
+            const paused = Boolean(clicks % 2);
+            return [paused, paused ? "Resume updates" : "Pause updates"];
+        }
+        """,
+        Output("admin-refresh-interval", "disabled"),
+        Output("admin-pause", "children"),
+        Input("admin-pause", "n_clicks"),
+    )
+
+    app.clientside_callback(
+        """
+        function(rows, search, visibility, figure, currentPage) {
+            const query = (search || "").trim().toLowerCase();
+            const showIPs = visibility.includes("visible");
+            const matches = rows.filter(row =>
+                [row.location, row.path, row.organization, row.visited_at, showIPs ? row.ip_address : ""]
+                    .some(value => value.toLowerCase().includes(query)));
+            const reset = dash_clientside.callback_context.triggered.some(item =>
+                ["admin-search.value", "admin-addresses.value"].includes(item.prop_id));
+            const page = reset ? 0 : Math.min(currentPage || 0, Math.max(0, Math.ceil(matches.length / 10) - 1));
+            return [matches, showIPs ? [] : ["ip_address"], page,
+                    matches.length + " of " + rows.length + " visits", figure.layout.meta.scope];
+        }
+        """,
+        Output("admin-recent-visits-table", "data"),
+        Output("admin-recent-visits-table", "hidden_columns"),
+        Output("admin-recent-visits-table", "page_current"),
+        Output("admin-log-count", "children"),
+        Output("admin-scope", "children"),
+        Input("admin-visit-snapshot", "data"),
+        Input("admin-search", "value"),
+        Input("admin-addresses", "value"),
+        Input("admin-visits-over-time-graph", "figure"),
+        State("admin-recent-visits-table", "page_current"),
+    )
+
+    app.clientside_callback(
+        "function() { return ''; }",
+        Output("admin-search", "value"),
+        Input("admin-clear", "n_clicks"),
+        prevent_initial_call=True,
+    )
+
+    app.clientside_callback(
+        """
+        function(setupClicks, resultClicks, current) {
+            const target = dash_clientside.callback_context.triggered_id;
+            const expanded = "analysis-grid " + target;
+            return current === expanded ? "analysis-grid" : expanded;
+        }
+        """,
+        Output("analysis-grid", "className"),
+        Input("expand-setup", "n_clicks"),
+        Input("expand-result", "n_clicks"),
+        State("analysis-grid", "className"),
+        prevent_initial_call=True,
+    )
+
+    @app.callback(
+        Output("system-preview", "children"),
+        Input("single-source-type", "value"),
+        Input({"kind": "field", "section": "single-source", "name": ALL}, "value"),
+        Input("single-scatterer-type", "value"),
+        Input({"kind": "field", "section": "single-scatterer", "name": ALL}, "value"),
+        State({"kind": "field", "section": "single-source", "name": ALL}, "id"),
+        State({"kind": "field", "section": "single-scatterer", "name": ALL}, "id"),
+    )
+    def _preview_system(source_type, source_values, scatterer_type, scatterer_values, source_ids, scatterer_ids):
+        """Draw the current optical setup independently of the last analysis run."""
+        source = _pair_ids_with_values(source_ids, source_values)
+        scatterer = _pair_ids_with_values(scatterer_ids, scatterer_values)
+        if not source or not scatterer:
+            return no_update
+        try:
+            setup = build_single_setup(
+                source_type=source_type, source_values=source,
+                scatterer_type=scatterer_type, scatterer_values=scatterer,
+            )
+            figure = setup.plot_system(show=False)
+        except (ValueError, TypeError, KeyError, RuntimeError) as error:
+            return html.Div(f"Check setup inputs. {error}", className="preview-error", role="status")
+        figure.update_layout(
+            width=None, height=None, autosize=True, uirevision="system", font_color="#193551",
+            scene_camera={"eye": {"x": 0.38, "y": -1.16, "z": 0.3}, "up": {"x": 0.2, "y": 0, "z": 1}},
+        )
+        return dcc.Graph(id="system-graph", figure=figure, responsive=True, config={"displaylogo": False, "displayModeBar": True})
+
     @app.callback(
         Output("single-representation", "options"),
         Output("single-representation", "value"),
@@ -972,7 +1083,7 @@ def register_callbacks(app: Dash, default_measure_options: list[str]) -> None:
             if (!result) return emptyFigure;
             const figure = result.figure;
             const width = document.getElementById("single-graph")?.clientWidth || window.innerWidth;
-            if (width >= 640 || figure.data[0]?.type !== "surface") return figure;
+            if (width >= 820 || figure.data[0]?.type !== "surface") return figure;
 
             // Limit changes to display properties. Keep the saved arrays intact for CSV export.
             const [surface, ...overlays] = figure.data;

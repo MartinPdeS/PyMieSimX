@@ -14,7 +14,7 @@ THEME_LIGHT = "https://cdn.jsdelivr.net/npm/bootswatch@5.3.6/dist/flatly/bootstr
 THEME_DARK = "https://cdn.jsdelivr.net/npm/bootswatch@5.3.6/dist/slate/bootstrap.min.css"
 
 PLOT_CONFIG = {
-    "displayModeBar": "always",
+    "displayModeBar": True,
     "displaylogo": False,
     "scrollZoom": False,
     "doubleClick": "reset+autosize",
@@ -29,6 +29,8 @@ CUSTOM_SIMULATIONS = {
 }
 
 SIDEBAR_ICONS = {
+    "/studio/single": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 14l2-5 2 5"/>',
+    "/studio": '<circle cx="12" cy="12" r="8"/><path d="M3 16c-6-5 15-14 19-9 4 5-18 14-20 8"/>',
     "/": '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',
     "/single": '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="4" ry="10"/>',
     "/experiment": '<path d="M4 20V4m0 16h16M7 16l4-5 3 2 5-7"/><circle cx="19" cy="6" r="1"/>',
@@ -339,19 +341,24 @@ def _build_sidebar():
                         href="/",
                         refresh=False,
                         className="sidebar-logo-link",
+                        title="PyMieSimX home",
                     ),
+                    html.Button(id="nav-toggle", title="Collapse navigation (Ctrl or ⌘ + B)",
+                                **{"aria-label": "Toggle navigation labels", "aria-expanded": "true"}),
                 ],
             ),
             html.Nav(
                 className="sidebar-nav",
                 children=[
                     _sidebar_link("Home", "/"),
+                    _sidebar_link("Open Studio", "/studio/single"),
                     _sidebar_group(
                         label="Simulations",
                         links=[_sidebar_link(label, path) for path, label in CUSTOM_SIMULATIONS.items()],
                     ),
                     html.Details([
                         html.Summary("Guided simulations", className="sidebar-group-title"),
+                        _sidebar_link("Sphere Explorer", "/studio"),
                         *[_sidebar_link(page.name, path) for path, page in CALCULATORS.items()],
                     ], id="calculator-menu", className="sidebar-group calc-menu", **{"aria-label": "Guided simulations"}),
                     _sidebar_group(
@@ -363,7 +370,11 @@ def _build_sidebar():
                             _sidebar_link("Citation", "/citation"),
                         ],
                     ),
-                    html.Div(_sidebar_link("Settings", "/settings"), className="sidebar-footer"),
+                    html.Div([
+                        html.Button([html.Span(className="theme-icon", **{"aria-hidden": "true"}), html.Span("Dark mode", id="theme-label")],
+                                    id="theme-toggle", className="nav-action", title="Switch light and dark themes", n_clicks=0),
+                        _sidebar_link("Settings", "/settings"),
+                    ], className="sidebar-footer"),
                 ],
                 **{"aria-label": "Main navigation"},
             ),
@@ -415,9 +426,9 @@ def _sidebar_link(label: str, href: str):
         style={"maskImage": mask, "WebkitMaskImage": mask},
         **{"aria-hidden": "true"},
     )
-    if href == TUTORIALS:
-        return html.A([icon, html.Span(label)], href=href, className="sidebar-link")
-    return dcc.Link([icon, html.Span(label)], id=link_id, href=href, refresh=False, className="sidebar-link active" if label == "Home" else "sidebar-link")
+    if href in (TUTORIALS, "/studio/single"):
+        return html.A([icon, html.Span(label)], href=href, title=label, className="sidebar-link")
+    return dcc.Link([icon, html.Span(label)], id=link_id, href=href, title=label, refresh=False, className="sidebar-link active" if label == "Home" else "sidebar-link")
 
 
 def render_fields(section: str, section_type: str):

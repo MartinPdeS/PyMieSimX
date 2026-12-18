@@ -82,7 +82,8 @@ def build_population_page():
     return html.Div(className="page-content-stack population-page", children=[
         dcc.Store(id="population-result"), dcc.Download(id="population-download"),
         dcc.Store(id="population-right-sidebar-active", data=None),
-        workspace_header("Ensemble optics"),
+        workspace_header("Ensemble optics", materials=True),
+        html.Section(id="material-browser"),
         build_setup_toolbar(panel_group_id="population-right-sidebar", tabs=[
             {"sketch": "scatterer", "tab_id": "population-tab-particle", "panel_id": "population-panel-particle", "label": "Particle", "summary": "Optical inputs", "color": "blue", "content": particle_fields},
             {"sketch": "distribution", "tab_id": "population-tab-distribution", "panel_id": "population-panel-distribution", "label": "Distribution", "color": "yellow", "content": distribution_fields},
@@ -92,11 +93,17 @@ def build_population_page():
         html.Section(className="population-workspace", children=[
             html.Div(className="result-column population-output", children=[
                 run_toolbar(path="/population", export_id="population-export", status_id="population-status"),
-                _panel("Distribution preview", [
-                    dcc.Graph(id="population-preview", config={"displaylogo": False}),
-                    html.Div(id="population-preview-error", role="status"),
-                    html.P("The preview shows discrete number fractions used for integration. Gaussian distributions are truncated and renormalized within the diameter bounds. The initial view focuses on the central 99.9% of number fractions; zoom out to inspect tails."),
-                ], "green"),
+                html.Div(className="ensemble-charts", children=[
+                    _panel("Distribution preview", [
+                        dcc.Graph(id="population-preview", config={"displaylogo": False, "displayModeBar": True}),
+                        html.Div(id="population-preview-error", role="status"),
+                        html.P("Number fractions used for integration. Gaussian distributions are truncated and renormalized within the diameter bounds."),
+                    ], "green"),
+                    _panel("Optical contributions by size", [
+                        dcc.Graph(id="population-contributions", config={"displaylogo": False, "displayModeBar": True}),
+                        html.P("Each bar shows the number fraction × particle cross section. Sum each color to recover the mean cross section. Zoom out to inspect the tails."),
+                    ]),
+                ]),
                 _panel("Population properties", [dcc.Loading(html.Div(id="population-results"))]),
             ]),
         ]),
@@ -110,6 +117,24 @@ def _result_table(result):
             html.Td(row["unit"]),
         ]) for row in result["results"]]),
     ])
+
+
+def _diameter_range(*, diameters, weights, result):
+    """Cover the central 99.9% of both number and extinction on the same scale."""
+    series = [weights]
+    if result:
+        distribution = result["distribution"]
+        if len(diameters) == len(distribution["diameters_nm"]) and np.allclose(diameters, distribution["diameters_nm"]):
+            diameters = np.asarray(distribution["diameters_nm"])
+            series.append(np.asarray(distribution["scattering_nm2"]) + distribution["absorption_nm2"])
+    bounds = []
+    for values in series:
+        cumulative = np.cumsum(values)
+        if cumulative[-1] > 0:
+            bounds.extend(diameters[np.searchsorted(cumulative / cumulative[-1], [0.0005, 0.9995])])
+    lower, upper = min(bounds), max(bounds)
+    padding = max((upper - lower) * 0.1, lower * 0.05)
+    return [max(0, lower - padding), upper + padding]
 
 
 def register_population_callbacks(app):
@@ -145,28 +170,50 @@ def register_population_callbacks(app):
 
     @app.callback(Output("population-preview", "figure"), Output("population-preview-error", "children"),
                   *[Input(f"population-{name}", "value") for name in ("distribution", "diameter", "width", "minimum", "maximum", "sampling")],
-                  Input("theme-store", "data"))
-    def _population_preview(distribution, diameter, width, minimum, maximum, sampling, theme):
+                  Input("theme-store", "data"), Input("population-result", "data"))
+    def _population_preview(distribution, diameter, width, minimum, maximum, sampling, theme, result=None):
         figure = go.Figure()
         figure.update_layout(template="plotly_dark" if (theme or {}).get("theme") == "dark" else "plotly_white",
-                              margin={"l": 55, "r": 15, "t": 20, "b": 55}, height=300,
+                              margin={"l": 65, "r": 15, "t": 35, "b": 55}, height=300,
                               xaxis_title="Diameter [nm]", yaxis_title="Number fraction", paper_bgcolor="rgba(0,0,0,0)")
         try:
             particles = build_population_distribution(distribution=distribution, diameter_nm=diameter, width=width,
                                                       minimum_nm=minimum, maximum_nm=maximum, sampling=sampling)
             diameters = np.asarray(particles.diameters.to("nm").magnitude)
             weights = np.asarray(particles.number_fractions)
-            cumulative = np.cumsum(weights)
-            lower = diameters[min(np.searchsorted(cumulative, 0.0005), len(diameters)-1)]
-            upper = diameters[min(np.searchsorted(cumulative, 0.9995), len(diameters)-1)]
-            padding = max((upper-lower) * 0.1, float(lower) * 0.05)
-            bar_width = np.gradient(diameters) * 0.8 if len(diameters) > 1 else [float(lower) * 0.08]
+            bar_width = np.gradient(diameters) * 0.8 if len(diameters) > 1 else [float(diameters[0]) * 0.08]
             figure.add_trace(go.Bar(x=diameters, y=weights, width=bar_width,
                                     name="Number fraction", marker_color="#4c86d9"))
-            figure.update_xaxes(range=[max(0, lower-padding), upper+padding])
+            figure.update_xaxes(range=_diameter_range(diameters=diameters, weights=weights, result=result))
             return figure, ""
         except (ValueError, TypeError, RuntimeError) as error:
             return figure, str(error)
+
+    @app.callback(Output("population-contributions", "figure"), Input("population-result", "data"), Input("theme-store", "data"))
+    def _population_contributions(result, theme):
+        """Show each diameter's contribution to mean particle extinction."""
+        figure = go.Figure()
+        figure.update_layout(
+            template="plotly_dark" if (theme or {}).get("theme") == "dark" else "plotly_white",
+            margin={"l": 65, "r": 15, "t": 35, "b": 55}, height=300,
+            xaxis_title="Diameter [nm]", yaxis_title="Contribution [nm²]", paper_bgcolor="rgba(0,0,0,0)",
+            barmode="stack", hovermode="x unified", legend={"orientation": "h", "y": 1.15},
+        )
+        if not result:
+            figure.add_annotation(text="Run to calculate optical contributions", showarrow=False)
+            return figure
+        distribution = result["distribution"]
+        diameters = np.asarray(distribution["diameters_nm"])
+        total = np.zeros_like(diameters, dtype=float)
+        widths = np.gradient(diameters) * 0.8 if len(diameters) > 1 else [diameters[0] * 0.08]
+        for name, color in (("Scattering", "#139b8d"), ("Absorption", "#e59538")):
+            values = distribution[name.lower() + "_nm2"]
+            total += values
+            figure.add_bar(x=diameters, y=values, width=widths, name=name, marker_color=color)
+        figure.update_xaxes(range=_diameter_range(diameters=diameters, weights=distribution["number_fractions"], result=result))
+        if total.sum() == 0:
+            figure.add_annotation(text="Zero optical contrast", showarrow=False)
+        return figure
 
     @app.callback(Output("population-result", "data"), Output("population-results", "children"),
                   Output("population-status", "children"), Output("population-export", "disabled"),

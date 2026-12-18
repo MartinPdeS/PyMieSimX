@@ -1,8 +1,10 @@
 """Tests for the hidden, token-gated administration page."""
 
+from collections import deque
+from datetime import datetime, timedelta, timezone
 from dash import no_update
 
-from PyMieSimX.gui import usage_metrics
+from PyMieSimX.gui import admin, usage_metrics
 from PyMieSimX.gui.admin import (
     ADMIN_TOKEN_ENV_VAR,
     build_admin_page,
@@ -67,14 +69,18 @@ def test_admin_dashboard_loads_metrics_and_rechecks_token(monkeypatch):
     application = create_dash_app()
     refresh = _callback(application, "_refresh_admin_dashboard")
     activity = _callback(application, "_refresh_admin_activity")
+    check = _callback(application, "_check_admin_session")
+    assert check(1, 0) == "/admin/login"
     assert refresh(0, 0) == (no_update,) * 4
     assert activity(0, 0, None) == (no_update,) * 7
     with application.server.test_client() as client:
         client.post("/admin/login", data={"token": "secret-token"})
         client.get("/admin")
+        assert check(1, 0) is no_update
         assert refresh(0, 0)[:3] == ("12", "5", "7")
         assert isinstance(activity(0, 0, None)[-1], list)
         monkeypatch.setenv(ADMIN_TOKEN_ENV_VAR, "rotated")
+        assert check(2, 0) == "/admin/login"
         assert activity(0, 0, None) == (no_update,) * 7
 
 
@@ -97,3 +103,41 @@ def test_admin_sign_in_and_redirect(monkeypatch):
         monkeypatch.delenv(ADMIN_TOKEN_ENV_VAR)
         assert client.get("/admin/login").status_code == 404
         assert client.get("/admin").location == "/admin/login"
+
+
+def test_activity_windows_and_local_fallback(monkeypatch):
+    """Filter UTC dates before counting views, grouping IPs and building the log."""
+    today = datetime.now(timezone.utc).date()
+    visits = [
+        usage_metrics.PageVisit(
+            visit_id=str(index), visited_at=f"{today - timedelta(days=age)} 00:00:00",
+            route="/single", ip_address=address,
+        )
+        for index, (age, address) in enumerate([(0, "192.0.2.1"), (0, None), (6, "192.0.2.1"), (7, "192.0.2.2"), (30, None)])
+    ]
+    monkeypatch.setattr(usage_metrics, "load_page_visits", lambda: None)
+    monkeypatch.setattr(admin, "_recent_visits", deque(visits, maxlen=200))
+    for period, expected in (("today", 2), ("week", 3), ("month", 4), ("all", 5)):
+        total, distinct, views_today, ips_today, traffic, pages, rows = admin.activity_values(theme="light", period=period)
+        assert int(total) == len(rows) == sum(traffic.data[0].y) == sum(pages.data[0].x) == expected
+        assert (views_today, ips_today) == ("2", "1")
+        assert distinct == ("1" if expected < 4 else "2")
+        assert "Server process" in traffic.layout.meta["scope"]
+    monkeypatch.setattr(usage_metrics, "load_page_visits", lambda: [])
+    empty = admin.activity_values(theme="dark", period="today")
+    assert empty[:4] == ("0", "0", "0", "0")
+    assert empty[-1] == []
+    assert "PostgreSQL" in empty[4].layout.meta["scope"]
+    assert admin.build_recent_visits(rows=rows).hidden_columns == ["ip_address"]
+
+
+def test_admin_logout_and_unavailable_metrics(monkeypatch):
+    """Sign out without disabling the server or changing other sessions."""
+    monkeypatch.setenv(ADMIN_TOKEN_ENV_VAR, "secret-token")
+    application = create_dash_app()
+    with application.server.test_client() as client:
+        client.post("/admin/login", data={"token": "secret-token"})
+        assert client.get("/admin").status_code == 200
+        assert client.post("/admin/logout").location == "/admin/login"
+        assert client.get("/admin").location == "/admin/login"
+    assert dashboard_values(admin.AdminDashboardData())[:3] == ("Unavailable",) * 3

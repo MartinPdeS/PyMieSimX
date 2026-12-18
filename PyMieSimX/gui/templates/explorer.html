@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<header><h1>Sphere explorer</h1></header>
+{% include "topics.html" %}
+<main class="explorer">
+  <p>{{ metadata.description }} Adjust the diameter and refractive index of a lossless sphere in air to compare scattering efficiencies and the fraction collected by a detector.</p>
+  <iframe src="/studio/static/index.html" title="Interactive sphere explorer"></iframe>
+</main>
+{% endblock %}

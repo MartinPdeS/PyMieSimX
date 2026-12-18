@@ -2,7 +2,7 @@ How it works
 ============
 
 PyMieSimX separates the interactive application from the optical calculations.
-The Dash pages collect user input, validate it, and pass normalized values to
+Studio sends inputs to the Flask API for validation and normalization before calling
 PyMieSim. Results are converted into tables and Plotly figures for the browser.
 
 The main pieces are:

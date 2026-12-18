@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<header><h1>Scattering examples</h1></header>
+<main class="library">
+  <p>Open an example to run it in Studio. Edit its inputs to explore a different setup.</p>
+  <div class="cards">
+  {% for item in examples %}
+    <a class="tile" href="{{ example_link(item) }}" id="example-{{ item.id }}">
+      <b>{{ item.topic }}</b><h2>{{ item.title }}</h2><p>{{ item.description }}</p>
+      <dl>{% for label, value in item.parameters %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+      <strong>Open in {{ workspaces[item.setup.page] }} →</strong>
+    </a>
+  {% endfor %}
+  </div>
+</main>
+{% endblock %}

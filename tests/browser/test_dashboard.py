@@ -218,7 +218,7 @@ def test_sidebar_icons_and_settings_navigation(dash_duo, viewport):
     dash_duo.start_server(create_dash_app())
     settings = dash_duo.wait_for_element("#sidebar-link-settings")
     links = dash_duo.find_elements(".sidebar-nav .sidebar-link")
-    assert len(links) == 16
+    assert len(links) == 17
     for link in links:
         icon = link.find_element("css selector", ".sidebar-link-icon")
         assert icon.get_attribute("aria-hidden") == "true"
@@ -332,10 +332,9 @@ def test_navigation_validation_execution_plot_and_export_controls(dash_duo, view
     click_control(selector="#sidebar-link-experiment")
     dash_duo.wait_for_element("#result-graph")
     click_control(selector="#experiment-run-actions")
-    assert not dash_duo.wait_for_element("#export-csv").is_enabled()
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.find_element("#export-csv").is_enabled())
     dash_duo.find_element("#experiment-run-actions").send_keys(Keys.ESCAPE)
     assert not dash_duo.find_element("#export-csv").is_displayed()
-    dash_duo.wait_for_text_to_equal("#experiment-run-status", "")
     click_control(selector="#experiment-tab-source")
     dash_duo.wait_for_contains_class("#experiment-right-sidebar", "open")
     field = dash_duo.wait_for_element("#source-fields .field-input")
@@ -402,7 +401,7 @@ def test_particle_explorer_downloads_csv(dash_duo, representation, projection, c
     dash_duo.start_server(create_dash_app())
     dash_duo.find_element("#sidebar-link-single").click()
     dash_duo.wait_for_element("#single-run-actions")
-    assert not dash_duo.find_element("#export-single-csv").is_enabled()
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.find_element("#export-single-csv").is_enabled())
     dash_duo.select_dcc_dropdown("#single-representation", representation)
     if projection:
         dash_duo.find_element("#single-tab-plot-options").click()
@@ -865,7 +864,7 @@ def test_simulation_link_available_without_clipboard_api(dash_duo):
     dash_duo.find_element("#sidebar-link-single").click()
     link = _copy_shared_link(dash_duo)
     assert read_simulation(urlsplit(link).query, "/single")["page"] == "/single"
-    assert not dash_duo.find_element("#export-single-csv").is_enabled()
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.find_element("#export-single-csv").is_enabled())
     assert dash_duo.get_logs() == []
 
 
@@ -1012,8 +1011,9 @@ def test_calculator_navigation(dash_duo, width):
     dash_duo.wait_for_text_to_equal("#calculator-menu summary", "Guided simulations")
     dash_duo.find_element("#calculator-menu summary").click()
     icons = dash_duo.find_elements("#calculator-menu .sidebar-link-icon")
-    assert len({icon.get_attribute("style") for icon in icons}) == 7
+    assert len({icon.get_attribute("style") for icon in icons}) == 8
     assert all(icon.is_displayed() for icon in icons)
+    dash_duo.wait_for_text_to_equal("#calculator-menu #sidebar-link-studio", "Sphere Explorer")
     _scroll_to_clickable(dash_duo, dash_duo.find_element('a[href="/scattering-efficiency"]')).click()
     dash_duo.wait_for_text_to_equal(".calc-page h1", "Scattering efficiency calculator")
     dash_duo.wait_for_text_to_equal(".calc-graph .xtitle", "Diameter (nm)")
@@ -1071,3 +1071,139 @@ def test_guided_radial_surfaces(dash_duo):
     _scroll_to_clickable(dash_duo, dash_duo.find_element(".guide-detail summary")).click()
     dash_duo.wait_for_text_to_equal(".guide-detail .xtitle", "Azimuth (°)")
     assert dash_duo.get_logs() == []
+
+
+def test_studio_numeric_comparison(dash_duo):
+    """Compare two sizes and recover from an invalid typed wavelength."""
+    dash_duo.driver.set_window_size(1440, 1000)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(dash_duo.server_url + "/studio")
+    dash_duo.driver.switch_to.frame(dash_duo.wait_for_element("#sphere-explorer"))
+    try:
+        dash_duo.wait_for_element("#export:enabled")
+        assert len(dash_duo.find_elements("#parameters input[type=number]")) == 5
+        dash_duo.find_element("#pin").click()
+        diameter = dash_duo.find_element("#diameter")
+        diameter.clear()
+        diameter.send_keys("780")
+        dash_duo.wait_for_element("#export:enabled")
+        assert "900 nm" in dash_duo.find_element("#reference").text
+        wavelength = dash_duo.find_element("#wave")
+        wavelength.clear()
+        wavelength.send_keys("561")
+        dash_duo.wait_for_element("#export:disabled")
+        wavelength.clear()
+        wavelength.send_keys("612")
+        dash_duo.wait_for_element("#export:enabled")
+        assert "612 nm" in dash_duo.find_element("#selected").text
+    finally:
+        dash_duo.driver.switch_to.default_content()
+
+
+def test_single_system_preview_after_opening(dash_duo):
+    """Expand the live preview independently of the computed result."""
+    dash_duo.driver.set_window_size(1440, 1000)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(dash_duo.server_url + "/single")
+    dash_duo.wait_for_element("#system-graph .plotly")
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.find_element("#export-single-csv").is_enabled())
+    dash_duo.find_element("#expand-setup").click()
+    dash_duo.wait_for_contains_class("#analysis-grid", "expand-setup")
+    assert not dash_duo.find_element("#single-graph").is_displayed()
+    dash_duo.find_element("#expand-setup").click()
+    dash_duo.wait_for_class_to_equal("#analysis-grid", "analysis-grid")
+    assert dash_duo.find_element("#single-graph").is_displayed()
+
+
+def test_studio_cameras_follow_rotation_and_reset(dash_duo):
+    """Keep the optical setup aligned with the three-dimensional result."""
+    dash_duo.driver.set_window_size(1440, 960)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(dash_duo.server_url + "/studio/single")
+    dash_duo.wait_for_element("#plot.spatial .plot-container")
+    dash_duo.wait_for_element("#csv:enabled")
+    assert len(dash_duo.find_elements(".orientation")) == 2
+    assert dash_duo.find_element(".analysis-floor").is_displayed()
+    floor = dash_duo.find_element(".analysis-floor").rect
+    assert floor == dash_duo.find_element("#plot").rect
+    setup = dash_duo.find_element("#optical-view").rect
+    assert (setup["y"], setup["height"]) == (floor["y"], floor["height"])
+    assert not dash_duo.find_element("#scale").text
+    state = dash_duo.driver.execute_async_script("""
+        const done = arguments[0];
+        import('/studio/static/optics.js').then(async ({sharedCamera}) => {
+            const plot = document.querySelector('#plot');
+            const initial = sharedCamera();
+            const eye = {x: 1.42, y: 0.67, z: -0.5};
+            await Plotly.relayout(plot, {'scene.camera': {...initial, eye}});
+            const rotated = sharedCamera();
+            document.querySelector('#camera').click();
+            requestAnimationFrame(() => done({initial, rotated, reset:plot.layout.scene.camera}));
+        });
+    """)
+    assert state["rotated"]["eye"] == pytest.approx({"x": 1.42, "y": 0.67, "z": -0.5})
+    assert state["reset"]["eye"] == pytest.approx(state["initial"]["eye"])
+
+
+def test_studio_source_schematics(dash_duo):
+    """Switch illumination and rotate polarization without rerunning the solver."""
+    dash_duo.driver.set_window_size(1440, 960)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(dash_duo.server_url + "/studio/single")
+    dash_duo.wait_for_element("#csv:enabled")
+    canvas = dash_duo.wait_for_element("#optical-view canvas")
+    assert "parallel plane wavefronts" in canvas.get_attribute("aria-label")
+    plane = canvas.screenshot_as_png
+    dash_duo.find_element("#inputs select option[value='Gaussian']").click()
+    dash_duo.wait_for_element("#optical-view canvas[aria-label^='Gaussian envelope']")
+    focused = canvas.screenshot_as_png
+    assert focused != plane
+    angle = dash_duo.driver.find_element("xpath", "//form[@id='inputs']//label[contains(., 'Polarization')]/input")
+    angle.clear()
+    angle.send_keys("90", Keys.TAB)
+    assert canvas.screenshot_as_png != focused
+    assert not dash_duo.find_element("#csv").is_enabled()
+
+
+def test_studio_nearfield_slice(dash_duo):
+    """Show the section only while a near-field component is selected."""
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(dash_duo.server_url + "/studio/single")
+    dash_duo.wait_for_element("#csv:enabled")
+    canvas = dash_duo.find_element("#optical-view canvas")
+    original = canvas.screenshot_as_png
+    for component in ("nearfields", "nearfields_ex", "nearfields_ey", "nearfields_ez"):
+        dash_duo.find_element(f"#inputs option[value='{component}']").click()
+        assert "z = 0" in canvas.get_attribute("aria-label")
+        assert "u = +y, v = −x" in canvas.get_attribute("aria-label")
+        assert canvas.screenshot_as_png != original
+    dash_duo.find_element("#inputs option[value='spf']").click()
+    assert "slice" not in canvas.get_attribute("aria-label")
+
+
+def test_studio_scan_measure_picker(dash_duo):
+    """Select multiple measures by name and keep edits reversible."""
+    dash_duo.driver.set_window_size(1440, 960)
+    dash_duo.start_server(create_dash_app())
+    dash_duo.driver.get(dash_duo.server_url + "/studio/experiment")
+    dash_duo.wait_for_element("#csv:enabled")
+    dash_duo.find_element("#add-measure").click()
+    search = dash_duo.wait_for_element("#measure-search")
+    search.send_keys("absorption")
+    assert not dash_duo.find_element("#measure-list input[value='Qsca']").is_displayed()
+    dash_duo.find_element("#measure-list input[value='Qabs']").click()
+    dash_duo.wait_for_text_to_equal("#measure-count", "2 selected")
+    dash_duo.find_element("#apply-measures").click()
+    dash_duo.find_element("#run").click()
+    dash_duo.wait_for_text_to_equal("#title", "Qsca · Qabs")
+    dash_duo.wait_for_element("#csv:enabled")
+    dash_duo.find_element("[aria-label='Remove Qabs']").click()
+    assert len(dash_duo.find_elements("#selected-measures span")) == 1
+    dash_duo.find_element("#undo").click()
+    assert len(dash_duo.find_elements("#selected-measures span")) == 2
+    dash_duo.find_element("#add-measure").click()
+    dash_duo.find_element("#measure-list input[value='Qabs']").click()
+    dash_duo.find_element("#measure-list input[value='Qsca']").click()
+    assert not dash_duo.find_element("#apply-measures").is_enabled()
+    dash_duo.find_element("#cancel-measures").click()
+    assert len(dash_duo.find_elements("#selected-measures span")) == 2

@@ -1,5 +1,6 @@
 """Simulation links preserve setup state and reject malformed configurations."""
 
+import ast
 import base64
 import json
 import zlib
@@ -9,6 +10,7 @@ import pytest
 
 from PyMieSimX.gui.interface import create_dash_app
 from PyMieSimX.gui.layout import render_fields
+from PyMieSimX.gui.python_export import simulation_script
 from PyMieSimX.gui.sharing import (
     CAPTURE_CONTROLS, MAX_TOKEN_LENGTH, MAX_PAYLOAD_BYTES, control_key, encode_simulation, read_simulation, restore_controls,
 )
@@ -163,3 +165,25 @@ def test_copy_reports_oversized_setup_without_claiming_success():
         *[None for _ in CAPTURE_CONTROLS],
     )
     assert copied == {"clicks": 1, "url": None}
+
+@pytest.mark.parametrize("route", ["/experiment", "/single", "/population"])
+def test_opening_arms_one_simulation_and_mounts_tools(route):
+    page = callback(create_dash_app(), "_route_pages")(route, "", 0, 0, 0, {}, {})[0]
+    controls = {item.id: item for item in components(page) if isinstance(getattr(item, "id", None), str)}
+    config = controls[route[1:] + "-auto-run"].data
+    assert config["started"] is False
+    assert config["field_keys"]
+    assert {"browse-materials", "export-python", "python-download"} <= controls.keys()
+
+
+def test_python_export_preserves_sweeps_and_quotes_field_text():
+    controls = sweep_payload()["controls"]
+    text = "1.5'\nraise RuntimeError('invalid')"
+    controls[field_key("scatterer", "material")] = text
+    script = simulation_script(path="/experiment", controls=controls, settings={}, theme="dark")
+    tree = ast.parse(script)
+    inputs = ast.literal_eval(tree.body[1].value)
+    assert inputs["scatterer_values"]["material"] == text
+    assert inputs["source_values"]["wavelength"] == "600:700:3"
+    assert inputs["measure"] == ["Qsca", "Qext"]
+    assert not any(isinstance(node, ast.Raise) for node in ast.walk(tree))

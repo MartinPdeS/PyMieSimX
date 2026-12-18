@@ -1,4 +1,4 @@
-"""Entry point for launching the PyMieSimX dashboard."""
+"""Entry point for launching the PyMieSimX Studio."""
 
 import argparse
 import logging
@@ -9,11 +9,11 @@ LOGGER = logging.getLogger(__name__)
 
 
 def _build_argument_parser() -> argparse.ArgumentParser:
-    """Create the CLI parser for the dashboard launcher."""
-    parser = argparse.ArgumentParser(description="Launch the PyMieSimX dashboard.")
-    parser.add_argument("--host", default="0.0.0.0", help="Host interface for the Dash server.")
-    parser.add_argument("--port", default="8050", help="Port for the Dash server.")
-    parser.add_argument("--debug", action="store_true", help="Enable Dash debug mode and verbose debug logging.")
+    """Create the CLI parser for the Studio launcher."""
+    parser = argparse.ArgumentParser(description="Launch the PyMieSimX Studio.")
+    parser.add_argument("--host", default="0.0.0.0", help="Host interface for the Studio server.")
+    parser.add_argument("--port", default="8050", help="Port for the Studio server.")
+    parser.add_argument("--debug", action="store_true", help="Enable Flask debug mode and verbose debug logging.")
     parser.add_argument("--no-browser", action="store_true", help="Start the server without opening a browser window.")
     return parser
 
@@ -32,7 +32,7 @@ def configure_logging(*, debug: bool, log_level: str = "INFO") -> int:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Launch the PyMieSimX dashboard from a console entry point."""
+    """Launch the PyMieSimX Studio from a console entry point."""
     args = _build_argument_parser().parse_args(argv)
     configure_logging(debug=args.debug)
     from PyMieSimX.gui.interface import OpticalSetupGUI

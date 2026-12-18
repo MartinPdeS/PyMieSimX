@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 88">
+  <defs>
+    <radialGradient id="bead" cx=".3" cy=".22" r=".8"><stop stop-color="#eaffff"/><stop offset=".3" stop-color="#66ffdc"/><stop offset=".86" stop-color="#0b9e99"/><stop offset="1" stop-color="#51e7d4"/></radialGradient>
+    <g id="cluster">
+      <circle cx="0" cy="0" r="10"/><circle cx="19" cy="-19" r="6"/><circle cx="29" cy="12" r="14"/><circle cx="-24" cy="-12" r="8"/><circle cx="-19" cy="20" r="4"/><circle cx="4" cy="25" r="7"/><circle cx="43" cy="-14" r="4"/>
+    </g>
+  </defs>
+  <g fill="url(#bead)">
+    <use href="#cluster" transform="translate(115 39) scale(.8)" opacity=".6"/>
+    <use href="#cluster" transform="translate(188 46) rotate(142) scale(.93)"/>
+    <use href="#cluster" transform="translate(254 40) rotate(-32) scale(1.3)"/>
+    <circle cx="324" cy="44" r="23"/><circle cx="354" cy="16" r="8"/><circle cx="365" cy="67" r="15"/>
+    <use href="#cluster" transform="translate(402 35) rotate(14) scale(1.1)"/>
+    <use href="#cluster" transform="translate(490 53) rotate(196) scale(.87)"/>
+    <use href="#cluster" transform="translate(549 30) scale(.7)" opacity=".6"/>
+  </g>
+</svg>

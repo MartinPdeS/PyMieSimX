@@ -13,7 +13,7 @@ explicitly when setting up a new environment::
 
    python -m PyOptik setup --no-progress
 
-Start the dashboard with::
+Start Studio with::
 
    pymiesimx
 
@@ -45,7 +45,7 @@ queued or executing.
 Python API
 ----------
 
-Calculate the scattering efficiency of one sphere without starting the dashboard.
+Calculate the scattering efficiency of one sphere without starting Studio.
 
 .. literalinclude:: ../examples/sphere_efficiency.py
    :language: python

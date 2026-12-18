@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 88">
+  <defs>
+    <path id="wave" d="M0 44Q40 -16 80 44T160 44 240 44 320 44 400 44 480 44 560 44 640 44"/>
+    <g id="bundle">
+      <use href="#wave"/><use href="#wave" x="5" y="2"/><use href="#wave" x="10" y="4"/>
+      <use href="#wave" x="15" y="6"/><use href="#wave" x="20" y="8"/>
+    </g>
+  </defs>
+  <g stroke="#cce9ff" fill="none" stroke-width=".9">
+    <use href="#bundle" x="-25" y="-10" opacity=".38"/><use href="#bundle" opacity=".75"/><use href="#bundle" x="25" y="10" opacity=".4"/>
+    <use href="#wave" stroke="white" stroke-width="1.8"/>
+    <path d="M0 44H640M160 4V84M240 4V84M320 4V84M400 4V84M480 4V84" stroke-dasharray="3 4" opacity=".6"/>
+  </g>
+</svg>

@@ -1,0 +1,67 @@
+.single {
+  --art: url(/assets/illuminated-particle.svg);
+  --hue: #154eac;
+}
+.experiment {
+  --brand: #6747c3;
+  --art: url(/assets/resonances.svg);
+  --hue: #5535a6;
+}
+.population {
+  --brand: #00786f;
+  --art: url(/assets/particle-distribution.svg);
+  --hue: #006963;
+}
+.teaching {
+  --brand: #964d08;
+  --art: url(/assets/optical-geometry.svg);
+  --hue: #904908;
+}
+.documentation {
+  --brand: #495e77;
+  --art: url(/assets/wavefronts.svg);
+  --hue: #465e79;
+}
+:is(.single, .experiment, .population, .teaching, .documentation) > header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(110deg, #102740, var(--hue) 65%, color-mix(in srgb, var(--hue), #071a33 30%));
+}
+:is(.single, .experiment, .population, .teaching, .documentation) > header::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 48%;
+  width: min(46vw, 580px);
+  translate: -50% 0;
+  z-index: -1;
+  background: var(--art) center / contain no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 21% 79%, transparent);
+  pointer-events: none;
+}
+:is(.documentation, .teaching.resource) > header::before {
+  left: 71%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body > header::before {
+    animation: illuminate 8s ease-in-out infinite alternate;
+  }
+  @keyframes illuminate {
+    from { opacity: 0.8; transform: translateX(-0.4%); }
+    to { opacity: 1; transform: translateX(0.4%); }
+  }
+}
+@media (max-width: 960px) {
+  body:is(.single, .experiment, .population, .teaching, .documentation) > header::before {
+    width: 52vw;
+    opacity: 0.42;
+    animation: none;
+  }
+}
+@media (max-width: 730px) {
+  body:is(.single, .experiment, .population, .teaching, .documentation) > header::before {
+    left: 78%;
+    width: 90vw;
+    background-position: center 4px;
+  }
+}

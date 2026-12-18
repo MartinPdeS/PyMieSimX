@@ -20,7 +20,8 @@ def build_experiment_page(default_measure_options: list[str], plot_settings: dic
     return html.Div(
         className="tab-content-stack experiment-tab-content",
         children=[
-            workspace_header("Parameter sweep"),
+            workspace_header("Parameter sweep", materials=True),
+            html.Section(id="material-browser"),
             dcc.Store(id="experiment-right-sidebar-active", data=None),
             build_setup_toolbar(
                 panel_group_id="experiment-right-sidebar",
@@ -45,7 +46,7 @@ def build_experiment_page(default_measure_options: list[str], plot_settings: dic
                                 html.Div(id="experiment-run-status", role="status", className="run-feedback"),
                                 run_actions(path="/experiment", export_id="export-csv"),
                             ]),
-                            html.Section(className="panel graph-panel", children=[dcc.Loading(id="result-graph-loading", type="circle", color="#4f8df7", custom_spinner=html.Div("Computing…", className="plot-computing-indicator"), delay_show=150, delay_hide=150, children=dcc.Graph(id="result-graph", config={**PLOT_CONFIG, "displayModeBar": "hover"}))]),
+                            html.Section(className="panel graph-panel", children=[dcc.Loading(id="result-graph-loading", type="circle", color="#4f8df7", custom_spinner=html.Div("Computing…", className="plot-computing-indicator"), delay_show=150, delay_hide=150, children=dcc.Graph(id="result-graph", config=PLOT_CONFIG))]),
                         ],
                     ),
                 ],

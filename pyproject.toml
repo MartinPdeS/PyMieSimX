@@ -16,7 +16,7 @@ authors = [
 dependencies = [
     "PyMieSim>=6.3.7,<7",
     "PyOptik>=3.2.1,<4",
-    "dash>=4.1.0,<5",
+    "flask>=3,<4",
     "itsdangerous>=2.1,<3",
     "gunicorn>=23.0.0,<24",
     "numpy>=2.0,<3",
@@ -42,7 +42,8 @@ pymiesimx = "PyMieSimX.__main__:main"
 
 [project.optional-dependencies]
 release = ["martinpdes-maintenance"]
-testing = ["martinpdes-maintenance[testing]"]
+testing = ["martinpdes-maintenance[testing]", "dash>=4.1.0,<5"]
+dash = ["dash>=4.1.0,<5"]
 browser = [
     "dash[testing]>=4.1,<5",
 ]
@@ -58,7 +59,7 @@ documentation = [
 include = ["PyMieSimX*"]
 
 [tool.setuptools.package-data]
-"PyMieSimX.gui" = ["assets/*"]
+"PyMieSimX.gui" = ["assets/*", "studio/*", "templates/*.html"]
 
 [tool.mypy]
 python_version = "3.11"

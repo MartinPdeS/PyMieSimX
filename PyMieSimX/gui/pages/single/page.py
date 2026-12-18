@@ -20,7 +20,8 @@ def build_single_page(plot_settings: dict | None = None, simulation: dict | None
     return html.Div(
         className="tab-content-stack single-tab-content",
         children=[
-            workspace_header("Single scatterer"),
+            workspace_header("Single scatterer", materials=True),
+            html.Section(id="material-browser"),
             dcc.Store(id="single-empty-figure", data=empty_figure),
             dcc.Store(id="single-right-sidebar-active", data=None),
             build_setup_toolbar(
@@ -39,7 +40,29 @@ def build_single_page(plot_settings: dict | None = None, simulation: dict | None
                         children=[
                             run_toolbar(path="/single", export_id="export-single-csv", status_id="single-run-status"),
                             build_representation_section(representation=representation, projection=projection),
-                            html.Section(className="panel graph-panel single-graph-panel", children=[dcc.Loading(id="single-graph-loading", type="circle", color="#4f8df7", custom_spinner=html.Div("Computing…", className="plot-computing-indicator"), delay_show=150, delay_hide=150, children=dcc.Graph(id="single-graph", config=PLOT_CONFIG))]),
+                            html.Div(id="analysis-grid", className="analysis-grid", children=[
+                                html.Section(className="analysis-pane setup-preview", children=[
+                                    html.H2([
+                                        "Optical setup",
+                                        html.Button("⤢", id="expand-setup", title="Expand or restore optical setup", **{"aria-label": "Expand or restore optical setup"}),
+                                    ]),
+                                    dcc.Loading(html.Div(id="system-preview"), delay_show=300),
+                                ]),
+                                html.Div(id="analysis-divider", role="separator", tabIndex=0, title="Drag to resize · Double-click to reset",
+                                         **{"aria-label": "Optical setup width", "aria-orientation": "vertical", "aria-valuemin": 30, "aria-valuemax": 65, "aria-valuenow": 38}),
+                                html.Section(className="panel graph-panel single-graph-panel analysis-pane", children=[
+                                    html.H2([
+                                        "Analysis",
+                                        html.Button("⤢", id="expand-result", title="Expand or restore analysis", **{"aria-label": "Expand or restore analysis"}),
+                                    ]),
+                                    dcc.Loading(
+                                        id="single-graph-loading", type="circle", color="#4f8df7",
+                                        custom_spinner=html.Div("Computing…", className="plot-computing-indicator"),
+                                        delay_show=150, delay_hide=150,
+                                        children=dcc.Graph(id="single-graph", config=PLOT_CONFIG),
+                                    ),
+                                ]),
+                            ]),
                         ],
                     ),
                 ],

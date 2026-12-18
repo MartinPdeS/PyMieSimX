@@ -2,7 +2,6 @@
 
 import logging
 from dash import ALL, Dash, Input, Output, State, no_update
-from PyMieSimX.gui import usage_metrics
 from PyMieSimX.gui.callback_helpers import pair_ids_with_values as _pair_ids_with_values, status_banner
 from PyMieSimX.gui.computation import ExperimentValidationError, prepare_experiment
 from PyMieSimX.gui.jobs import ExperimentQueueFull, experiment_jobs
@@ -103,10 +102,6 @@ def register_scan_callbacks(*, app: Dash) -> None:
             return no_update, no_update, False, True, status_banner("idle", message)
         if status == "succeeded":
             result = {**snapshot["result"], "submitted_inputs": job_data.get("inputs")}
-            try:
-                usage_metrics.record_experiment_run()
-            except Exception:
-                LOGGER.exception("Failed to record PyMieSimX experiment-run metric.")
             return result, int(experiment_runs or 0) + 1, True, False, status_banner("success", f"Completed. {result['row_count']:,} result rows.")
         if status == "cancelled":
             return no_update, no_update, True, False, status_banner("warning", "Run cancelled. Click Run to start another sweep.")

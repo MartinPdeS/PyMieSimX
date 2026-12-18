@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block head %}
+<script defer src="/studio/plotly.js"></script>
+<script type="module" src="/studio/static/guided.js"></script>
+{% endblock %}
+{% block content %}
+<header><h1>{{ page.title }}</h1></header>
+{% include "topics.html" %}
+<main class="guided">
+  <aside>
+    <form method="get" id="guide-inputs">
+      <div class="bar"><strong>Setup</strong><a href="{{ path }}">Reset</a></div>
+      {% for key in page.fields %}
+        {% set label, default, low, high = fields[key] %}
+        <label>{{ label }}
+        {% if key == 'axis' %}
+          <select name="axis">{% for axis in ['diameter','wavelength'] %}<option value="{{ axis }}" {% if values.axis == axis %}selected{% endif %}>{{ axis.capitalize() }}</option>{% endfor %}</select>
+        {% else %}
+          <input name="{{ key }}" type="number" step="any" min="{{ low }}" max="{{ high }}" value="{{ values[key] }}" required>
+        {% endif %}</label>
+      {% endfor %}
+      <div class="bar"><button id="run">▶ Run</button><span id="status" role="status">Calculating…</span></div>
+    </form>
+    <h3>Try a comparison</h3>
+    {% for name, trial in lesson.trials %}<a class="trial" href="{{ path }}?{{ urlencode(trial) }}">{{ name }} →</a>{% endfor %}
+  </aside>
+  <section>
+    <article>
+      <h2>{{ lesson.question }}</h2><p>{{ page.description }}</p>
+      {% if warning %}<p role="alert" class="error">{{ warning }}</p>{% endif %}
+      <div id="output" hidden>
+        <div class="bar"><strong>{{ page.plot }}</strong><button id="share">Copy link</button><button id="csv">CSV ↓</button><button id="control-csv">Control CSV ↓</button><button id="python">Python ↓</button></div>
+        <div id="plots"></div>
+        <div id="metrics" class="stats"></div>
+        <div class="bar"><strong id="comparison"></strong><a id="advanced">Open in full workspace →</a></div>
+        <h3 id="finding"></h3><p id="explanation"></p><p id="cue"></p>
+        <details id="explore"><summary></summary><p></p><div id="detail"></div></details>
+        <details><summary>Equivalent Python code</summary><pre id="code"></pre><div id="control-code"><h3>Control</h3><pre></pre></div></details>
+      </div>
+      <details><summary>{{ lesson.prediction }}</summary><p>{{ lesson.answer }}</p></details>
+    </article>
+    <article>
+      <h2>Behind the calculation</h2><p>{{ page.interpretation }}</p><p class="equation">{{ page.equation }}</p><p>{{ lesson.mechanism }}</p>
+      <h3>Model assumptions</h3><p>{{ page.limitation }}</p>
+      <div class="links">{% for related in page.related %}<a href="{{ related }}">{{ calculators[related].title }}</a>{% endfor %}
+      <a href="{{ theory }}">Scattering theory</a><a href="{{ paper }}">PyMieSim paper</a><a href="{{ tutorials }}">Interactive tutorials</a></div>
+    </article>
+  </section>
+</main>
+{% endblock %}

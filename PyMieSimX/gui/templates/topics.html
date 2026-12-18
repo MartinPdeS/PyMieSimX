@@ -1,0 +1,6 @@
+<div class="topics" role="navigation" aria-label="Guided simulation topics">
+  <a href="/studio" {% if path == '/studio' %}aria-current="page"{% endif %}>Sphere explorer</a>
+  {% for route, guide in calculators.items() %}
+    <a href="{{ route }}" {% if route == path %}aria-current="page"{% endif %}>{{ guide.name }}</a>
+  {% endfor %}
+</div>

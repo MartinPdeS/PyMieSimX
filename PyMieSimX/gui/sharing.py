@@ -7,8 +7,6 @@ import zlib
 from math import isfinite
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
-from dash import ALL, Input, Output, State, dcc, html
-from dash.exceptions import PreventUpdate
 
 from PyMieSimX.gui.schemas import SECTION_FIELDS, SINGLE_SOURCE_FIELDS, SINGLE_SCATTERER_FIELDS, POPULATION_OPTICAL_FIELDS
 from PyMieSimX.gui.parsing import is_numeric_material_value
@@ -211,18 +209,32 @@ def shared_plot_settings(settings, setup):
     return {**(settings or {}), key: {**((settings or {}).get(key, {})), **setup["plot_settings"]}}
 
 
-def restore_controls(component, setup):
+def restore_controls(component, setup, *, opening=None):
     """Apply link values while preventing session persistence from overriding them."""
-    if not setup:
+    if not setup and not opening:
         return component
     if isinstance(component, (list, tuple)):
         for child in component:
-            restore_controls(child, setup)
+            restore_controls(child, setup, opening=opening)
         return component
     if not hasattr(component, "to_plotly_json"):
         return component
     props = component.to_plotly_json()["props"]
     component_id = props.get("id")
+    if opening:
+        if component_id == f"{opening.strip('/')}-auto-run":
+            config = auto_run_config({"page": opening, "controls": {}})
+            # Session persistence can select a different source or particle than the defaults.
+            config["models"] = {
+                selector: {
+                    model: [control_key({"kind": "field", "section": section, "name": spec.name}) for spec in specs]
+                    for model, specs in SCHEMAS[section].items()
+                }
+                for section, selector in SECTION_SELECTORS.items() if selector in STATIC_CONTROLS[opening]
+            }
+            component.data = config
+        restore_controls(props.get("children"), None, opening=opening)
+        return component
     controls = setup["controls"]
     key = control_key(component_id)
     if component_id == f"{setup['page'].strip('/')}-auto-run":
@@ -252,9 +264,14 @@ def restore_controls(component, setup):
 
 
 def sharing_controls(path):
+    from dash import dcc, html
+
     return html.Div(className="simulation-share-actions", children=[
         dcc.Store(id=f"{path.strip('/')}-auto-run", data=None),
         dcc.Store(id="simulation-link"),
+        dcc.Download(id="python-download"),
+        html.Button("Export Python", id="export-python", n_clicks=0, title="Download the current inputs as a Python script",
+                    className="toolbar-button toolbar-button-secondary"),
         dcc.Store(id="simulation-copy-status"),
         html.Button([
             html.Span("Copy link", className="simulation-copy-label"),
@@ -267,7 +284,9 @@ def sharing_controls(path):
 
 
 def register_sharing_callbacks(app):
-    from dash import ClientsideFunction
+    from dash import ALL, Input, Output, State, dcc, ClientsideFunction
+    from dash.exceptions import PreventUpdate
+    from PyMieSimX.gui.python_export import simulation_script
     for path, button_id in RUN_BUTTONS.items():
         store_id = f"{path.strip('/')}-auto-run"
         app.clientside_callback(
@@ -298,6 +317,24 @@ def register_sharing_callbacks(app):
     def _clear_results_for_shared_setup(search, path):
         clear = bool(shared_setup(search, path))
         return clear, clear
+
+    @app.callback(
+        Output("python-download", "data"),
+        Input("export-python", "n_clicks"),
+        State("url", "pathname"), State("plot-settings-store", "data"), State("theme-store", "data"),
+        State({"kind": "field", "section": ALL, "name": ALL}, "id"),
+        State({"kind": "field", "section": ALL, "name": ALL}, "value"),
+        *[State(name, "value", allow_optional=True) for name in CAPTURE_CONTROLS],
+        prevent_initial_call=True,
+    )
+    def _export_python(clicks, path, settings, theme, field_ids, field_values, *values):
+        """Export the form as currently edited, independently of previous results."""
+        if not clicks or path not in WORKSPACES:
+            raise PreventUpdate
+        controls = dict(zip(CAPTURE_CONTROLS, values))
+        controls.update({control_key(key): value for key, value in zip(field_ids, field_values)})
+        script = simulation_script(path=path, controls=controls, settings=settings or {}, theme=(theme or {}).get("theme", "light"))
+        return dcc.send_string(script, f"pymiesimx_{path[1:]}.py")
 
     @app.callback(
         Output("simulation-link", "data"),

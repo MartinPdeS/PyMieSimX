@@ -9,6 +9,7 @@ import pytest
 
 from PyMieSim.units import ureg
 import PyMieSimX.gui.computation as computation
+from PyMieSimX.gui.material_browser import material_spectrum
 from PyMieSimX.gui.material_catalog import material_dropdown_options
 from PyMieSimX.gui.parsing import MAX_EXPRESSION_POINTS, parse_material_values, parse_numeric_expression, parse_quantity_expression
 from PyMieSimX.gui.services import (
@@ -393,3 +394,14 @@ def test_source_overlay_preserves_field_and_export(source_type, projection):
         assert plain.layout.scene[axis].showgrid is False
     np.testing.assert_array_equal(figure.data[0].surfacecolor, plain.data[0].surfacecolor)
     assert computation.export_single_result_to_csv({"figure": figure.to_plotly_json()}) == computation.export_single_result_to_csv({"figure": plain.to_plotly_json()})
+
+
+def test_material_spectrum_restricts_measurements_to_published_bounds():
+    silica = material_spectrum(identifier="main/SiO2/Malitson", wavelength_nm=632.8, lower_nm=100, upper_nm=1000)
+    assert silica["probe"] == pytest.approx(1.45702, abs=1e-5)
+    assert silica["wavelengths"][0] == pytest.approx(210)
+    gold = material_spectrum(identifier="main/Au/Olmon-ev", wavelength_nm=100, lower_nm=400, upper_nm=800)
+    assert gold["probe"] is None
+    assert np.all(gold["indices"].imag > 0)
+    with pytest.raises(ValueError, match="plot limits"):
+        material_spectrum(identifier="main/Au/Olmon-ev", wavelength_nm=100, lower_nm=50, upper_nm=200)

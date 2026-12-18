@@ -59,6 +59,8 @@ def test_distribution_uses_cross_section_weighted_ratios():
     cext = np.array([item["Cext"] for item in singles])
     g = np.array([item["g"] for item in singles])
     qsca = np.array([item["Qsca"] for item in singles])
+    np.testing.assert_allclose(result["distribution"]["scattering_nm2"], weights * csca * 1e18)
+    np.testing.assert_allclose(result["distribution"]["absorption_nm2"], weights * (cext - csca) * 1e18, atol=1e-8)
     assert values["g"] == pytest.approx(weights @ (csca*g) / (weights @ csca))
     assert values["albedo"] == pytest.approx(weights @ csca / (weights @ cext))
     assert values["albedo"] != pytest.approx(weights @ (csca/cext))
@@ -165,6 +167,10 @@ def test_population_route_callbacks_validation_recovery_and_export(monkeypatch):
     completed = compute(2, *args)
     assert completed[0] and completed[3] is False
     assert "Completed" in completed[2]
+    response = _callback(app, "_population_contributions")(completed[0], {})
+    sizes = preview(*args[3:9], {}, completed[0])[0]
+    assert response.layout.xaxis.range == sizes.layout.xaxis.range
+    assert [trace.name for trace in response.data] == ["Scattering", "Absorption"]
     export = _callback(app, "_export_population")
     assert export(0, None) is no_update
     assert "mu_s" in export(1, completed[0])["content"]

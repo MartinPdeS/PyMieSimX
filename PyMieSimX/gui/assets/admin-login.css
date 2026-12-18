@@ -1,32 +1,82 @@
 .pymiesimx-admin-login {
-    color: #142537;
-    background: #f2f6fa;
-    font: 1rem system-ui, sans-serif;
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #eff4fa;
+  color: #142c49;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
 }
-
 .pymiesimx-admin-login main {
-    max-width: 27rem;
-    margin: 10vh auto;
-    padding: 1.5rem;
-    background: white;
-    border: 1px solid #d9e2e8;
-    border-radius: .8rem;
+  width: min(400px, calc(100vw - 32px));
+  background: white;
+  border: 1px solid #d5e0ed;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 16px 55px #18396010;
 }
-
+.pymiesimx-admin-login header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px;
+  background:
+    url("workflow-wave.svg") right center/60% 100% no-repeat,
+    linear-gradient(112deg, #102746, #10567c);
+  color: white;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+.pymiesimx-admin-login section {
+  padding: 26px;
+}
+.pymiesimx-admin-login h1 {
+  margin: 0 0 20px;
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+.pymiesimx-admin-login p {
+  color: #b03323;
+}
 .pymiesimx-admin-login form {
-    display: grid;
-    gap: .55rem;
-    margin: 1rem 0;
+  display: grid;
+  gap: 7px;
+  margin-bottom: 20px;
 }
-
 .pymiesimx-admin-login :is(input, button) {
-    font: inherit;
-    padding: .5rem;
+  border: 1px solid #c4d2e3;
+  border-radius: 5px;
+  padding: 11px;
+  font: inherit;
 }
-
 .pymiesimx-admin-login button {
-    color: #fff;
-    background: #225bb1;
-    border: 1px solid #225bb1;
-    border-radius: .4rem;
+  border: none;
+  color: white;
+  background: #235bc8;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.pymiesimx-admin-login a {
+  color: #245bc6;
+  text-decoration: none;
+}
+@media (prefers-color-scheme: dark) {
+  .pymiesimx-admin-login {
+    background: #0f1d2c;
+    color: #e3edf8;
+  }
+  .pymiesimx-admin-login main {
+    background: #18293c;
+    border-color: #354962;
+  }
+  .pymiesimx-admin-login p {
+    color: #ffb8a7;
+  }
+  .pymiesimx-admin-login a {
+    color: #90c7ff;
+  }
 }

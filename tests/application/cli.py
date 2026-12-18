@@ -4,7 +4,7 @@
 from pathlib import Path
 
 from PyMieSimX.__main__ import _build_argument_parser
-from PyMieSimX.gui.interface import _initialize_material_catalog, create_dash_app
+from PyMieSimX.gui.interface import _initialize_material_catalog, create_studio_app
 from PyMieSimX.gui import interface, material_catalog
 
 
@@ -28,10 +28,11 @@ def test_cli_accepts_server_options():
     assert args.no_browser is True
 
 
-def test_dashboard_registers_sidebar_routes():
-    app = create_dash_app()
-
-    assert any("page-content.children" in callback_id for callback_id in app.callback_map)
+def test_launcher_serves_studio_routes():
+    client = create_studio_app().test_client()
+    assert "PyMieSimX Studio" in client.get("/").text
+    assert "workspace.js" in client.get("/single").text
+    assert client.get("/_dash-layout").status_code == 404
 
 
 def test_material_catalog_setup_reuses_or_downloads_snapshot(tmp_path, monkeypatch):

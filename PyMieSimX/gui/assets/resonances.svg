@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 88">
+  <defs>
+    <linearGradient id="area" x2="0" y2="1"><stop stop-color="#f8d1ff"/><stop offset="1" stop-color="#b982ff" stop-opacity="0"/></linearGradient>
+    <path id="scan" d="M0 71 Q100 73 133 63 C168 56 162 25 176 25 S179 68 220 65 C268 62 244 9 263 9 S260 67 294 66 C333 65 321 31 335 31 S339 66 367 65 C405 64 391 15 403 15 S397 70 435 67 C459 66 451 38 462 38 S459 66 506 69 L640 71"/>
+  </defs>
+  <g fill="none">
+    <path stroke="#d3cbff" opacity=".26" d="M0 72H640M0 50H640M0 28H640M176 0V88M263 0V88M335 0V88M403 0V88M462 0V88" stroke-dasharray="3 4"/>
+    <use href="#scan" fill="url(#area)" fill-opacity=".52"/>
+    <use href="#scan" stroke="#adadff" stroke-width="1.5" transform="translate(44 17) scale(1 .8)"/>
+    <use href="#scan" stroke="#ffceff" stroke-width="2"/>
+  </g>
+  <g fill="white"><circle cx="263" cy="9" r="3"/><circle cx="403" cy="15" r="3"/><circle cx="335" cy="31" r="3"/></g>
+</svg>
