@@ -1,5 +1,5 @@
-Graphical interface
-===================
+PyMieSimX Studio
+================
 
 Run ``pymiesimx --host 127.0.0.1`` to open Studio. The command-line
 launcher and ``PyMieSimX.application.wsgi:server`` both use the Flask

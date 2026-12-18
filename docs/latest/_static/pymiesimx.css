@@ -29,3 +29,15 @@
 @media (max-width: 550px) {
     .mie-lesson svg { font-size: 19px; }
 }
+
+body[data-mpd-layout] .bd-article .sd-card.studio-single { border-top: 3px solid #487cff; }
+body[data-mpd-layout] .bd-article .sd-card.studio-scan { border-top: 3px solid #8761ed; }
+body[data-mpd-layout] .bd-article .sd-card.studio-ensemble { border-top: 3px solid #0ba591; }
+
+.studio-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+.studio-actions p { margin: 0; }

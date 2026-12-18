@@ -2,22 +2,65 @@ PyMieSimX
 =========
 
 .. image:: ../images/logo-light.svg
-   :alt: PyMieSimX
+   :alt: PyMieSimX Studio
    :align: center
    :width: 520px
    :class: only-light
 
 .. image:: ../images/logo-dark.svg
-   :alt: PyMieSimX
+   :alt: PyMieSimX Studio
    :align: center
    :width: 520px
    :class: only-dark
 
-`Open the free online Mie scattering calculator <https://pymiesim.onrender.com/>`__ or follow the :doc:`mie-scattering-calculator` example for a 500 nm sphere.
+Explore light scattering in your browser or use the Python API in a notebook.
+PyMieSim calculates the optical response and PyOptik supplies the material data.
 
-Configure and explore `PyMieSim <https://martinpdes.github.io/PyMieSim/>`_
-scattering simulations in Studio, or call the lightweight Python
-API from scripts and notebooks.
+.. container:: studio-actions
+
+   .. button-link:: https://pymiesim.onrender.com/
+      :color: primary
+
+      Launch Studio
+
+   .. button-link:: https://pymiesim.onrender.com/examples
+      :color: primary
+      :outline:
+
+      Browse examples
+
+.. image:: _static/app-screenshot.png
+   :alt: Studio home with Single scatterer, Parameter scan, Ensemble optics and five featured examples
+   :target: https://pymiesim.onrender.com/
+
+Choose a workspace
+------------------
+
+.. grid:: 1 1 3 3
+   :gutter: 2
+
+   .. grid-item-card:: Single scatterer
+      :link: https://pymiesim.onrender.com/single
+      :class-card: studio-single
+
+      Inspect angular scattering, polarization and near fields around one particle.
+
+   .. grid-item-card:: Parameter scan
+      :link: https://pymiesim.onrender.com/experiment
+      :class-card: studio-scan
+
+      Sweep wavelength, size or refractive index and compare multiple measures.
+
+   .. grid-item-card:: Ensemble optics
+      :link: https://pymiesim.onrender.com/population
+      :class-card: studio-ensemble
+
+      Calculate bulk optical properties of a dilute suspension of spheres.
+
+User guide
+----------
+
+For a worked example, follow the :doc:`mie-scattering-calculator` guide for a 500 nm sphere.
 
 .. grid:: 1 2 3 3
    :gutter: 2
@@ -64,22 +107,10 @@ API from scripts and notebooks.
    :caption: User guide
 
    getting_started
-   calculators
-   mie-scattering-calculator
-   tutorials
+   Calculators <calculators>
+   Sphere example <mie-scattering-calculator>
+   Tutorials <tutorials>
    how_it_works
    sharing
    Reference <reference>
    Project <project>
-
-Key features
-------------
-
-* Configure single scatterer, parameter-scan, and ensemble optics studies.
-* Explore scattering, absorption, extinction, efficiencies, and angular plots.
-* Share a complete simulation setup with a URL and export computed results as
-  CSV files.
-* Use the same calculations without starting Studio through the Python API.
-
-PyMieSim provides the scientific solver, and PyOptik provides the material
-catalogue. The interface handles input validation, plotting, and export.
