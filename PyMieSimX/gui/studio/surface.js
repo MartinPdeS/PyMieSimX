@@ -237,9 +237,7 @@ export class Surface {
       "° · El " +
       elevation.toFixed(1) +
       "° · " +
-      trace.surfacecolor[index].toPrecision(6) +
-      " " +
-      (trace.colorbar?.title?.text ?? "")
+      chart.colorScale.read(trace.surfacecolor[index], 6)
     );
   }
   snapshot() {

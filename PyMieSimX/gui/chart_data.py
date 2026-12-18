@@ -5,7 +5,6 @@ import numpy as np
 from plotly.colors import get_colorscale
 from PyMieSim.units import ureg
 from PyMieSimX.gui.computation import (
-    _format_plot_value,
     _is_angular_unit,
     _polar_theta_degrees,
     _resolve_x_axis,
@@ -93,12 +92,13 @@ def scan_chart(*, result: ExperimentResult, x_axis: str | None, projection: str)
         layout["yaxis" + suffix] = {"title": {"text": label + (f" [{unit}]" if unit and unit != "dimensionless" else "")}}
         for measure in measures:
             for keys, rows in groups.items():
-                labels = [measure]
-                for key, value in zip(variants, keys, strict=True):
-                    labels.append(f"{key} = {_format_plot_value(value)} {units.get(key, '')}".strip())
+                parameters = [
+                    {"name": key, "value": value, "unit": units.get(key, "")}
+                    for key, value in zip(variants, keys, strict=True)
+                ]
                 x = [row[axis] for row in rows] if axis else [0]
                 y = [row[measure] for row in rows]
-                trace = {"name": " · ".join(labels)}
+                trace = {"name": measure, "parameters": parameters}
                 if polar:
                     theta = _polar_theta_degrees(x, axis_unit)
                     radius = np.asarray(y, dtype=float)

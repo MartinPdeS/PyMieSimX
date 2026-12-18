@@ -54,14 +54,67 @@ function extent(values) {
     }
   return hi < lo ? [0, 1] : [lo, hi];
 }
-function fmt(v, digits = 4) {
+const prefixes = "qryzafpnµm kMGTPEZYRQ";
+function prefix(exponent) {
+  return prefixes[10 + exponent / 3]?.trim();
+}
+function fmt(v, digits = 4, compact = true) {
   if (typeof v !== "number") return String(v ?? "");
   if (!Number.isFinite(v)) return "—";
   if (!v) return "0";
   const n = Number(v.toPrecision(digits));
+  const exponent = 3 * Math.floor(Math.log10(Math.abs(n)) / 3);
+  if (
+    compact &&
+    (Math.abs(n) < 0.01 || Math.abs(n) >= 1000) &&
+    prefix(exponent)
+  )
+    return Number((n / 10 ** exponent).toPrecision(digits)) + prefix(exponent);
   return Math.abs(n) >= 1e5 || Math.abs(n) < 0.001
     ? n.toExponential().replace("e+", "e")
     : String(n);
+}
+
+// Select one unit for the entire axis. A prefix on m² is squared too.
+export function displayScale(unit, magnitude) {
+  const symbol = unit
+    .replace(/micrometer|micrometre|μm/g, "µm")
+    .replace(/nanometer|nanometre/g, "nm")
+    .replace(/millimeter|millimetre/g, "mm")
+    .replace(/meter|metre/g, "m")
+    .replace(/watt/g, "W")
+    .replace(/volt/g, "V")
+    .replace(/\s*(?:\*\*|\^)\s*2\b/g, "²")
+    .replace(/\s*\/\s*/g, "/")
+    .replace(/^degree$/, "°")
+    .replace(/^radian$/, "rad");
+  const match = symbol.match(
+    /^([qryzafpnµmkMGTPEZYRQ]?)(m²?|W|V²\/m²|V\/m|V|Hz)$/,
+  );
+  let label = match || ["°", "rad"].includes(symbol) ? symbol : unit,
+    factor = 1;
+  if (match && magnitude > 0 && Number.isFinite(magnitude)) {
+    const power = match[2].includes("²") ? 2 : 1;
+    const base = (prefixes.indexOf(match[1] || " ") - 10) * 3;
+    // Prefer 0.02 µm² over 20000 nm² on narrow axes.
+    const step =
+      3 *
+      Math.floor((Math.log10(magnitude) + (power === 2 ? 2 : 0)) / (3 * power));
+    const next = prefix(base + step);
+    if (next !== undefined) {
+      label = next + match[2];
+      factor = 10 ** (step * power);
+    }
+  }
+  const compact = !unit || unit === "dimensionless";
+  const tick = (v, digits) =>
+    fmt(typeof v === "number" ? v / factor : v, digits, compact);
+  return {
+    label,
+    tick,
+    read: (v, digits) =>
+      tick(v, digits) + (compact || typeof v !== "number" ? "" : " " + label),
+  };
 }
 function ticks(low, high, count) {
   const step = (high - low) / Math.max(1, count),
@@ -110,6 +163,10 @@ function colors(trace, values) {
   };
 }
 function scaleBar(chart, trace, map) {
+  chart.colorScale = displayScale(
+    trace.colorbar?.title?.text ?? "",
+    Math.max(Math.abs(map.lo), Math.abs(map.hi)),
+  );
   if (trace.showscale === false) return 0;
   const { svg, w, h, font } = chart;
   const compact = w < 480,
@@ -136,7 +193,7 @@ function scaleBar(chart, trace, map) {
     height: length,
     fill: "url(#" + id + ")",
   });
-  label(group, w - 6, y - 16, trace.colorbar?.title?.text ?? "", {
+  label(group, w - 6, y - 16, chart.colorScale.label, {
     "text-anchor": "end",
     "font-size": Math.min(size, compact ? 9 : 13),
   });
@@ -145,7 +202,7 @@ function scaleBar(chart, trace, map) {
       group,
       x + (compact ? 11 : 18),
       y + length * (1 - i / 4),
-      fmt(map.lo + ((map.hi - map.lo) * i) / 4, 3),
+      chart.colorScale.tick(map.lo + ((map.hi - map.lo) * i) / 4, 3),
       { "text-anchor": "start" },
     );
   return right;
@@ -175,6 +232,10 @@ class Chart {
     this.font = layout.font?.size ?? 13;
     this.traces = data.map((raw, i) => {
       const trace = { ...raw };
+      for (const { name, value, unit } of raw.parameters ?? []) {
+        const scale = displayScale(unit || "", Math.abs(value));
+        trace.name += " · " + name + " = " + scale.read(value, 7);
+      }
       if (raw.type === "surface")
         trace.cols = raw.z.shape
           ? Number(raw.z.shape.split(",")[1])
@@ -548,7 +609,30 @@ function axis(chart, key, config, values, p0, p1, includeZero, bar) {
       ? ticks(min, max, Math.min(count, Math.floor(max - min)))
       : ticks(min, max, count);
   const value = (v) => (category ? names[Math.round(v)] : log ? 10 ** v : v);
-  return { min, max, key, category, pixel, pos, invert, marks, value, config };
+  const title = config.title?.text ?? "";
+  const unit = title.match(/(?:\[([^\]]+)\]|\(([^()]+)\))$/);
+  const original = unit?.[1] ?? unit?.[2] ?? "";
+  const scale = displayScale(
+    original,
+    Math.max(Math.abs(value(min)), Math.abs(value(max))),
+  );
+  const caption = unit
+    ? title.slice(0, unit.index) + unit[0].replace(original, scale.label)
+    : title;
+  return {
+    min,
+    max,
+    key,
+    category,
+    pixel,
+    pos,
+    invert,
+    marks,
+    value,
+    config,
+    scale,
+    caption,
+  };
 }
 function cartesian(chart, key, series, box) {
   const { svg, layout, ink, font } = chart;
@@ -651,7 +735,7 @@ function cartesian(chart, key, series, box) {
           stroke: ink,
           opacity: 0.14,
         });
-      const text = fmt(a.value(n), 5);
+      const text = a.scale.tick(a.value(n), 5);
       label(g, isX ? p : l - 8, isX ? b + fs + 3 : p, text, {
         "text-anchor": isX ? "middle" : "end",
         ...(isX && text.length * fs * 0.58 > (r - l) / marks.length
@@ -662,7 +746,7 @@ function cartesian(chart, key, series, box) {
           : {}),
       });
     }
-    const title = a.config.title?.text;
+    const title = a.caption;
     if (title) {
       const cx = isX ? (l + r) / 2 : box.left + fs * 0.75,
         cy = isX ? b + fs * 2 + 11 : (top + b) / 2;
@@ -700,7 +784,7 @@ function cartesian(chart, key, series, box) {
       const info = () =>
         [
           s.name,
-          fmt(s.x[i], 7) + " · " + fmt(s.y[i], 7),
+          x.scale.read(s.x[i], 7) + " · " + y.scale.read(s.y[i], 7),
           extra == null ? "" : "Error " + fmt(extra) + "%",
         ]
           .filter(Boolean)
@@ -869,13 +953,11 @@ function cartesian(chart, key, series, box) {
       const [i, j] = cell(px, py);
       if (i < 0 || j < 0 || i >= t.x.length || j >= t.y.length) return;
       return (
-        fmt(t.x[i]) +
+        x.scale.read(t.x[i]) +
         " · " +
-        fmt(t.y[j]) +
+        y.scale.read(t.y[j]) +
         "  →  " +
-        fmt(t.z[j * t.x.length + i], 7) +
-        " " +
-        (t.colorbar?.title?.text ?? "")
+        chart.colorScale.read(t.z[j * t.x.length + i], 7)
       );
     },
   });
@@ -1022,7 +1104,8 @@ function polar(chart, key, series, box) {
       points.push({
         px,
         py,
-        info: () => trace.name + " · " + fmt(theta) + "° · " + fmt(v, 7),
+        info: () =>
+          trace.name + " · " + fmt(theta, 4, false) + "° · " + fmt(v, 7),
       });
     }
     stroke(draw, d, trace);

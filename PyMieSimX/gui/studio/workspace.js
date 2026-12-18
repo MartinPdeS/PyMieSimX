@@ -1,4 +1,4 @@
-import { renderChart, refreshCharts, samples } from "./charts.js";
+import { displayScale, renderChart, refreshCharts, samples } from "./charts.js";
 import { attachMaterials } from "./material-panel.js";
 const $ = (selector) => document.querySelector(selector);
 const page = location.pathname.replace(/^\/studio\//, "/");
@@ -714,12 +714,15 @@ async function run() {
       const table = document.createElement("table");
       for (const row of [
         ["Property", "Value", "Unit", "Definition"],
-        ...results.map((item) => [
-          item.parameter,
-          item.value == null ? "—" : Number(item.value.toPrecision(6)),
-          item.unit,
-          item.definition,
-        ]),
+        ...results.map((item) => {
+          const scale = displayScale(item.unit, Math.abs(item.value));
+          return [
+            item.parameter,
+            item.value == null ? "—" : scale.tick(item.value, 6),
+            scale.label,
+            item.definition,
+          ];
+        }),
       ]) {
         const tr = table.insertRow();
         for (const value of row) tr.insertCell().textContent = value;

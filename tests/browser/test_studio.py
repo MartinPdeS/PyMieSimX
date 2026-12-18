@@ -266,6 +266,39 @@ def test_parameter_scan_plot_options(page):
     expect(plot.locator(".chart-legend")).to_be_hidden()
 
 
+def test_native_si_prefixes(page):
+    """Use one scale per axis, including squared units, without changing samples."""
+    page.goto("/experiment")
+    expect(page.locator("#csv")).to_be_enabled(timeout=30000)
+    expect(page.locator("#plot .chart-legend")).to_contain_text("diameter = 100 nm")
+    labels = page.evaluate("""
+        async () => {
+            const { renderChart, displayScale } = await import("/studio/static/charts.js");
+            const host = document.createElement("div");
+            host.style.cssText = "width:640px;height:400px";
+            document.body.append(host);
+            const x = [1e-6, 2e-6, 3e-6], y = [1e-12, 2e-12, 3e-12];
+            await renderChart(host, [{type:"scatter", x, y}], {
+                xaxis: {title: {text: "Diameter [meter]"}},
+                yaxis: {title: {text: "Csca [meter ** 2]"}}
+            });
+            return {
+                axes: Array.from(host.querySelectorAll("svg text"), node => node.textContent),
+                samples: [x[1], y[1]],
+                values: [["watt", 2e-9], ["V/m", -2500], ["nm", 1500],
+                         ["dimensionless", 3e-6], ["nm^2", 2e6], ["degree", 0],
+                         ["dimensionless", 0.5], ["volt ** 2 / meter ** 2", 2e-6]]
+                    .map(([unit, v]) => displayScale(unit, Math.abs(v)).read(v, 6))
+            };
+        }
+    """)
+    assert "Diameter [µm]" in labels["axes"]
+    assert "Csca [µm²]" in labels["axes"]
+    assert labels["axes"].count("2") == 2
+    assert labels["samples"] == [2e-6, 2e-12]
+    assert labels["values"] == ["2 nW", "-2.5 kV/m", "1.5 µm", "3µ", "2 µm²", "0 °", "0.5", "2 mV²/m²"]
+
+
 def test_native_chart_tools(page):
     """Zoom, inspect, toggle series and export a native scan without Plotly.js."""
     page.goto("/experiment")
