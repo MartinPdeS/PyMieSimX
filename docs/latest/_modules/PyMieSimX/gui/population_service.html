@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PyMieSimX.gui.population_service &#8212; PyMieSimX 0.5.13 documentation</title>
+    <title>PyMieSimX.gui.population_service &#8212; PyMieSimX 0.5.14 documentation</title>
   
   
   
@@ -31,7 +31,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_layout.css?v=d37d3476" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_layout.css?v=47ef99a5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../../../_static/pymiesimx.css?v=e252164e" />
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=06f8cc03"></script>
+    <script src="../../../_static/documentation_options.js?v=eedb8db3"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.13';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.14';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.13" />
+  <meta name="docsearch:version" content="0.5.14" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -658,6 +658,8 @@
 
 <span class="sd">    Diameters and vacuum wavelength are in nm. Number concentration is particles/mL;</span>
 <span class="sd">    volume concentration is a fraction from 0 to 1. Cross sections are per particle.</span>
+<span class="sd">    The distribution includes number-weighted scattering and absorption cross</span>
+<span class="sd">    sections per size bin in nm², ordered by diameter.</span>
 <span class="sd">    Gaussian distributions are truncated and renormalized within the supplied bounds.</span>
 <span class="sd">    Undefined albedo and anisotropy are returned as None. Host absorption is excluded.</span>
 <span class="sd">    """</span>
@@ -712,9 +714,15 @@
         <span class="n">g</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">setup</span><span class="o">.</span><span class="n">average_size_distribution</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="s2">"g"</span><span class="p">)</span><span class="o">.</span><span class="n">as_numpy</span><span class="p">())</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">g</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The solver returned nonfinite anisotropy."</span><span class="p">)</span>
-    <span class="n">q_number</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">setup</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"Qsca"</span><span class="p">,</span> <span class="s2">"Qabs"</span><span class="p">,</span> <span class="s2">"Qext"</span><span class="p">)</span><span class="o">.</span><span class="n">as_numpy</span><span class="p">())</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">@</span> <span class="n">weights</span>
+    <span class="n">efficiencies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">setup</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"Qsca"</span><span class="p">,</span> <span class="s2">"Qabs"</span><span class="p">,</span> <span class="s2">"Qext"</span><span class="p">)</span><span class="o">.</span><span class="n">as_numpy</span><span class="p">())</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">q_number</span> <span class="o">=</span> <span class="n">efficiencies</span> <span class="o">@</span> <span class="n">weights</span>
+    <span class="c1"># Each bin contributes its number fraction times the particle cross section in nm².</span>
+    <span class="n">contributions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">efficiencies</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">4</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">diameters</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">values</span><span class="p">[</span><span class="s2">"Cabs"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">contributions</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">if</span> <span class="n">matched</span><span class="p">:</span>
         <span class="n">q_number</span><span class="p">[:]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">contributions</span><span class="p">[:]</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">q_number</span><span class="p">)):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The solver returned nonfinite averaged efficiencies."</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
@@ -739,7 +747,8 @@
     <span class="n">add</span><span class="p">(</span><span class="s2">"mean_diameter"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">weights</span> <span class="o">@</span> <span class="n">diameters</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span> <span class="s2">"nm"</span><span class="p">,</span> <span class="s2">"Number-averaged diameter"</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span>
         <span class="s2">"results"</span><span class="p">:</span> <span class="n">rows</span><span class="p">,</span>
-        <span class="s2">"distribution"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"diameters_nm"</span><span class="p">:</span> <span class="p">(</span><span class="n">diameters</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="s2">"number_fractions"</span><span class="p">:</span> <span class="n">weights</span><span class="o">.</span><span class="n">tolist</span><span class="p">()},</span>
+        <span class="s2">"distribution"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"diameters_nm"</span><span class="p">:</span> <span class="p">(</span><span class="n">diameters</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="s2">"number_fractions"</span><span class="p">:</span> <span class="n">weights</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+                         <span class="s2">"scattering_nm2"</span><span class="p">:</span> <span class="n">contributions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="s2">"absorption_nm2"</span><span class="p">:</span> <span class="n">contributions</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()},</span>
         <span class="s2">"inputs"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"wavelength_nm"</span><span class="p">:</span> <span class="n">wavelength</span><span class="p">,</span> <span class="s2">"material"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">material</span><span class="p">),</span> <span class="s2">"medium"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">medium</span><span class="p">),</span>
                    <span class="s2">"distribution"</span><span class="p">:</span> <span class="n">distribution</span><span class="p">,</span> <span class="s2">"diameter_nm"</span><span class="p">:</span> <span class="n">serialize_value</span><span class="p">(</span><span class="n">diameter_nm</span><span class="p">),</span> <span class="s2">"width"</span><span class="p">:</span> <span class="n">serialize_value</span><span class="p">(</span><span class="n">width</span><span class="p">),</span>
                    <span class="s2">"minimum_nm"</span><span class="p">:</span> <span class="n">serialize_value</span><span class="p">(</span><span class="n">minimum_nm</span><span class="p">),</span> <span class="s2">"maximum_nm"</span><span class="p">:</span> <span class="n">serialize_value</span><span class="p">(</span><span class="n">maximum_nm</span><span class="p">),</span> <span class="s2">"sampling"</span><span class="p">:</span> <span class="n">serialize_value</span><span class="p">(</span><span class="n">sampling</span><span class="p">),</span>

@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PyMieSimX.gui.interface &#8212; PyMieSimX 0.5.13 documentation</title>
+    <title>PyMieSimX.gui.interface &#8212; PyMieSimX 0.5.14 documentation</title>
   
   
   
@@ -31,7 +31,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_layout.css?v=d37d3476" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_layout.css?v=47ef99a5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../../../_static/pymiesimx.css?v=e252164e" />
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=06f8cc03"></script>
+    <script src="../../../_static/documentation_options.js?v=eedb8db3"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.13';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.14';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.13" />
+  <meta name="docsearch:version" content="0.5.14" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -575,7 +575,7 @@
   
   
   <h1>Source code for PyMieSimX.gui.interface</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Dash application construction and backwards-compatible launcher."""</span>
+<span></span><span class="sd">"""Studio server and optional Dash embedding factory."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
@@ -584,15 +584,14 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span><span class="p">,</span> <span class="n">urlopen</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">webbrowser</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">dash</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dash</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">redirect</span><span class="p">,</span> <span class="n">request</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.admin</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin_login</span><span class="p">,</span> <span class="n">has_admin_session</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.callbacks</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_callbacks</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.layout</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_layout</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.admin</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin_login</span><span class="p">,</span> <span class="n">admin_logout</span><span class="p">,</span> <span class="n">has_admin_session</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.material_catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_material_catalog</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.services</span><span class="w"> </span><span class="kn">import</span> <span class="n">available_measures</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.seo</span><span class="w"> </span><span class="kn">import</span> <span class="n">PAGE_METADATA</span><span class="p">,</span> <span class="n">SearchDash</span><span class="p">,</span> <span class="n">register_page_metadata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.studio_api</span><span class="w"> </span><span class="kn">import</span> <span class="n">studio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.workspace_api</span><span class="w"> </span><span class="kn">import</span> <span class="n">workspace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">PAGE_METADATA</span><span class="p">,</span> <span class="n">register_crawlers</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.site</span><span class="w"> </span><span class="kn">import</span> <span class="n">site</span>
 
 <span class="n">LOGGER</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 <span class="n">GITHUB_RELEASES_URL</span> <span class="o">=</span> <span class="s2">"https://github.com/MartinPdeS/PyMieSimX/releases"</span>
@@ -613,10 +612,45 @@
         <span class="n">LOGGER</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Unable to initialize the PyOptik material catalog: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
 
 
+<div class="viewcode-block" id="create_studio_app">
+<a class="viewcode-back" href="../../../gui.html#PyMieSimX.gui.interface.create_studio_app">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_studio_app</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Flask</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Create the standalone Studio application.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    flask.Flask</span>
+<span class="sd">        Public pages, optical simulations, downloads and protected administration.</span>
+<span class="sd">    """</span>
+    <span class="n">application</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">static_folder</span><span class="o">=</span><span class="s2">"assets"</span><span class="p">,</span> <span class="n">static_url_path</span><span class="o">=</span><span class="s2">"/assets"</span><span class="p">)</span>
+    <span class="n">application</span><span class="o">.</span><span class="n">register_blueprint</span><span class="p">(</span><span class="n">studio</span><span class="p">)</span>
+    <span class="n">application</span><span class="o">.</span><span class="n">register_blueprint</span><span class="p">(</span><span class="n">workspace</span><span class="p">)</span>
+    <span class="n">application</span><span class="o">.</span><span class="n">register_blueprint</span><span class="p">(</span><span class="n">site</span><span class="p">)</span>
+    <span class="n">application</span><span class="o">.</span><span class="n">add_url_rule</span><span class="p">(</span><span class="s2">"/admin/login"</span><span class="p">,</span> <span class="n">view_func</span><span class="o">=</span><span class="n">admin_login</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s2">"GET"</span><span class="p">,</span> <span class="s2">"POST"</span><span class="p">])</span>
+    <span class="n">application</span><span class="o">.</span><span class="n">add_url_rule</span><span class="p">(</span><span class="s2">"/admin/logout"</span><span class="p">,</span> <span class="n">view_func</span><span class="o">=</span><span class="n">admin_logout</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s2">"POST"</span><span class="p">])</span>
+    <span class="n">_register_latest_download_route</span><span class="p">(</span><span class="n">application</span><span class="p">)</span>
+    <span class="n">register_crawlers</span><span class="p">(</span><span class="n">application</span><span class="p">)</span>
+
+    <span class="nd">@application</span><span class="o">.</span><span class="n">errorhandler</span><span class="p">(</span><span class="mi">404</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">missing_page</span><span class="p">(</span><span class="n">error</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Keep unknown URLs out of search indexes."""</span>
+        <span class="k">return</span> <span class="p">(</span><span class="s1">'&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;title&gt;Page not found&lt;/title&gt;'</span>
+                <span class="s1">'&lt;meta name="robots" content="noindex"&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;Page not found&lt;/h1&gt;'</span>
+                <span class="s1">'&lt;a href="/"&gt;Return to Studio&lt;/a&gt;&lt;/body&gt;&lt;/html&gt;'</span><span class="p">),</span> <span class="mi">404</span>
+
+    <span class="k">return</span> <span class="n">application</span></div>
+
+
+
 <div class="viewcode-block" id="create_dash_app">
 <a class="viewcode-back" href="../../../gui.html#PyMieSimX.gui.interface.create_dash_app">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">create_dash_app</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Dash</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_dash_app</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Create and configure the experiment dashboard Dash application."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.callbacks</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_callbacks</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.layout</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_layout</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.services</span><span class="w"> </span><span class="kn">import</span> <span class="n">available_measures</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSimX.gui.seo</span><span class="w"> </span><span class="kn">import</span> <span class="n">SearchDash</span><span class="p">,</span> <span class="n">register_page_metadata</span>
+
     <span class="n">application</span> <span class="o">=</span> <span class="n">SearchDash</span><span class="p">(</span>
         <span class="vm">__name__</span><span class="p">,</span>
         <span class="n">title</span><span class="o">=</span><span class="n">PAGE_METADATA</span><span class="p">[</span><span class="s2">"/"</span><span class="p">][</span><span class="s2">"title"</span><span class="p">],</span>
@@ -629,7 +663,10 @@
         <span class="s1">'&lt;link rel="icon" type="image/svg+xml" href="/assets/pymiesim-favicon.svg?v=3"&gt;'</span>
         <span class="s1">'&lt;link rel="shortcut icon" type="image/svg+xml" href="/assets/pymiesim-favicon.svg?v=3"&gt;'</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="n">application</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">register_blueprint</span><span class="p">(</span><span class="n">studio</span><span class="p">)</span>
+    <span class="n">application</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">register_blueprint</span><span class="p">(</span><span class="n">workspace</span><span class="p">)</span>
     <span class="n">application</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">add_url_rule</span><span class="p">(</span><span class="s2">"/admin/login"</span><span class="p">,</span> <span class="n">view_func</span><span class="o">=</span><span class="n">admin_login</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s2">"GET"</span><span class="p">,</span> <span class="s2">"POST"</span><span class="p">])</span>
+    <span class="n">application</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">add_url_rule</span><span class="p">(</span><span class="s2">"/admin/logout"</span><span class="p">,</span> <span class="n">view_func</span><span class="o">=</span><span class="n">admin_logout</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s2">"POST"</span><span class="p">])</span>
 
     <span class="nd">@application</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/admin"</span><span class="p">,</span> <span class="n">strict_slashes</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">admin_entry</span><span class="p">():</span>
@@ -638,7 +675,9 @@
             <span class="k">return</span> <span class="n">redirect</span><span class="p">(</span><span class="s2">"/admin/login"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">query_string</span> <span class="ow">or</span> <span class="n">request</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"/"</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">redirect</span><span class="p">(</span><span class="s2">"/admin"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">application</span><span class="o">.</span><span class="n">index</span><span class="p">()</span>
+        <span class="n">page</span> <span class="o">=</span> <span class="n">application</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">make_response</span><span class="p">(</span><span class="n">application</span><span class="o">.</span><span class="n">index</span><span class="p">())</span>
+        <span class="n">page</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">"Cache-Control"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"no-store"</span>
+        <span class="k">return</span> <span class="n">page</span>
 
     <span class="n">_register_latest_download_route</span><span class="p">(</span><span class="n">application</span><span class="o">.</span><span class="n">server</span><span class="p">)</span>
     <span class="n">initial_measures</span> <span class="o">=</span> <span class="n">available_measures</span><span class="p">(</span><span class="s2">"SphereSet"</span><span class="p">,</span> <span class="s2">"PhotodiodeSet"</span><span class="p">)</span>
@@ -682,7 +721,7 @@
 <div class="viewcode-block" id="OpticalSetupGUI">
 <a class="viewcode-back" href="../../../gui.html#PyMieSimX.gui.interface.OpticalSetupGUI">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">OpticalSetupGUI</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Backward-compatible wrapper around the Dash application."""</span>
+<span class="w">    </span><span class="sd">"""Launch the Studio web application."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">app</span> <span class="o">=</span> <span class="n">app</span>
@@ -698,8 +737,7 @@
 
 
 <span class="n">_initialize_material_catalog</span><span class="p">()</span>
-<span class="n">app</span> <span class="o">=</span> <span class="n">create_dash_app</span><span class="p">()</span>
-<span class="n">server</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">server</span>
+<span class="n">server</span> <span class="o">=</span> <span class="n">app</span> <span class="o">=</span> <span class="n">create_studio_app</span><span class="p">()</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

@@ -16,7 +16,7 @@ PyMieSimX
 `Open the free online Mie scattering calculator <https://pymiesim.onrender.com/>`__ or follow the :doc:`mie-scattering-calculator` example for a 500 nm sphere.
 
 Configure and explore `PyMieSim <https://martinpdes.github.io/PyMieSim/>`_
-scattering simulations in the Dash interface, or call the lightweight Python
+scattering simulations in Studio, or call the lightweight Python
 API from scripts and notebooks.
 
 .. grid:: 1 2 3 3
@@ -79,7 +79,7 @@ Key features
 * Explore scattering, absorption, extinction, efficiencies, and angular plots.
 * Share a complete simulation setup with a URL and export computed results as
   CSV files.
-* Use the same calculations without starting Dash through the Python API.
+* Use the same calculations without starting Studio through the Python API.
 
 PyMieSim provides the scientific solver, and PyOptik provides the material
 catalogue. The interface handles input validation, plotting, and export.
