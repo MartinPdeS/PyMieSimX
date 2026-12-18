@@ -1,3 +1,4 @@
+import { renderChart, refreshCharts, samples } from "./charts.js";
 import { attachMaterials } from "./material-panel.js";
 const $ = (selector) => document.querySelector(selector);
 const page = location.pathname.replace(/^\/studio\//, "/");
@@ -237,7 +238,10 @@ function render() {
       edit((controls) => {
         controls[key] = value;
         if (key === "single-representation" && value === "s1s2")
-          controls["single-projection"] = setup.plot_settings.coordinate_system === "polar" ? "polar_1d" : "2d";
+          controls["single-projection"] =
+            setup.plot_settings.coordinate_system === "polar"
+              ? "polar_1d"
+              : "2d";
       }, !!options),
     );
   form.replaceChildren();
@@ -438,8 +442,11 @@ function render() {
     if (single) {
       const projections = schema.projections[c["single-representation"]];
       if (!projections.some((item) => item.value === c["single-projection"])) {
-        c["single-projection"] = c["single-representation"] === "s1s2" && setup.plot_settings.coordinate_system === "polar"
-          ? "polar_1d" : projections[0].value;
+        c["single-projection"] =
+          c["single-representation"] === "s1s2" &&
+          setup.plot_settings.coordinate_system === "polar"
+            ? "polar_1d"
+            : projections[0].value;
       }
       bind(plot, "Projection", "single-projection", projections);
     } else {
@@ -449,7 +456,8 @@ function render() {
       ]);
     }
     const prefix = single ? "plot-single-" : "plot-experiment-";
-    const spatial = single && ["3d", "3d_radial"].includes(c["single-projection"]);
+    const spatial =
+      single && ["3d", "3d_radial"].includes(c["single-projection"]);
     const curves = scan || c["single-representation"] === "s1s2";
     for (const [name, label, key] of [
       ["font-size", "Font size", "font_size"],
@@ -479,22 +487,139 @@ function render() {
         label,
         value,
         key === "x_scale" ? ["linear", "log"] : null,
-        (next) =>
+        async (next) => {
+          if (!input.reportValidity()) return;
+          const ready = lastFigure && !$("#csv").disabled;
           edit(() => {
             c[prefix + name] = typeof value === "number" ? Number(next) : next;
-          }, false),
+          }, false);
+          if (ready) {
+            const start = revision;
+            await displayFigure(lastFigure, setup);
+            if (start === revision && !busy) {
+              $("#csv").disabled = false;
+              status("Plot updated");
+            }
+          }
+        },
       );
       if (typeof value === "number") {
         const font = key === "font_size";
         Object.assign(input, {
-          type: "number", required: true,
-          min: font ? 8 : 0.5, max: font ? 32 : 8, step: font ? 1 : 0.5,
+          type: "number",
+          required: true,
+          min: font ? 8 : 0.5,
+          max: font ? 32 : 8,
+          step: font ? 1 : 0.5,
         });
       }
     }
   }
 }
-const plotOptions = { responsive: true, displaylogo: false, scrollZoom: true };
+let lastFigure;
+async function displayFigure(figure, payload) {
+  const { controls: c, plot_settings: settings } = payload;
+  const prefix = single ? "plot-single-" : "plot-experiment-";
+  const grid = c[prefix + "grid"] ?? settings.show_grid;
+  const legend = c[prefix + "legend"] ?? settings.show_legend;
+  const width = c[prefix + "line-width"] ?? settings.line_width;
+  const logY = c[prefix + "y-scale"] ?? settings.log_y;
+  const first = figure.data[0],
+    spatial = first.type === "surface";
+  if (spatial && !scene)
+    throw Error("WebGL unavailable. Choose a 2D projection.");
+  const data = figure.data
+    .filter((t) => t.meta !== "source-schematic" || c["plot-single-source"])
+    .map((t) => {
+      if (t.meta === "source-schematic") return t;
+      return { ...t, showscale: legend, line: { ...t.line, width } };
+    });
+  const layout = structuredClone(figure.layout);
+  layout.font = { size: c[prefix + "font-size"] ?? settings.font_size };
+  layout.showlegend = legend;
+  layout.scene = { xaxis: { visible: c["plot-single-axes"] } };
+  const panels = new Set(
+    data
+      .filter((t) => !t.meta)
+      .map((t) => t.subplot ?? t.yaxis ?? (t.r ? "polar" : "y")),
+  );
+  for (const key of panels) {
+    if (key.startsWith("polar")) {
+      layout[key] = {
+        angularaxis: { showgrid: grid },
+        radialaxis: { showgrid: grid, type: logY ? "log" : "linear" },
+      };
+      continue;
+    }
+    const suffix = key.slice(1),
+      linear = first.type === "heatmap";
+    const x = (layout["xaxis" + suffix] ??= {}),
+      y = (layout["yaxis" + suffix] ??= {});
+    Object.assign(x, {
+      showgrid: grid,
+      type: linear ? "linear" : (c[prefix + "x-scale"] ?? settings.x_scale),
+    });
+    Object.assign(y, {
+      showgrid: grid,
+      type: !linear && logY ? "log" : "linear",
+    });
+  }
+  const height = Math.max(settings.graph_height, panels.size * 245);
+  $("#plot").style.height = height + "px";
+  if (single) $("#optical-view").style.height = height + "px";
+  $("#plot").classList.toggle("spatial", spatial);
+  const fixed = settings.template !== "match-theme",
+    dark = settings.template === "plotly_dark";
+  const paper = fixed ? (dark ? "#20252b" : "white") : "";
+  $("#plot").parentElement.style.setProperty(
+    "--scene-paper",
+    spatial ? paper : "",
+  );
+  $("#results").replaceChildren();
+  await renderChart("plot", data, layout, {
+    profile:
+      layout.yaxis?.scaleanchor === "x"
+        ? (trace, i, j) => {
+            const target = $("#results");
+            if (!trace) {
+              target.replaceChildren();
+              return;
+            }
+            if (!target.firstChild)
+              target.append(document.createElement("article"));
+            const n = trace.x.length;
+            const lines = [
+              {
+                name:
+                  "Along u · v = " + Number(trace.y[j].toPrecision(5)) + " nm",
+                x: trace.x,
+                y: trace.z.slice(j * n, (j + 1) * n),
+              },
+              {
+                name:
+                  "Along v · u = " + Number(trace.x[i].toPrecision(5)) + " nm",
+                x: trace.y,
+                y: Array.from(trace.y, (_, k) => trace.z[k * n + i]),
+              },
+            ];
+            return renderChart(
+              target.firstChild,
+              lines,
+              {
+                xaxis: { title: { text: "Position (nm)" } },
+                yaxis: { title: { text: "Field (V/m)" } },
+              },
+              { title: "Near-field profiles" },
+            );
+          }
+        : null,
+    title: $("#title").textContent,
+    ink: fixed ? (dark ? "#e3eefc" : "#172e47") : "",
+    background: spatial ? "" : paper,
+    orbit: scene?.orbit,
+  });
+  if (single) scene?.syncPlot(grid);
+}
 async function run() {
   if (busy || !setup || !form.reportValidity()) return;
   const start = revision;
@@ -504,14 +629,17 @@ async function run() {
   $("#run").disabled = $("#csv").disabled = true;
   status("Calculating…");
   try {
-    let result = await post("run", payload);
+    let result = await post("run", payload, single ? "&format=samples" : "");
+    const grid = result.csv === null ? result.figure.data[0] : null;
     if (scan) {
       job = result.id;
+      let delay = 50;
       while (["pending", "running"].includes(result.status)) {
         $("#cancel").hidden = result.status !== "pending";
         status(result.status === "pending" ? "Queued…" : "Running scan…");
-        await new Promise((resolve) => setTimeout(resolve, 350));
-        result = await post("result", payload, "&id=" + job);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        delay = Math.min(350, delay * 2);
+        result = await post("result", payload, "&format=samples&id=" + job);
       }
       if (result.status !== "succeeded") throw Error(result.status);
     }
@@ -552,7 +680,7 @@ async function run() {
       };
       $("#setup-title").textContent = "Number fraction";
       $("#title").textContent = "Optical contributions by size";
-      await Plotly.react(
+      await renderChart(
         "optical-view",
         [
           {
@@ -564,9 +692,8 @@ async function run() {
           },
         ],
         structuredClone(layout),
-        plotOptions,
       );
-      await Plotly.react(
+      await renderChart(
         "plot",
         ["Scattering", "Absorption"].map((name, i) => ({
           name,
@@ -582,7 +709,6 @@ async function run() {
           legend: { orientation: "h", y: 1.15 },
           yaxis: { title: { text: "Contribution (nm²)" } },
         },
-        plotOptions,
       );
       $("#scale").textContent = approximation;
       const table = document.createElement("table");
@@ -600,52 +726,27 @@ async function run() {
       }
       $("#results").replaceChildren(table);
     } else {
-      const { data, layout } = result.figure;
-      if (payload.plot_settings.graph_height) {
-        $("#plot").style.height = payload.plot_settings.graph_height + "px";
-        if (single) $("#optical-view").style.height = $("#plot").style.height;
-      }
-      const fixedTheme = payload.plot_settings.template !== "match-theme";
-      const spatial = single && data.some((trace) => trace.type === "surface");
-      $("#plot").classList.toggle("fixed-theme", fixedTheme);
-      delete layout.height;
-      delete layout.width;
-      Object.assign(layout, {
-        autosize: true,
-        title: { text: "" },
-        margin: { l: 55, r: 30, b: 65, t: 42 },
-        paper_bgcolor: fixedTheme && !spatial ? layout.plot_bgcolor : "transparent",
-      });
       $("#title").textContent = single
         ? result.summary.Representation
         : payload.controls["measure-select"].join(" · ");
-      $("#plot").classList.toggle("spatial", spatial);
-      // The floor sits behind Plotly, so paint fixed backgrounds below both layers.
-      $("#plot").parentElement.style.setProperty("--scene-paper", spatial && fixedTheme ? layout.plot_bgcolor : "");
-      if (spatial && scene) {
-        Object.assign(layout.scene, {
-          camera: scene.sharedCamera(layout.scene.xaxis.visible),
-          bgcolor: "transparent",
-          dragmode: "orbit",
-        });
-        layout.margin = { l: 12, r: 12, t: 12, b: 12 };
-        // Keep the color scale separate from the object and the orientation indicator.
-        data[0].colorbar = {
-          ...data[0].colorbar,
-          len: 0.72,
-          thickness: 15,
-        };
-      }
-      await Plotly.react("plot", data, layout, plotOptions);
-      if (single) scene?.syncPlot(spatial ? layout.scene.xaxis.showgrid : layout.xaxis.showgrid);
+      await displayFigure(result.figure, payload);
+      lastFigure = result.figure;
     }
     if (revision === start) {
-      csv = result.csv;
+      csv = grid ?? result.csv;
       $("#csv").disabled = !csv;
-      const fallback = scan && payload.controls["plot-experiment-projection"] === "polar"
-        && !result.figure.data.some((trace) => trace.type === "scatterpolar");
-      const summary = scan ? result.rows.toLocaleString() + " rows · Completed" : "Completed";
-      status(fallback ? summary + " · Polar needs an angular X axis. Showing Cartesian." : summary);
+      const fallback =
+        scan &&
+        payload.controls["plot-experiment-projection"] === "polar" &&
+        !result.figure.data.some((trace) => trace.type === "scatterpolar");
+      const summary = scan
+        ? result.rows.toLocaleString() + " rows · Completed"
+        : "Completed";
+      status(
+        fallback
+          ? summary + " · Polar needs an angular X axis. Showing Cartesian."
+          : summary,
+      );
     }
   } catch (error) {
     status(error.message, true);
@@ -694,17 +795,7 @@ $("#theme").onclick = () => {
   document.body.classList.toggle("dark");
   localStorage.studioTheme = theme();
   render();
-  for (const node of document.querySelectorAll("article .js-plotly-plot")) {
-    if (node.classList.contains("fixed-theme")) continue;
-    const ink = style().font.color;
-    Plotly.relayout(node, {
-      "font.color": ink,
-      plot_bgcolor: "transparent",
-      "scene.bgcolor": "transparent",
-      "xaxis.color": ink,
-      "yaxis.color": ink,
-    });
-  }
+  refreshCharts();
 };
 $("#reset").onclick = () =>
   edit(() => {
@@ -712,7 +803,24 @@ $("#reset").onclick = () =>
   });
 $("#python").onclick = async () =>
   download("py", (await post("python", setup)).source);
-$("#csv").onclick = () => download("csv", csv);
+$("#csv").onclick = () => {
+  if (typeof csv === "string") return download("csv", csv);
+  const x = samples(csv.x),
+    y = samples(csv.y),
+    z = samples(csv.z);
+  const surface = csv.type === "surface";
+  const values = surface ? samples(csv.surfacecolor) : z;
+  const rows = [surface ? "series,x,y,z,value" : "series,x,y,value"];
+  for (let i = 0; i < values.length; i++) {
+    const row = surface
+      ? [x[i], y[i], z[i], values[i]]
+      : [x[i % x.length], y[Math.floor(i / x.length)], values[i]];
+    rows.push(
+      "value," + row.map((v) => (Number.isFinite(v) ? v : "")).join(","),
+    );
+  }
+  download("csv", rows.join("\n") + "\n");
+};
 $("#save").onclick = async () => {
   await post("validate", setup);
   const json = JSON.stringify(setup, null, 2);
@@ -765,12 +873,6 @@ document.onkeydown = (event) => {
     $(event.shiftKey ? "#redo" : "#undo").click();
   }
 };
-const observer = new ResizeObserver((entries) => {
-  for (const { target } of entries)
-    if (target.clientWidth && target.data) Plotly.Plots.resize(target);
-});
-observer.observe($("#plot"));
-if (population) observer.observe($("#optical-view"));
 try {
   schema = await request("schema");
   const defaults = single

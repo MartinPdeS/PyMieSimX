@@ -1,7 +1,9 @@
 """Exercise the production Studio routes, interaction and exports in Chrome."""
 
 import json
+from io import StringIO
 from threading import Thread
+import pandas as pd
 import pytest
 from playwright.sync_api import expect, sync_playwright
 from werkzeug.serving import make_server
@@ -88,7 +90,17 @@ def test_open_example(page, item):
         assert requests[0]["controls"][key] == value
     with page.expect_download() as download:
         page.locator("#csv").click()
-    assert len(download.value.path().read_text().splitlines()) > 1
+    exported = download.value.path().read_text()
+    assert len(exported.splitlines()) > 1
+    if requests[0]["controls"].get("single-representation") in {"nearfields", "spf"}:
+        # Compare all browser-exported samples, including the grid orientation,
+        # with the original API response for this exact setup.
+        original = page.request.post("/studio/api/v1/run", data=requests[0]).json()["csv"]
+        pd.testing.assert_frame_equal(
+            pd.read_csv(StringIO(exported), float_precision="round_trip"),
+            pd.read_csv(StringIO(original), float_precision="round_trip"),
+            check_exact=True, check_dtype=False,
+        )
 
 
 def test_preview_and_slice(page):
@@ -100,14 +112,20 @@ def test_preview_and_slice(page):
     expect(floor).to_be_visible()
     assert floor.bounding_box() == page.locator("#plot").bounding_box()
     assert floor.bounding_box()["y"] == canvas.bounding_box()["y"]
-    initial = page.evaluate("document.querySelector('#plot').layout.scene.camera.eye")
+    surface = page.locator(".field-surface")
+    initial = surface.get_attribute("data-eye")
     canvas.hover()
     page.mouse.down()
     page.mouse.move(640, 450, steps=6)
     page.mouse.up()
-    page.wait_for_function("initial => document.querySelector('#plot').layout.scene.camera.eye.x !== initial", arg=initial["x"])
+    expect(surface).not_to_have_attribute("data-eye", initial)
     page.locator("#camera").click()
-    page.wait_for_function("initial => document.querySelector('#plot').layout.scene.camera.eye.x === initial", arg=initial["x"])
+    expect(surface).to_have_attribute("data-eye", initial)
+    page.locator("#plot > svg").hover()
+    page.mouse.down()
+    page.mouse.move(940, 510, steps=4)
+    page.mouse.up()
+    expect(surface).not_to_have_attribute("data-eye", initial)
     page.locator("#inputs select").first.select_option("Gaussian")
     expect(canvas).to_have_attribute("role", "img")
     assert "Gaussian" in canvas.get_attribute("aria-label")
@@ -190,23 +208,23 @@ def test_surface_plot_options(page):
     options.get_by_label("Grid").uncheck()
     options.get_by_label("Axes").check()
     options.get_by_label("Font size").fill("22")
-    page.locator("#run").click()
+    options.get_by_label("Font size").press("Tab")
+    expect(page.locator("#status")).to_have_text("Plot updated")
     expect(page.locator("#csv")).to_be_enabled(timeout=20000)
     expect(page.locator(".analysis-floor")).to_be_hidden()
-    assert plot.evaluate("p => p._fullLayout.scene.xaxis.visible")
-    assert not plot.evaluate("p => p._fullLayout.scene.xaxis.showgrid")
-    assert plot.evaluate("p => p._fullData[0].colorbar.tickfont.size") == 22
+    expect(plot.locator(".scene-axes")).to_be_visible()
+    expect(plot.locator(".color-scale")).to_have_attribute("font-size", "22")
     options.get_by_label("Color scale").uncheck()
     options.get_by_label("Grid").check()
     page.locator("#run").click()
     expect(page.locator("#csv")).to_be_enabled(timeout=20000)
     expect(page.locator(".analysis-floor")).to_be_visible()
-    assert not plot.evaluate("p => p._fullData[0].showscale")
+    expect(plot.locator(".color-scale")).to_have_count(0)
     options.get_by_label("Projection").select_option("2d")
     expect(options.get_by_label("Axes")).to_have_count(0)
     page.locator("#run").click()
     expect(page.locator("#csv")).to_be_enabled(timeout=20000)
-    assert not plot.evaluate("p => p._fullData[0].showscale")
+    expect(plot.locator(".color-scale")).to_have_count(0)
 
 
 def test_explicit_projection_overrides_saved_polar(page):
@@ -223,7 +241,10 @@ def test_explicit_projection_overrides_saved_polar(page):
     page.get_by_label("Line width").fill("4.5")
     page.locator("#run").click()
     expect(page.locator("#csv")).to_be_enabled(timeout=20000)
-    assert page.locator("#plot").evaluate("p => [p.data[0].type, p.data[0].line.width, p._fullLayout.showlegend]") == ["scatter", 4.5, False]
+    plot = page.locator("#plot")
+    expect(plot).to_have_attribute("data-kind", "scatter")
+    expect(plot.locator(".series-line").first).to_have_attribute("stroke-width", "4.5")
+    expect(plot.locator(".chart-legend")).to_be_hidden()
 
 
 def test_parameter_scan_plot_options(page):
@@ -240,6 +261,51 @@ def test_parameter_scan_plot_options(page):
     expect(page.locator("#csv")).to_be_enabled(timeout=30000)
     expect(page.locator("#status")).to_contain_text("angular X axis")
     plot = page.locator("#plot")
-    assert plot.evaluate("p => p._fullLayout.xaxis.type") == "log"
-    assert not plot.evaluate("p => p._fullLayout.xaxis.showgrid")
-    expect(plot.locator(".legend")).to_have_count(0)
+    expect(plot.locator("[data-panel]")).to_have_attribute("data-x-scale", "log")
+    expect(plot.locator(".chart-grid")).to_have_count(0)
+    expect(plot.locator(".chart-legend")).to_be_hidden()
+
+
+def test_native_chart_tools(page):
+    """Zoom, inspect, toggle series and export a native scan without Plotly.js."""
+    page.goto("/experiment")
+    expect(page.locator("#csv")).to_be_enabled(timeout=30000)
+    assert page.evaluate("typeof window.Plotly") == "undefined"
+    chart = page.locator("#plot")
+    line = chart.locator(".series-line").first
+    initial = line.get_attribute("d")
+    chart.get_by_role("button", name="Zoom in").click()
+    expect(line).not_to_have_attribute("d", initial)
+    chart.get_by_role("button", name="Reset plot").click()
+    expect(line).to_have_attribute("d", initial)
+    chart.locator("svg").hover()
+    expect(chart.locator(".plot-readout")).to_be_visible()
+    legend = chart.locator(".chart-legend button").first
+    legend.click()
+    expect(chart.locator(".series-line")).to_have_count(1)
+    legend.click()
+    expect(chart.locator(".series-line")).to_have_count(2)
+    for extension, signature in [("SVG", b"<svg"), ("PNG", b"\x89PNG")]:
+        with page.expect_download() as downloaded:
+            chart.get_by_role("button", name="Download " + extension).click()
+        assert downloaded.value.path().read_bytes().startswith(signature)
+
+
+def test_near_field_profiles_and_raster_export(page):
+    """Inspect two perpendicular cuts without submitting another solver job."""
+    runs = []
+    page.on("request", lambda request: runs.append(request.url) if "/api/v1/run?" in request.url else None)
+    page.goto("/examples")
+    page.locator("#example-gold-near-field a").click()
+    expect(page.locator("#csv")).to_be_enabled(timeout=30000)
+    chart = page.locator("#plot")
+    chart.get_by_role("button", name="Inspect near-field cross-sections").click()
+    expect(page.locator("#results .series-line")).to_have_count(2)
+    crosshair = chart.locator(".crosshair")
+    initial = crosshair.get_attribute("d")
+    chart.locator("svg").click(position={"x": 245, "y": 211})
+    expect(crosshair).not_to_have_attribute("d", initial)
+    assert len(runs) == 1
+    with page.expect_download() as downloaded:
+        chart.get_by_role("button", name="Download PNG").click()
+    assert downloaded.value.path().read_bytes().startswith(b"\x89PNG")

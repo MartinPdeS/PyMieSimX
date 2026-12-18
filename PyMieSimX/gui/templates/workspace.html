@@ -1,6 +1,14 @@
 {% extends "base.html" %}
 {% block head %}
-<script defer src="/studio/plotly.js"></script>
+<link rel="preload" href="/studio/api/v1/schema" as="fetch" crossorigin>
+<link rel="modulepreload" href="/studio/static/material-panel.js">
+{% if path == '/single' %}
+<link rel="modulepreload" href="/studio/static/optics.js">
+<link rel="modulepreload" href="/studio/static/three.module.min.js">
+<link rel="modulepreload" href="/studio/static/three.core.min.js">
+{% endif %}
+<link rel="stylesheet" href="/studio/static/charts.css">
+<link rel="modulepreload" href="/studio/static/charts.js">
 <script type="module" src="/studio/static/workspace.js"></script>
 {% endblock %}
 {% block content %}

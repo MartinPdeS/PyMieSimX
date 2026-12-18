@@ -3,7 +3,8 @@ How it works
 
 PyMieSimX separates the interactive application from the optical calculations.
 Studio sends inputs to the Flask API for validation and normalization before calling
-PyMieSim. Results are converted into tables and Plotly figures for the browser.
+PyMieSim. The browser draws the results directly from numerical samples in
+the three simulation workspaces.
 
 The main pieces are:
 

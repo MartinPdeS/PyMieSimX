@@ -1,6 +1,9 @@
 """Integration checks for the custom browser client and HTTP simulation API."""
 
 import time
+import numpy as np
+from PyMieSimX.gui.chart_data import scan_chart
+from PyMieSimX.gui.computation import _plotly_array
 import pytest
 from PyMieSimX.gui.interface import server
 from PyMieSimX.gui.sharing import control_key
@@ -61,6 +64,12 @@ def test_studio_roundtrip_and_results(client, setup):
         assert response.json["rows"] == 6
         assert "Qsca,Qext" in response.json["csv"].splitlines()[0]
         assert response.json["figure"]["data"]
+        samples = client.post(API + "result?id=" + job_id + "&format=samples", json=setup).json
+        assert samples["csv"] == response.json["csv"]
+        assert len(samples["figure"]["data"]) == len(response.json["figure"]["data"])
+        for series, original in zip(samples["figure"]["data"], response.json["figure"]["data"], strict=True):
+            for coordinate in ("x", "y"):
+                np.testing.assert_array_equal(series[coordinate], _plotly_array(original[coordinate]))
         assert client.post(API + "result?id=missing", json=setup).status_code == 404
     elif setup["page"] == "/single":
         assert len(response.json["figure"]["data"]) == 2
@@ -80,3 +89,46 @@ def test_studio_error_recovery_and_materials(client):
     assert client.get(API + "material").status_code == 400
     probe = client.get(API + "material?id=main/SiO2/Malitson&lower_nm=400&upper_nm=800&wavelength_nm=632.8")
     assert probe.json["probe"] == pytest.approx([1.45702, 0], abs=1e-5)
+
+
+@pytest.mark.parametrize("setup", ["/single"], indirect=True)
+def test_deferred_grid_export(client, setup):
+    """Omitting the redundant CSV leaves the complete plot and summary intact."""
+    setup["controls"].update({"single-representation": "spf", "single-projection": "3d_radial", "plot-single-source": True})
+    original = client.post(API + "run", json=setup).json
+    deferred = client.post(API + "run?format=samples", json=setup).json
+    assert len(original["csv"].splitlines()) == 24**2 + 1
+    assert deferred["summary"] == original["summary"]
+    assert deferred["csv"] is None
+    for name in ("x", "y", "z", "surfacecolor"):
+        np.testing.assert_array_equal(
+            _plotly_array(deferred["figure"]["data"][0][name]),
+            _plotly_array(original["figure"]["data"][0][name]),
+        )
+    assert all(item["meta"] == "source-schematic" for item in deferred["figure"]["data"][1:])
+
+
+@pytest.mark.parametrize("route", ["/single", "/experiment", "/population", "/rayleigh-scattering"])
+def test_studio_native_assets(client, route):
+    """Studio loads native charts without downloading the Plotly bundle."""
+    shell = client.get(route).text
+    assert "/studio/static/charts.js" in shell
+    assert "plotly.js" not in shell
+    assert client.get("/studio/static/charts.js").status_code == 200
+
+
+def test_native_scan_polar_units_and_panels():
+    """Sort radian samples in degrees without reordering the numerical export."""
+    result = {
+        "parameter_columns": ["angle"], "measure": "Qsca", "measures": ["Qsca", "Csca"],
+        "units": {"angle": "radian", "Qsca": "dimensionless", "Csca": "meter ** 2"},
+        "rows": [{"angle": np.pi, "Qsca": 1, "Csca": 1e-12}, {"angle": np.pi / 2, "Qsca": 3, "Csca": 2e-12}],
+        "row_count": 2,
+    }
+    response = scan_chart(result=result, x_axis="angle", projection="polar")
+    first, second = response["figure"]["data"]
+    assert [first["subplot"], second["subplot"]] == ["polar", "polar2"]
+    assert first["theta"] == second["theta"] == [90, 180]
+    assert first["r"] == [3, 1]
+    assert second["r"] == [2e-12, 1e-12]
+    assert float(response["csv"].splitlines()[1].split(",")[0]) == np.pi

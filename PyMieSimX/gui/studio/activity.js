@@ -1,3 +1,4 @@
+import { renderChart } from "./charts.js";
 const $ = (selector) => document.querySelector(selector);
 let paused = false,
   rows = [],
@@ -107,10 +108,7 @@ async function refresh(checkOnly = false) {
     table();
     for (const [i, id] of ["traffic", "pages"].entries()) {
       const figure = data.plots[i];
-      Plotly.react(id, figure.data, figure.layout, {
-        responsive: true,
-        displayModeBar: false,
-      });
+      await renderChart(id, figure.data, figure.layout);
     }
   } catch {
     $("#updated").textContent = "Refresh failed. Try again.";

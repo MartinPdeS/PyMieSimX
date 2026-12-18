@@ -282,7 +282,7 @@ def build_single_setup(
     return Simulation(scatterer=scatterer, source=source)
 
 
-def build_single_figure(
+def single_samples(
     *,
     source_type: str,
     source_values: Dict[str, Any],
@@ -293,10 +293,28 @@ def build_single_figure(
     projection: str = "3d_radial",
     nearfield_mode: str = "absolute",
     include_incident_field: bool = True,
-    plot_settings: dict[str, Any] | None = None,
-    theme: str = "light",
-) -> tuple[go.Figure, dict[str, str]]:
-    """Compute one single-scatterer representation and turn it into Plotly."""
+) -> tuple[list[dict], dict, dict[str, str]]:
+    """Compute full-resolution plot samples shared by Studio and the Python API.
+
+    Parameters
+    ----------
+    source_type, scatterer_type, representation, projection : str
+        Model and display selections from the single-scatterer workspace.
+    source_values, scatterer_values : dict
+        Model inputs in the units of the corresponding schema fields.
+    sampling : int
+        Number of points per axis, bounded to 24 through 300.
+    nearfield_mode : str
+        Absolute magnitude or real part of the selected field.
+    include_incident_field : bool
+        Include the incident field in near-field calculations.
+
+    Returns
+    -------
+    tuple
+        Series with NumPy arrays, axis and overlay metadata, and run summary.
+        Field grids are indexed by row then column.
+    """
     setup = build_single_setup(
         source_type=source_type,
         source_values=source_values,
@@ -304,22 +322,23 @@ def build_single_figure(
         scatterer_values=scatterer_values,
     )
     sampling = max(24, min(int(sampling), 300))
-    figure = go.Figure()
+    data = []
+    layout = {}
 
     if representation == "s1s2":
         angles = np.linspace(-np.pi, np.pi, sampling) * ureg.radian
         s1, s2 = setup.get_s1s2(angles=angles)
         x = angles.to(ureg.degree).magnitude
         if projection == "polar_1d":
-            figure.add_trace(go.Scatterpolar(theta=x, r=np.abs(s1.magnitude), mode="lines", name="|S1|"))
-            figure.add_trace(go.Scatterpolar(theta=x, r=np.abs(s2.magnitude), mode="lines", name="|S2|"))
-            figure.update_layout(polar={"angularaxis": {"direction": "counterclockwise", "rotation": 90}, "radialaxis": {"title": {"text": ""}}})
+            data.append(dict(type="scatterpolar", theta=x, r=np.abs(s1.magnitude), mode="lines", name="|S1|"))
+            data.append(dict(type="scatterpolar", theta=x, r=np.abs(s2.magnitude), mode="lines", name="|S2|"))
+            layout.update(polar={"angularaxis": {"direction": "counterclockwise", "rotation": 90}, "radialaxis": {"title": {"text": ""}}})
         else:
-            figure.add_trace(go.Scatter(x=x, y=np.abs(s1.magnitude), mode="lines", name="|S1|"))
-            figure.add_trace(go.Scatter(x=x, y=np.abs(s2.magnitude), mode="lines", name="|S2|"))
-            figure.update_xaxes(title="Scattering angle [degree]")
-            figure.update_yaxes(title=f"Amplitude [{_unit_label(s1, 'meter')}]")
-        figure.update_layout(meta={"polar_axis_unit": "degree"})
+            data.append(dict(type="scatter", x=x, y=np.abs(s1.magnitude), mode="lines", name="|S1|"))
+            data.append(dict(type="scatter", x=x, y=np.abs(s2.magnitude), mode="lines", name="|S2|"))
+            layout.setdefault("xaxis", {})["title"] = {"text": "Scattering angle [degree]"}
+            layout.setdefault("yaxis", {})["title"] = {"text": f"Amplitude [{_unit_label(s1, 'meter')}]"}
+        layout.update(meta={"polar_axis_unit": "degree"})
         title = "S1 / S2 scattering amplitudes"
     elif representation.startswith("nearfields"):
         nearfield_components = {
@@ -339,17 +358,17 @@ def build_single_figure(
         colorscale = PYMIESIM_BLUE_BLACK_RED if signed else "Inferno"
         x = np.asarray(nearfields.u.to(ureg.nanometer).magnitude, dtype=float)
         y = np.asarray(nearfields.v.to(ureg.nanometer).magnitude, dtype=float)
-        # PyMieSim indexes fields as (u, v); Plotly indexes z as (y, x).
+        # PyMieSim indexes fields as (u, v); the chart indexes z as (y, x).
         heatmap_kwargs = {"x": x, "y": y, "z": values.T, "colorscale": colorscale, "colorbar": {"title": "V/m"}}
         if signed:
             maximum = float(np.max(np.abs(values)))
             maximum = maximum if maximum > 0 else 1.0
             heatmap_kwargs.update(zmin=-maximum, zmax=maximum, zmid=0)
-        figure = go.Figure(data=go.Heatmap(**heatmap_kwargs))
-        figure.update_layout(shapes=_nearfield_scatterer_shapes(nearfields))
-        figure.update_layout(yaxis={"scaleanchor": "x", "scaleratio": 1})
-        figure.update_xaxes(title="Plane u [nanometer]")
-        figure.update_yaxes(title="Plane v [nanometer]")
+        data.append(dict(type="heatmap", **heatmap_kwargs))
+        layout.update(shapes=_nearfield_scatterer_shapes(nearfields))
+        layout.update(yaxis={"scaleanchor": "x", "scaleratio": 1})
+        layout.setdefault("xaxis", {})["title"] = {"text": "Plane u [nanometer]"}
+        layout.setdefault("yaxis", {})["title"] = {"text": "Plane v [nanometer]"}
         value_label = "|" if nearfield_mode != "real" else "Re("
         value_suffix = "|" if nearfield_mode != "real" else ")"
         field_label = "total" if include_incident_field else "scattered"
@@ -395,8 +414,8 @@ def build_single_figure(
                     surface_z = sphere_z * radius
                 else:
                     surface_x, surface_y, surface_z = sphere_x, sphere_y, sphere_z
-                figure = go.Figure(data=go.Surface(x=surface_x, y=surface_y, z=surface_z, surfacecolor=surface_values, colorscale="Viridis", colorbar={"title": value_unit}))
-                figure.update_layout(
+                data.append(dict(type="surface", x=surface_x, y=surface_y, z=surface_z, surfacecolor=surface_values, colorscale="Viridis", colorbar={"title": value_unit}))
+                layout.update(
                     scene={
                         "xaxis": {"title": "x", "range": [-1, 1]},
                         "yaxis": {"title": "y", "range": [-1, 1]},
@@ -404,29 +423,54 @@ def build_single_figure(
                         "aspectmode": "cube",
                     }
                 )
-                if (plot_settings or {}).get("show_source", True):
-                    polarization = parse_quantity_expression(source_values.get("polarization", "0"), ureg.degree)
-                    add_source_overlay(figure=figure, source_type=source_type, polarization=float(polarization.to(ureg.radian).magnitude))
             else:
-                figure = go.Figure(data=go.Heatmap(x=azimuth, y=polar, z=values, colorscale="Viridis", colorbar={"title": value_unit}))
-                figure.update_xaxes(title="Azimuth angle [degree]")
-                figure.update_yaxes(title="Polar angle [degree]")
+                data.append(dict(type="heatmap", x=azimuth, y=polar, z=values, colorscale="Viridis", colorbar={"title": value_unit}))
+                layout.setdefault("xaxis", {})["title"] = {"text": "Azimuth angle [degree]"}
+                layout.setdefault("yaxis", {})["title"] = {"text": "Polar angle [degree]"}
         else:
-            figure.add_trace(go.Scatter(y=values.ravel(), mode="lines", name=field))
-            figure.update_xaxes(title="Scattering angle [degree]")
-            figure.update_yaxes(title=f"{value_label} [{value_unit}]")
+            data.append(dict(type="scatter", y=values.ravel(), mode="lines", name=field))
+            layout.setdefault("xaxis", {})["title"] = {"text": "Scattering angle [degree]"}
+            layout.setdefault("yaxis", {})["title"] = {"text": f"{value_label} [{value_unit}]"}
         title = f"{value_label} representation" if representation.startswith("stokes") else f"{representation.title()} representation"
+
+    layout["title"] = title
+    return data, layout, {"Representation": representation.upper(), "Sampling": str(sampling), "Scatterer": scatterer_type}
+
+
+def build_single_figure(
+    *,
+    source_type: str,
+    source_values: Dict[str, Any],
+    scatterer_type: str,
+    scatterer_values: Dict[str, Any],
+    representation: str,
+    sampling: int,
+    projection: str = "3d_radial",
+    nearfield_mode: str = "absolute",
+    include_incident_field: bool = True,
+    plot_settings: dict[str, Any] | None = None,
+    theme: str = "light",
+) -> tuple[go.Figure, dict[str, str]]:
+    """Compute one single-scatterer representation and turn it into Plotly."""
+    data, layout, summary = single_samples(
+        source_type=source_type, source_values=source_values, scatterer_type=scatterer_type,
+        scatterer_values=scatterer_values, representation=representation, sampling=sampling,
+        projection=projection, nearfield_mode=nearfield_mode, include_incident_field=include_incident_field,
+    )
+    figure = go.Figure(data=data, layout=layout)
+    if data[0]["type"] == "surface" and (plot_settings or {}).get("show_source", True):
+        polarization = parse_quantity_expression(source_values.get("polarization", "0"), ureg.degree)
+        add_source_overlay(figure=figure, source_type=source_type, polarization=float(polarization.to(ureg.radian).magnitude))
 
     figure.update_layout(
         template="plotly_white",
         paper_bgcolor="rgba(0, 0, 0, 0)",
         plot_bgcolor="white",
         margin={"l": 45, "r": 20, "t": 55, "b": 45},
-        title=title,
         legend_title_text="",
     )
     apply_plot_settings(figure, plot_settings, theme)
-    return figure, {"Representation": representation.upper(), "Sampling": str(sampling), "Scatterer": scatterer_type}
+    return figure, summary
 
 
 def _unit_label(value: Any, fallback: str) -> str:
@@ -1095,7 +1139,7 @@ def _is_angular_unit(unit: Any) -> bool:
 
 def _polar_theta_degrees(values: Any, unit: Any) -> np.ndarray:
     """Convert serialized angular values to the degree convention used by Plotly."""
-    theta = pd.to_numeric(values, errors="coerce").to_numpy(dtype=float)
+    theta = np.asarray(pd.to_numeric(values, errors="coerce"), dtype=float)
     normalized = str(unit or "").strip().lower().replace("°", "degree")
     if normalized in {"rad", "radian", "radians"}:
         theta = np.rad2deg(theta)

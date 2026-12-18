@@ -60,3 +60,18 @@ def test_postgres_visit_history_upgrades_legacy_rows(*, monkeypatch):
     assert any("ADD COLUMN IF NOT EXISTS ip_address TEXT" in statement for statement in statements)
     assert any("ADD COLUMN IF NOT EXISTS organization TEXT" in statement for statement in statements)
     assert any("ADD COLUMN IF NOT EXISTS user_agent TEXT" in statement for statement in statements)
+
+
+def test_counter_update_uses_one_connection(*, monkeypatch):
+    """Read the incremented counters before leaving the write transaction."""
+    connect = MagicMock()
+    cursor = connect.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+    cursor.fetchall.return_value = [(usage_metrics.METRIC_SINGLE_RUN_COUNT, 19)]
+    monkeypatch.setattr(usage_metrics, "_use_postgres_backend", lambda: True)
+    monkeypatch.setattr(usage_metrics, "_connect_postgres", connect)
+
+    assert usage_metrics.record_single_run().single_run_count == 19
+    connect.assert_called_once_with()
+    statements = [call.args[0] for call in cursor.execute.call_args_list]
+    assert "INSERT INTO" in statements[-2]
+    assert "SELECT metric_name" in statements[-1]

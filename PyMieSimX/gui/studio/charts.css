@@ -1,0 +1,111 @@
+.native-chart {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  height: 238px;
+  font-variant-numeric: tabular-nums;
+}
+.native-chart > svg,
+.native-chart > .field-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.native-chart > svg {
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.native-chart[data-kind="surface"] > svg {
+  cursor: grab;
+}
+.native-chart > svg:active {
+  cursor: grabbing;
+}
+.native-chart .chart-tools {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.chart-tools button,
+.chart-legend button {
+  font: inherit;
+  line-height: 1.2;
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  padding: 3px 6px;
+}
+.chart-tools button {
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 24px;
+  height: 24px;
+}
+.chart-tools button:nth-child(-n + 3) {
+  font-size: 16px;
+  line-height: 1;
+}
+.chart-tools button:hover,
+.chart-legend button:hover {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.chart-legend:not([hidden]) {
+  display: flex;
+  justify-content: safe center;
+  flex-wrap: wrap;
+  position: absolute;
+  bottom: 2px;
+  left: 5px;
+  right: 5px;
+  max-height: 22%;
+  overflow: auto;
+  gap: 2px 6px;
+}
+.chart-legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.chart-legend button::before {
+  content: "";
+  width: 16px;
+  border-top: 3px solid var(--series);
+}
+.chart-legend button[aria-pressed="false"] {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.plot-readout {
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+  max-width: 95%;
+  border-radius: 4px;
+  padding: 5px 8px;
+  background: #08203aed;
+  color: #f1f8ff;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.native-chart svg text {
+  pointer-events: none;
+}
+#plot.spatial {
+  touch-action: none;
+}
+.chart-tools button[aria-pressed="true"] {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+#results > .native-chart {
+  height: 310px;
+  margin-top: 12px;
+}

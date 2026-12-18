@@ -1,3 +1,4 @@
+import { Orbit } from "./surface.js";
 import * as THREE from "./three.module.min.js";
 
 const host = document.querySelector("#optical-view");
@@ -19,7 +20,7 @@ key.position.set(-4, 4, -2);
 scene.add(bench, key, new THREE.HemisphereLight(0xcdeaff, 0x5979cc, 1.8));
 
 const plot = document.querySelector("#plot");
-// Keep the grid outside Plotly's data, axis ranges and hover targets.
+// Draw the grid at the same scale behind the analysis.
 const backdrop = new THREE.Scene();
 backdrop.add(floor.clone());
 const analysisFloor = new THREE.WebGLRenderer({
@@ -31,11 +32,13 @@ analysisFloor.setPixelRatio(renderer.getPixelRatio());
 analysisFloor.domElement.className = "analysis-floor";
 analysisFloor.domElement.setAttribute("aria-hidden", "true");
 plot.before(analysisFloor.domElement);
-const views = [[host, renderer, scene], [plot, analysisFloor, backdrop]];
-const initialEye = new THREE.Vector3(-1.42, 0.63, 0.59);
-const eye = initialEye.clone();
-const up = new THREE.Vector3(0, 1, 0);
-const center = new THREE.Vector3();
+const views = [
+  [host, renderer, scene],
+  [plot, analysisFloor, backdrop],
+];
+export const orbit = new Orbit();
+const { eye, up, initial: initialEye } = orbit;
+orbit.listeners.add(draw);
 const axes = [host, plot].map((view) => {
   const indicator = document.createElement("canvas");
   indicator.width = indicator.height = 160;
@@ -52,8 +55,9 @@ function draw() {
   const reference = host.clientWidth ? host : plot;
   if (!reference.clientWidth || !reference.clientHeight) return;
   const span =
-    (Math.max(2.6, 3.05 * reference.clientHeight / reference.clientWidth) *
-      eye.length()) / initialEye.length();
+    (Math.max(2.6, (3.05 * reference.clientHeight) / reference.clientWidth) *
+      eye.length()) /
+    initialEye.length();
   for (const [view, target, content] of views) {
     if (view === plot && !plot.classList.contains("spatial")) continue;
     if (!view.clientWidth || !view.clientHeight) continue;
@@ -95,55 +99,12 @@ function draw() {
   }
 }
 
-// Leave room for the coordinate box without changing the shared orbit or zoom.
-let framing = 1;
-export function sharedCamera(showAxes) {
-  if (showAxes !== undefined) framing = showAxes ? 1.55 : 1;
-  return {
-    eye: { x: eye.x * framing, y: eye.y * framing, z: eye.z * framing },
-    up: { x: up.x, y: up.y, z: up.z },
-    center: { x: center.x, y: center.y, z: center.z },
-    projection: { type: "perspective" },
-  };
-}
-
-function followPlot(change) {
-  const view = change["scene.camera"];
-  if (!view?.eye || !view.up || !plot.classList.contains("spatial")) return;
-  eye.copy(view.eye).divideScalar(framing);
-  up.copy(view.up);
-  if (view.center) center.copy(view.center);
-  draw();
-}
-
 export function syncPlot(showGrid) {
   floor.visible = showGrid;
   analysisFloor.domElement.hidden = !showGrid;
   draw();
-  if (!plot.classList.contains("spatial")) return;
-  for (const event of ["plotly_relayouting", "plotly_relayout"]) {
-    plot.removeListener(event, followPlot);
-    plot.on(event, followPlot);
-  }
 }
-
-let frame;
-function updateViews() {
-  draw();
-  if (frame || !plot.classList.contains("spatial")) return;
-  frame = requestAnimationFrame(() => {
-    frame = null;
-    if (plot.classList.contains("spatial"))
-      Plotly.relayout(plot, { "scene.camera": sharedCamera() });
-  });
-}
-
-document.querySelector("#camera").onclick = () => {
-  eye.copy(initialEye);
-  up.set(0, 1, 0);
-  center.set(0, 0, 0);
-  updateViews();
-};
+document.querySelector("#camera").onclick = () => orbit.reset();
 for (const [view, target] of views) {
   new ResizeObserver(() => {
     if (!view.clientWidth || !view.clientHeight) return;
@@ -155,29 +116,18 @@ const canvas = renderer.domElement;
 canvas.onpointerdown = (event) => canvas.setPointerCapture(event.pointerId);
 canvas.onpointermove = (event) => {
   if (!canvas.hasPointerCapture(event.pointerId)) return;
-  // Rotate both vectors around the screen-space drag axis, including at the poles.
-  const axis = new THREE.Vector3(-event.movementY, -event.movementX, 0);
-  const angle = axis.length() * 0.008;
-  if (!angle) return;
-  axis.normalize().applyQuaternion(camera.quaternion);
-  eye.applyAxisAngle(axis, angle);
-  up.applyAxisAngle(axis, angle);
-  updateViews();
+  orbit.rotate(event.movementX, event.movementY);
 };
-function zoom(event) {
-  if (event.currentTarget === plot && !plot.classList.contains("spatial"))
-    return;
-  event.preventDefault();
-  event.stopPropagation();
-  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
-  eye.setLength(
-    THREE.MathUtils.clamp(eye.length() * Math.exp(delta * 0.001), 0.5, 5),
-  );
-  updateViews();
-}
-canvas.addEventListener("wheel", zoom, { passive: false });
-plot.addEventListener("wheel", zoom, { passive: false, capture: true });
-canvas.ondblclick = () => document.querySelector("#camera").click();
+canvas.addEventListener(
+  "wheel",
+  (event) => {
+    event.preventDefault();
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+    orbit.zoom(Math.exp(delta * 0.001));
+  },
+  { passive: false },
+);
+canvas.ondblclick = () => orbit.reset();
 
 export function showSetup({
   nearField,
@@ -244,7 +194,9 @@ export function showSetup({
       ? "Gaussian envelope focused at the particle"
       : "Three parallel plane wavefronts") +
       ". Red shows propagation along +z. Blue shows electric field polarization." +
-      (nearField ? " Amber near-field slice through the particle at z = 0 (u = +y, v = −x)." : ""),
+      (nearField
+        ? " Amber near-field slice through the particle at z = 0 (u = +y, v = −x)."
+        : ""),
   );
 
   if (nearField) {

@@ -224,12 +224,17 @@ def _ensure_table(connection: Any) -> None:
 
 
 def _load_from_postgres() -> UsageMetrics:
-    names = (METRIC_HOME_PAGE_VISIT_COUNT, METRIC_EXPERIMENT_RUN_COUNT, METRIC_SINGLE_RUN_COUNT)
     with _connect_postgres() as connection:
         _ensure_table(connection)
         with connection.cursor() as cursor:
-            cursor.execute("SELECT metric_name, metric_value FROM metrics_counters WHERE metric_name = ANY(%s)", (list(names),))
-            values = {name: max(0, int(value)) for name, value in cursor.fetchall()}
+            return _read_counters(cursor=cursor)
+
+
+def _read_counters(*, cursor: Any) -> UsageMetrics:
+    """Read the counters in the caller's transaction, including any increment."""
+    names = [METRIC_HOME_PAGE_VISIT_COUNT, METRIC_EXPERIMENT_RUN_COUNT, METRIC_SINGLE_RUN_COUNT]
+    cursor.execute("SELECT metric_name, metric_value FROM metrics_counters WHERE metric_name = ANY(%s)", (names,))
+    values = {name: max(0, int(value)) for name, value in cursor.fetchall()}
     metrics = UsageMetrics(
         home_page_visit_count=values.get(METRIC_HOME_PAGE_VISIT_COUNT, 0),
         experiment_run_count=values.get(METRIC_EXPERIMENT_RUN_COUNT, 0),
@@ -261,8 +266,7 @@ def _update_postgres(*, home_page_visit_delta: int, experiment_run_delta: int, s
                     """,
                     (metric_name, delta),
                 )
-        connection.commit()
-    return _load_from_postgres()
+            return _read_counters(cursor=cursor)
 
 
 __all__ = [

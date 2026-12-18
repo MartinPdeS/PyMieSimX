@@ -1,3 +1,4 @@
+import { renderChart, refreshCharts } from "./charts.js";
 const $ = (selector) => document.querySelector(selector);
 const form = $("#guide-inputs");
 const model = new URLSearchParams(new FormData(form));
@@ -11,26 +12,7 @@ function exportFile(name, text) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 function graph(target, figure) {
-  const layout = structuredClone(figure.layout);
-  const dark = document.body.classList.contains("dark");
-  delete layout.width;
-  delete layout.height;
-  Object.assign(layout, {
-    autosize: true,
-    paper_bgcolor: "transparent",
-    plot_bgcolor: "transparent",
-    font: { ...layout.font, color: dark ? "#deebf7" : "#243f5b" },
-  });
-  for (const key of ["xaxis", "yaxis"])
-    layout[key] = {
-      ...layout[key],
-      automargin: true,
-      gridcolor: dark ? "#304862" : "#dce7f3",
-    };
-  return Plotly.react(target, structuredClone(figure.data), layout, {
-    responsive: true,
-    displaylogo: false,
-  });
+  return renderChart(target, figure.data, figure.layout);
 }
 try {
   const response = await fetch("/studio/api/v1/guided" + path + "?" + model);
@@ -78,10 +60,7 @@ try {
     $("#plots").append(view);
     return view;
   });
-  document.addEventListener("studio-theme", () => {
-    views.forEach((view, index) => graph(view, data.figures[index]));
-    if ($("#explore").open) graph("detail", data.detail);
-  });
+  document.addEventListener("studio-theme", refreshCharts);
   await Promise.all(
     views.map((view, index) => graph(view, data.figures[index])),
   );

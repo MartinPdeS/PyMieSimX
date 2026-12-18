@@ -1,9 +1,8 @@
 """HTTP boundary for the standalone simulation workspaces."""
 
 import json
-from pathlib import Path
-import plotly
-from flask import Blueprint, request, send_file
+from flask import Blueprint, request
+from PyMieSimX.gui.chart_data import scan_chart, single_chart
 from PyMieSimX.gui.computation import (
     available_measures, build_figure, build_single_figure, export_result_to_csv,
     export_single_result_to_csv, prepare_experiment,
@@ -30,12 +29,6 @@ workspace = Blueprint("workspace", __name__, url_prefix="/studio")
 def workspace_page():
     """Serve the same static shell for each simulator."""
     return render_workspace(path=request.path.removeprefix("/studio"))
-
-
-@workspace.get("/plotly.js")
-def plotly_bundle():
-    """Use the browser build paired with the installed Python plot library."""
-    return send_file(Path(plotly.__file__).parent / "package_data" / "plotly.min.js")
 
 
 @workspace.errorhandler(ValueError)
@@ -127,6 +120,10 @@ def simulation_action(action):
             if path == "/population":
                 result = compute_population_optics(**arguments)
                 return {"population": result, "csv": export_population_to_csv(result)}
+            if request.args.get("format") == "samples":
+                response = single_chart(arguments=arguments)
+                usage_metrics.record_single_run()
+                return response
             figure, summary = build_single_figure(**arguments)
             usage_metrics.record_single_run()
             payload = json.loads(figure.to_json())
@@ -138,6 +135,8 @@ def simulation_action(action):
             if snapshot["status"] != "succeeded":
                 return {"status": snapshot["status"], "error": snapshot["error"]}
             result = snapshot["result"]
+            if request.args.get("format") == "samples":
+                return scan_chart(result=result, x_axis=presentation["x_axis"], projection=presentation["projection"])
             figure = build_figure(result, **presentation)
             return {"status": "succeeded", "figure": json.loads(figure.to_json()), "rows": result["row_count"],
                     "csv": export_result_to_csv(result)}

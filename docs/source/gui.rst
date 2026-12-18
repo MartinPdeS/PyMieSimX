@@ -43,8 +43,9 @@ Studio
 ------
 
 Visit ``/single``, ``/experiment`` or ``/population``. Studio uses a custom HTML,
-CSS and JavaScript client with locally served Three.js and Plotly.js.
-Drag the optical setup to rotate it. The scene illustrates the geometry
+CSS and JavaScript client. SVG draws axes and curves, Canvas maps field
+values to colors and Three.js renders the two 3D views.
+Drag either 3D view to rotate both together. The scene illustrates the geometry
 and polarization. Its dimensions and colors are schematic. The analysis
 plot uses the numerical simulation.
 
@@ -71,8 +72,32 @@ queue, so polling must reach the same server process. Restarting the process
 clears jobs. Saved setup files remain usable.
 
 Three.js 0.180.0 browser modules and their MIT license are bundled in
-``gui/studio/``. The server supplies Plotly.js from the installed Plotly
-Python package. Running Studio requires no Node.js build step.
+``gui/studio/``. Running Studio requires no Node.js build step.
+The Python plotting API continues to return Plotly figures.
+
+Studio requests ``format=samples`` for single-particle results and completed
+parameter scans. Dense arrays use little-endian float64 values in row-major
+order with shape metadata. The browser builds grid CSV exports from these
+samples. Requests without this parameter retain the original figure and CSV
+response.
+
+Plot controls
+-------------
+
+Use the mouse wheel or **+** and **−** to zoom. Drag a Cartesian chart
+to pan, hover to inspect samples, and click a legend entry to hide or
+restore its series. Double-click to reset the view. Style changes apply
+to the displayed result without running the solver again. Changes to
+physical inputs and projection require **Run**.
+
+On a near-field map, select **Profile** and click a point to display the
+horizontal and vertical cuts through its nearest sampled grid point. Both
+curves use the existing field samples. Select **Profile** again to resume
+panning.
+
+Choose **SVG** for editable axes and curves or **PNG** for a double-resolution
+image. Heatmaps and 3D surfaces are embedded as raster layers in SVG.
+Use **CSV** to retain the numerical samples.
 
 Example gallery
 ---------------

@@ -1,3 +1,4 @@
+import { renderChart } from "./charts.js";
 export function attachMaterials({
   schema,
   field,
@@ -81,20 +82,15 @@ export function attachMaterials({
     }
     if (current !== revision) return;
     document.querySelector("#probe").textContent = labels.join("  /  ");
-    Plotly.react(
-      "spectrum",
-      traces,
-      {
-        ...style(),
-        grid: { rows: 1, columns: 2, pattern: "independent" },
-        legend: { orientation: "h", y: 1.2 },
-        xaxis: { title: { text: "Wavelength (nm)" } },
-        xaxis2: { title: { text: "Wavelength (nm)" } },
-        yaxis: { title: { text: "Index n" } },
-        yaxis2: { title: { text: "Extinction k" } },
-      },
-      { responsive: true, displaylogo: false },
-    );
+    await renderChart("spectrum", traces, {
+      ...style(),
+      grid: { rows: 1, columns: 2, pattern: "independent" },
+      legend: { orientation: "h", y: 1.2 },
+      xaxis: { title: { text: "Wavelength (nm)" } },
+      xaxis2: { title: { text: "Wavelength (nm)" } },
+      yaxis: { title: { text: "Index n" } },
+      yaxis2: { title: { text: "Extinction k" } },
+    });
   }
   selectors.onchange = compare;
   document.querySelector("#materials").disabled = !schema.material.length;
