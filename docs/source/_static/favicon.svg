@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title"><title id="title">PyMieSimX</title><path d="M8 6h12l52 68H60Z" fill="#326bff"/><path d="M60 6h12L48 36l-7-9ZM32 44l7 9-19 21H8Z" fill="#12c4d5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -9 82 82">
+  <title>PyMieSimX Studio</title>
+  <rect x="-9" y="-9" width="82" height="82" rx="17" fill="#081d39"/>
+  <defs>
+    <linearGradient id="spectrum" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#3871ff"/><stop offset=".48" stop-color="#20adff"/><stop offset="1" stop-color="#4df8e6"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#spectrum)" d="M2 3h16l44 58H46ZM46 3h16L41 30l-8-10ZM23 34l8 10-13 17H2Z"/>
+</svg>

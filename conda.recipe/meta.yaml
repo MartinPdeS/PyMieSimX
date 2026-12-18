@@ -34,7 +34,7 @@ about:
   home: https://github.com/MartinPdeS/PyMieSimX
   license: MIT
   license_file: LICENSE
-  summary: "Standalone graphical interface for PyMieSim."
+  summary: "PyMieSimX Studio and Python API for Mie scattering by single particles and dilute suspensions."
   description: PyMieSimX provides Studio for configuring and exploring PyMieSim simulations.
   dev_url: https://github.com/MartinPdeS/PyMieSimX
   keywords:

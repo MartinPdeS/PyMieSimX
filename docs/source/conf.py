@@ -37,6 +37,7 @@ author = "Martin Poinsinet de Sivry-Houle"
 globals().update(
     configure(
         project=project,
+        docs_root=Path(__file__).resolve().parent,
         package=package,
         version="auto",
         author=author,
@@ -63,7 +64,7 @@ def add_search_metadata(app, pagename, templatename, context, doctree):
         return
     title = Markup(context["title"]).striptags()
     if pagename == "index":
-        title = context["title"] = "Online Mie scattering calculator and Python API"
+        title = context["title"] = "PyMieSimX Studio | Online Mie scattering calculator and Python API"
         description = "Use PyMieSimX to simulate single particles, scan optical parameters and model dilute particle populations in a browser or with Python."
         schema = {
             "@context": "https://schema.org",

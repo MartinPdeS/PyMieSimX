@@ -1,26 +1,26 @@
 introduction: |
-  `Open the free online Mie scattering calculator <https://pymiesim.onrender.com/>`__. No installation is required.
+  `Launch PyMieSimX Studio <https://pymiesim.onrender.com/>`__ ·
+  `Browse examples <https://pymiesim.onrender.com/examples>`__ ·
+  `Read the documentation <https://martinpdes.github.io/PyMieSimX/docs/latest/>`__
 
-  Try the `interactive scattering tutorials <https://martinpdes.github.io/PyMieSimX/docs/latest/tutorials.html>`__
-  on the Rayleigh limit, resonances and detector collection.
+  Start with one of five featured simulations in your browser. Open **Gold nanoparticle resonances**
+  to see the spectrum of an 80 nm gold sphere. Change the diameter and select **Run**
+  to see how the peaks shift.
 
-  Explore how particle size, composition, and illumination change scattering with
-  `PyMieSim <https://github.com/MartinPdeS/PyMieSim>`_. Open a setup from the
-  **Examples** page, adjust its inputs, and select **Run**.
+  * **Single scatterer** shows angular scattering, polarization and near fields around one particle.
+  * **Parameter scan** compares measures as you vary wavelength, particle size or refractive index.
+  * **Ensemble optics** calculates bulk optical properties from a size distribution and concentration.
 
-  * **Single Scatterer** shows the angular scattering, polarization, and fields of one particle.
-  * **Parameter Scan** sweeps source, scatterer, or detector parameters and compares the resulting measures.
-  * **Ensemble Optics** averages optical properties over a dilute population of spheres with a chosen size distribution and concentration.
+  Studio uses `PyMieSim <https://github.com/MartinPdeS/PyMieSim>`_ for scattering calculations
+  and PyOptik for optical materials. Export results as CSV, share a setup by link or
+  choose **Python** to download an editable script.
 
-  Export results as CSV or copy a link to share the setup.
-  Opening a shared link reruns it with the receiving installation's solver and material data.
-
-  To run locally after installation, launch ``pymiesimx``. The first launch downloads
-  PyOptik's refractive-index catalogue.
+  To run Studio locally after installation, launch ``pymiesimx``. The first launch
+  downloads PyOptik's refractive-index catalogue.
 demo: https://pymiesim.onrender.com/
 figure:
   path: docs/source/_static/app-screenshot.png
-  caption: PyMieSimX home page with the Single Scatterer and Parameter Scan workspaces.
+  caption: PyMieSimX Studio with three workspaces and five featured simulations.
 quickstart:
   title: Calculate scattering efficiency in Python
   description: |

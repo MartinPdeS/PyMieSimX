@@ -12,7 +12,7 @@ The reference section covers the Python API and the graphical interface.
 
       Use PyMieSimX computations from Python.
 
-   .. grid-item-card:: Graphical interface
+   .. grid-item-card:: PyMieSimX Studio
       :link: gui
       :link-type: doc
 

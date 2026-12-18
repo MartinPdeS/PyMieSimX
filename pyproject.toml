@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "PyMieSimX"
 version = "0.5.16"
-description = "Free online Mie scattering calculator for single particles, parameter sweeps and dilute populations."
+description = "PyMieSimX Studio and Python API for Mie scattering by single particles and dilute suspensions."
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.rst"
