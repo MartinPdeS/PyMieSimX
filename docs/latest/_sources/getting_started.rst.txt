@@ -31,7 +31,7 @@ First workflow
 #. Choose a named material from PyOptik or enter a complex refractive index.
 #. Choose **Phase function** under **Representation** and set **Sampling**.
    In **Plot options**, choose **3D radial surface** as the **Projection**.
-#. Press **Run** to apply your settings. Edits leave the last plot visible
+#. Press **Run** after changing the setup or projection. These edits leave the last plot visible
    and disable **CSV** until the next run.
 
 For 3D plots, **Grid** controls both floors and **Axes** adds the coordinate

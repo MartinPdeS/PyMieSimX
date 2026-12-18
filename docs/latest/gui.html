@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content="PyMieSimX Studio — Run pymiesimx --host 127.0.0.1 to open Studio. The command-line launcher and PyMieSimX.application.wsgi:server both use the Flask application.…"><meta property="og:title" content="PyMieSimX Studio"><meta property="og:description" content="PyMieSimX Studio — Run pymiesimx --host 127.0.0.1 to open Studio. The command-line launcher and PyMieSimX.application.wsgi:server both use the Flask application.…"><meta property="og:url" content="https://martinpdes.github.io/PyMieSimX/docs/latest/gui.html"><meta property="og:image" content="https://martinpdes.github.io/PyMieSimX/docs/latest/_static/app-screenshot.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-    <title>PyMieSimX Studio &#8212; PyMieSimX 0.5.18 documentation</title>
+    <title>PyMieSimX Studio &#8212; PyMieSimX 0.5.19 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=6c1de61f"></script>
+    <script src="_static/documentation_options.js?v=c55d9279"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.18';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.19';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.18" />
+  <meta name="docsearch:version" content="0.5.19" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -701,8 +701,9 @@ section. Zoom out to include the tails.</p>
 <section id="studio">
 <h2>Studio<a class="headerlink" href="#studio" title="Link to this heading">#</a></h2>
 <p>Visit <code class="docutils literal notranslate"><span class="pre">/single</span></code>, <code class="docutils literal notranslate"><span class="pre">/experiment</span></code> or <code class="docutils literal notranslate"><span class="pre">/population</span></code>. Studio uses a custom HTML,
-CSS and JavaScript client with locally served Three.js and Plotly.js.
-Drag the optical setup to rotate it. The scene illustrates the geometry
+CSS and JavaScript client. SVG draws axes and curves, Canvas maps field
+values to colors and Three.js renders the two 3D views.
+Drag either 3D view to rotate both together. The scene illustrates the geometry
 and polarization. Its dimensions and colors are schematic. The analysis
 plot uses the numerical simulation.</p>
 <p>In Parameter Scan, choose <strong>+ Add measure</strong> above the plot. Search by
@@ -725,8 +726,28 @@ Poll POST <code class="docutils literal notranslate"><span class="pre">result?id
 queue, so polling must reach the same server process. Restarting the process
 clears jobs. Saved setup files remain usable.</p>
 <p>Three.js 0.180.0 browser modules and their MIT license are bundled in
-<code class="docutils literal notranslate"><span class="pre">gui/studio/</span></code>. The server supplies Plotly.js from the installed Plotly
-Python package. Running Studio requires no Node.js build step.</p>
+<code class="docutils literal notranslate"><span class="pre">gui/studio/</span></code>. Running Studio requires no Node.js build step.
+The Python plotting API continues to return Plotly figures.</p>
+<p>Studio requests <code class="docutils literal notranslate"><span class="pre">format=samples</span></code> for single-particle results and completed
+parameter scans. Dense arrays use little-endian float64 values in row-major
+order with shape metadata. The browser builds grid CSV exports from these
+samples. Requests without this parameter retain the original figure and CSV
+response.</p>
+</section>
+<section id="plot-controls">
+<h2>Plot controls<a class="headerlink" href="#plot-controls" title="Link to this heading">#</a></h2>
+<p>Use the mouse wheel or <strong>+</strong> and <strong>−</strong> to zoom. Drag a Cartesian chart
+to pan, hover to inspect samples, and click a legend entry to hide or
+restore its series. Double-click to reset the view. Style changes apply
+to the displayed result without running the solver again. Changes to
+physical inputs and projection require <strong>Run</strong>.</p>
+<p>On a near-field map, select <strong>Profile</strong> and click a point to display the
+horizontal and vertical cuts through its nearest sampled grid point. Both
+curves use the existing field samples. Select <strong>Profile</strong> again to resume
+panning.</p>
+<p>Choose <strong>SVG</strong> for editable axes and curves or <strong>PNG</strong> for a double-resolution
+image. Heatmaps and 3D surfaces are embedded as raster layers in SVG.
+Use <strong>CSV</strong> to retain the numerical samples.</p>
 </section>
 <section id="example-gallery">
 <h2>Example gallery<a class="headerlink" href="#example-gallery" title="Link to this heading">#</a></h2>
@@ -776,6 +797,7 @@ the gallery images from the checkout with
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#studio">Studio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plot-controls">Plot controls</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-gallery">Example gallery</a></li>
 </ul>
   </nav></div>
