@@ -29,7 +29,7 @@ class Calculation:
 
 
 def workspace_link(*, route, settings, axis=None):
-    """Encode the same simulation in the dashboard's versioned sharing format."""
+    """Encode the same simulation in Studio's versioned sharing format."""
     controls = {}
     if route == "/population":
         controls = {

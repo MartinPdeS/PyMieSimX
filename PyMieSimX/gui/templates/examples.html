@@ -1,16 +1,50 @@
 {% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="/studio/static/examples.css">
+<script type="module" src="/studio/static/examples.js"></script>
+{% endblock %}
 {% block content %}
 <header><h1>Scattering examples</h1></header>
-<main class="library">
-  <p>Open an example to run it in Studio. Edit its inputs to explore a different setup.</p>
-  <div class="cards">
+<main class="library gallery">
+  <form id="filters" role="search" autocomplete="off" hidden>
+    <div role="group" aria-label="Workspace">
+      <button type="button" data-page="" aria-pressed="true">All examples</button>
+      {% for path, name in workspaces.items() %}
+      <button type="button" data-page="{{ path }}" aria-pressed="false">{{ name }}</button>
+      {% endfor %}
+    </div>
+    <input type="search" name="q" aria-label="Search examples" placeholder="Search examples or materials">
+    <select name="topic" aria-label="Topic">
+      <option value="">All topics</option>
+      {% for topic in examples|map(attribute="topic")|unique|sort %}
+      <option>{{ topic }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <div class="gallery-info">
+    <span>Open any example to run it and edit the setup in Studio.</span>
+    <output id="count" aria-live="polite"></output>
+  </div>
+  <div class="example-grid">
   {% for item in examples %}
-    <a class="tile" href="{{ example_link(item) }}" id="example-{{ item.id }}">
-      <b>{{ item.topic }}</b><h2>{{ item.title }}</h2><p>{{ item.description }}</p>
-      <dl>{% for label, value in item.parameters %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
-      <strong>Open in {{ workspaces[item.setup.page] }} →</strong>
-    </a>
+    <article id="example-{{ item.id }}" data-page="{{ item.setup.page }}" data-topic="{{ item.topic }}">
+      <a href="{{ example_link(item) }}" aria-labelledby="title-{{ item.id }} open-{{ item.id }}">
+        <img src="/assets/example-{{ item.id }}.webp" width="756" height="297" alt="" decoding="async">
+        <span class="topic">{{ item.topic }}</span>
+        <h2 id="title-{{ item.id }}">{{ item.title }}</h2>
+        <p>{{ item.description }}</p>
+        <strong id="open-{{ item.id }}">Open in {{ workspaces[item.setup.page] }} →</strong>
+      </a>
+      <details>
+        <summary>Parameters</summary>
+        <dl>{% for label, value in item.parameters %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+      </details>
+    </article>
   {% endfor %}
+  </div>
+  <div id="no-results" hidden>
+    <h2>No matching examples</h2>
+    <button type="reset" form="filters">Clear filters</button>
   </div>
 </main>
 {% endblock %}

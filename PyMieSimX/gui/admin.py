@@ -18,7 +18,6 @@ from PyMieSimX.gui.visit_location import request_connection
 ADMIN_TOKEN_ENV_VAR = "PYMIESIMX_ADMIN_TOKEN"
 ADMIN_COOKIE = "pymiesimx-admin"
 ADMIN_SESSION_SECONDS = 30 * 60
-REFRESH_INTERVAL_MILLISECONDS = 30_000
 
 
 _PUBLIC_PAGES = frozenset({
@@ -81,7 +80,6 @@ def activity_values(*, theme: str, period: str = "all") -> tuple[str, str, str, 
             "location": visit.location if visit.location and visit.location != "Unavailable" else "N/A",
             "ip_address": visit.ip_address or "N/A",
             "path": visit.route,
-            "details": "View details",
             "organization": visit.organization or "N/A",
             "user_agent": visit.user_agent or "N/A",
         })
@@ -155,52 +153,6 @@ def activity_values(*, theme: str, period: str = "all") -> tuple[str, str, str, 
         str(len(visits)), str(len(unique_addresses)), str(visit_counts[today_key]), str(len(unique_by_date[today_key])),
         traffic, pages, rows,
     )
-
-
-def build_recent_visits(*, rows: list[dict[str, str]]):
-    """Render a sortable table of the most recent page visits."""
-    from dash import dash_table
-
-    return dash_table.DataTable(
-        id="admin-recent-visits-table",
-        columns=[
-            {"name": "Time (UTC)", "id": "visited_at"},
-            {"name": "Location", "id": "location"},
-            {"name": "IP address", "id": "ip_address"},
-            {"name": "Page", "id": "path"},
-            {"name": "Details", "id": "details"},
-        ],
-        data=rows,
-        page_size=10,
-        hidden_columns=["ip_address"],
-        sort_action="native",
-        style_table={"overflowX": "auto"},
-        style_cell={
-            "textAlign": "left", "fontFamily": "inherit", "padding": "8px 12px",
-            "color": "var(--surface-ink)", "backgroundColor": "var(--surface)",
-            "border": "none", "borderBottom": "1px solid var(--surface-edge)", "fontSize": "13px",
-        },
-        style_header={"fontWeight": "600", "backgroundColor": "var(--admin-soft)", "color": "var(--admin-muted)"},
-        style_cell_conditional=[
-            {"if": {"column_id": "details"}, "cursor": "pointer", "color": "var(--admin-link)", "fontWeight": "600"},
-        ],
-    )
-
-
-def build_visit_details(*, row: dict[str, str]) -> list:
-    """Render connection metadata for the selected visit."""
-    from dash import html
-
-    return [
-        html.H2(f"Visit details · {row['visited_at']} UTC", id="admin-visit-title"),
-        html.Dl([
-            html.Dt("Location"), html.Dd(row["location"]),
-            html.Dt("IP address"), html.Dd(row["ip_address"]),
-            html.Dt("Organization"), html.Dd(row["organization"]),
-            html.Dt("User agent"), html.Dd(row["user_agent"]),
-        ]),
-        html.P(row.get("path", ""), className="admin-path"),
-    ]
 
 
 @dataclass(frozen=True)
@@ -316,101 +268,3 @@ def dashboard_values(data: AdminDashboardData) -> tuple[str, str, str, str]:
     counters = (metrics.home_page_visit_count, metrics.experiment_run_count, metrics.single_run_count)
     home, sweeps, single = ("Unavailable" if metric_text(value) == "NaN" else f"{value:,}" for value in counters)
     return home, sweeps, single, f"Updated {data.generated_at}"
-
-
-def build_admin_page(token: str | None = None, *, theme: str = "light"):
-    """Build the hidden dashboard or an intentionally generic denial page."""
-    from dash import dcc, html
-    from PyMieSimX.gui.components import Card
-
-    if not has_admin_session() and not is_admin_access_granted(token):
-        return html.Div(
-            html.Section(
-                className=Card.classes(color="blue", extra="admin-access-card"),
-                children=[
-                    html.H2("Page not available"),
-                    html.P("The requested page is not available on this server."),
-                ],
-            ),
-            className="page-content-stack admin-page",
-        )
-
-    values = dashboard_values(collect_admin_dashboard_data())
-    total_visits, unique_visitors, visits_today, unique_today, traffic, pages, rows = activity_values(theme=theme)
-    tiles = (
-        ("admin-total-visits", total_visits, "Page views"),
-        ("admin-unique-visitors", unique_visitors, "Distinct IPs"),
-        ("admin-visits-today", visits_today, "Views today"),
-        ("admin-unique-visitors-today", unique_today, "Distinct IPs today"),
-    )
-    counters = (
-        ("admin-home-page-visits", values[0], "Home views"),
-        ("admin-experiment-runs", values[1], "Parameter scans"),
-        ("admin-single-runs", values[2], "Single scatterer runs"),
-    )
-    return html.Div(className="admin-page", children=[
-        dcc.Location(id="admin-session-location", refresh=True),
-        dcc.Interval(id="admin-session-check", interval=REFRESH_INTERVAL_MILLISECONDS),
-        dcc.Interval(id="admin-refresh-interval", interval=REFRESH_INTERVAL_MILLISECONDS),
-        dcc.Store(id="admin-visit-snapshot", data=rows),
-        html.Header(className="admin-banner", children=[
-            html.Div([html.H1("Administration"), html.Span(values[3], id="admin-last-updated")]),
-            html.Div(className="admin-actions", children=[
-                html.Button("Pause updates", id="admin-pause", n_clicks=0, title="Automatic refresh every 30 seconds"),
-                html.Button("Refresh", id="admin-refresh-button", n_clicks=0),
-                html.Form(html.Button("Sign out", type="submit"), method="post", action="/admin/logout"),
-            ]),
-        ]),
-        html.Section(className="admin-counters", children=[
-            html.Div([html.H2("Server totals"), html.P("Cumulative · PostgreSQL")]),
-            *[html.Div([html.Span(label), html.Strong(value, id=identifier)]) for identifier, value, label in counters],
-        ]),
-        html.Div(className="admin-range", children=[
-            html.Div([html.H2("Traffic overview"), html.P(traffic.layout.meta["scope"], id="admin-scope")]),
-            dcc.RadioItems(
-                id="admin-period", value="all", className="admin-period",
-                options=[{"value": key, "label": label} for key, label in (
-                    ("today", "Today"), ("week", "7 days"), ("month", "30 days"), ("all", "All retained"),
-                )],
-            ),
-        ]),
-        html.Div(className="admin-metrics", children=[
-            html.Div([html.Span(label), html.Strong(value, id=identifier)], className="admin-stat")
-            for identifier, value, label in tiles
-        ]),
-        html.Div(className="admin-charts", children=[
-            html.Section(className="admin-block", children=[
-                html.Header([html.H2(title), html.Span(caption)]),
-                dcc.Graph(id=identifier, figure=figure, responsive=True, config={"displayModeBar": False}),
-            ]) for identifier, figure, title, caption in (
-                ("admin-visits-over-time-graph", traffic, "Traffic over time", "UTC"),
-                ("admin-page-breakdown-graph", pages, "Top pages", "Views"),
-            )
-        ]),
-        html.P("Time filters use UTC calendar days within the retained history. Distinct IPs exclude missing addresses and may represent multiple people.", className="admin-note"),
-        html.Section(className="admin-block admin-log", children=[
-            html.Header([
-                html.Div([html.H2("Visit log"), html.Span(id="admin-log-count", role="status")]),
-                html.Div(className="admin-tools", children=[
-                    dcc.Input(id="admin-search", type="search", placeholder="Search location, page or network", autoComplete="off", value=""),
-                    dcc.Checklist(id="admin-addresses", options=[{"label": "Show IPs", "value": "visible"}], value=[]),
-                    html.Button("Clear", id="admin-clear", n_clicks=0),
-                ]),
-            ]),
-            html.Div(build_recent_visits(rows=rows), id="admin-recent-visits"),
-            html.Dialog([
-                html.Div(id="admin-visit-details-content"),
-                html.Button("Close", id="admin-close-visit", className="admin-refresh"),
-            ], id="admin-visit-details", className="admin-visit-details", open=False, **{"aria-labelledby": "admin-visit-title"}),
-        ]),
-    ])
-
-
-__all__ = [
-    "ADMIN_TOKEN_ENV_VAR",
-    "AdminDashboardData",
-    "build_admin_page",
-    "collect_admin_dashboard_data",
-    "dashboard_values",
-    "is_admin_access_granted",
-]

@@ -1,8 +1,4 @@
 {
-  "application": {
-    "theme": "light",
-    "default_tab": "experiment-tab"
-  },
   "workspaces": {
     "parameter_sweep": {
       "source_type": "PlaneWaveSet",

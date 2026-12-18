@@ -18,14 +18,14 @@ from PyMieSimX.gui.calculators import (
 )
 from PyMieSimX.gui.calculator_service import calculate
 from PyMieSimX.gui.guided import LESSONS, guided_run
-from PyMieSimX.gui.interface import create_dash_app
+from PyMieSimX.gui.interface import create_studio_app
 from PyMieSimX.gui.sharing import read_simulation
 
 
 @pytest.fixture(scope="module")
 def calculator_client():
     """Create one Flask test client to inspect direct requests without JavaScript."""
-    return create_dash_app().server.test_client()
+    return create_studio_app().test_client()
 
 
 @pytest.mark.parametrize("path", CALCULATORS)
@@ -126,7 +126,7 @@ def test_matched_sphere_has_no_spurious_peak():
     ],
 )
 def test_standalone_python(*, path, values, monkeypatch, capsys):
-    """Run each copied script and compare its Matplotlib data with the dashboard."""
+    """Run each copied script and compare its Matplotlib data with Studio."""
     result = calculate(path=path, values=values)
     monkeypatch.setattr(plt, "show", lambda: None)
     figure, axes = plt.subplots()

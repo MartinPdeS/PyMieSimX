@@ -1,0 +1,117 @@
+#filters:not([hidden]),
+#filters [role="group"],
+.gallery-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#filters [role="group"] {
+  margin-right: auto;
+  gap: 4px;
+}
+#filters button[aria-pressed="true"] {
+  background: #205ac7;
+  border-color: #205ac7;
+  color: white;
+}
+#filters :is(select, input, button) {
+  min-height: 36px;
+  width: auto;
+}
+#filters input {
+  flex: 1 1 220px;
+  max-width: 310px;
+}
+.gallery-info {
+  margin: 15px 0;
+  color: var(--muted);
+  justify-content: space-between;
+}
+.example-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.gallery article:not([hidden]) {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  --accent: #2867cc;
+}
+.gallery article[data-page="/experiment"] {
+  --accent: #7147c6;
+}
+.gallery article[data-page="/population"] {
+  --accent: #00786f;
+}
+.gallery article:hover,
+.gallery article:focus-within {
+  border-color: var(--accent);
+}
+.example-grid a {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  text-decoration: none;
+  padding: 0 17px 15px;
+}
+.example-grid img {
+  background: #10263e;
+  width: calc(100% + 34px);
+  margin: 0 -17px 15px;
+  height: auto;
+  border-bottom: 3px solid var(--accent);
+}
+.example-grid .topic {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 650;
+  color: var(--muted);
+}
+.example-grid h2 {
+  margin: 5px 0 0;
+}
+.example-grid strong {
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--accent);
+}
+.dark .example-grid strong {
+  color: color-mix(in srgb, var(--accent) 42%, white);
+}
+.example-grid details {
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  margin: 0;
+}
+.example-grid summary {
+  padding: 10px 17px;
+  background: transparent;
+  color: var(--muted);
+}
+.example-grid dl {
+  margin: 4px 17px 16px;
+}
+#no-results {
+  padding: 40px 0;
+  text-align: center;
+}
+@media (max-width: 730px) {
+  #filters [role="group"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  #filters input {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  #filters select {
+    width: 100%;
+  }
+}

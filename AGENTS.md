@@ -1,6 +1,6 @@
 # Working on PyMieSimX
 
-PyMieSimX provides a Dash GUI and Python API for PyMieSim. The hosted service is
+PyMieSimX provides Studio and a Python API for PyMieSim. The hosted service is
 https://pymiesim.onrender.com/. Keep browser use, local installation, and the
 Python API working together.
 
@@ -12,12 +12,12 @@ Python API working together.
   handle scientific inputs, calculations, result serialization, and plotting.
   Delegate scientific solvers to PyMieSim and optical materials to PyOptik.
 - `PyMieSimX/gui/jobs.py` manages bounded background sweep jobs;
-  `callbacks.py` connects job state, validation, plotting, and exports to Dash.
-- `PyMieSimX/gui/pages/`, `components/`, and `layout.py` compose the interface.
-  CSS and browser assets live in `PyMieSimX/gui/assets/`.
+  `workspace_api.py` connects requests, validation, plotting, and exports.
+- `PyMieSimX/gui/templates/` and `studio/` compose the Studio interface.
+  Browser assets live in `PyMieSimX/gui/assets/`.
 - `PyMieSimX/application/wsgi.py` is the hosted-server entry point;
   `PyMieSimX/__main__.py` provides the `pymiesimx` launcher.
-- `tests/application/` covers Python behavior and Dash callbacks. `tests/browser/`
+- `tests/application/` covers Python behavior and Studio routes. `tests/browser/`
   exercises the real browser workflow separately.
 
 ## Setup and checks
@@ -31,17 +31,17 @@ python -m pip install -e ".[testing,dev,browser]"
 python -m PyOptik setup --no-progress
 make quality PYTHON=python
 python -m pytest
-python -m pytest tests/browser --config-file=pytest.ini --headless --cov=PyMieSimX --cov-report=term --cov-fail-under=0
+python -m pytest tests/browser --config-file=pytest.ini --cov=PyMieSimX --cov-report=term --cov-fail-under=0
 git diff --check
 ```
 
-Browser tests need Chrome and a compatible ChromeDriver. The default pytest
+Browser tests need Chrome and Playwright. The default pytest
 suite runs `tests/api` and `tests/application` and enforces the coverage threshold in `.coveragerc`;
 the separate browser command intentionally disables that threshold. Use a
 writable `MPLCONFIGDIR` when the default Matplotlib cache is unavailable.
 
 Run checks relevant to the change. For UI interaction changes, run the browser
-suite as well as affected callback tests. Wait for observable UI state and CSS
+suite as well as affected API tests. Wait for observable UI state and CSS
 transitions; avoid fixed sleeps, JavaScript clicks that bypass actual hit
 testing, or removing assertions to make tests pass. Use explicit viewport sizes
 when testing desktop and responsive layouts.
@@ -50,7 +50,7 @@ when testing desktop and responsive layouts.
 
 - Use four spaces and follow the existing Python style. Keep Ruff and the
   scoped Mypy checks in `make quality` passing.
-- Keep parsing and scientific computation separate from Dash rendering so the
+- Keep parsing and scientific computation separate from Studio rendering so the
   public Python API remains usable without constructing a GUI.
 - Preserve physical units, dataframe index information, and all selected
   measures through serialization, plotting, and CSV export.

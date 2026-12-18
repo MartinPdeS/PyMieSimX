@@ -66,7 +66,7 @@ plt.show()
     if path == POPULATION:
         imports += "from PyMieSim import ParticleSizeDistribution\n"
 
-    # Use the same inclusive scan grid as the dashboard, expressed as plain NumPy.
+    # Use the same inclusive scan grid as Studio, expressed as plain NumPy.
     grid = ""
     if axis is not None:
         section = {"wavelength": "source", "numerical_aperture": "detector"}.get(axis, "scatterer")

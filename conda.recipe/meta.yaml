@@ -47,7 +47,6 @@ test:
   imports:
     - PyMieSimX
   requires:
-    - dash >=4.1.0,<5
     - martinpdes::martinpdes-maintenance-testing
   commands:
     - pymiesimx --help

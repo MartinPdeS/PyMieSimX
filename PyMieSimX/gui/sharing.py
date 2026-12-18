@@ -5,13 +5,10 @@ import binascii
 import json
 import zlib
 from math import isfinite
-from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qs
 
 
 from PyMieSimX.gui.schemas import SECTION_FIELDS, SINGLE_SOURCE_FIELDS, SINGLE_SCATTERER_FIELDS, POPULATION_OPTICAL_FIELDS
-from PyMieSimX.gui.parsing import is_numeric_material_value
-from PyMieSimX.gui.material_catalog import material_dropdown_options
-from PyMieSimX.gui.defaults import DEFAULT_WORKSPACE_SETTINGS
 
 MAX_TOKEN_LENGTH = 3000
 MAX_PAYLOAD_BYTES = 32000
@@ -30,29 +27,8 @@ STATIC_CONTROLS = {
 }
 PLOT_CONTROLS = [f"plot-{prefix}-{name}" for prefix in ("single", "experiment")
                  for name in ("x-scale", "y-scale", "font-size", "line-width", "legend", "grid")] + ["plot-single-axes", "plot-single-source"]
-CAPTURE_CONTROLS = list(dict.fromkeys([name for names in STATIC_CONTROLS.values() for name in names] + PLOT_CONTROLS))
-RUN_BUTTONS = {"/single": "run-single-button", "/experiment": "run-experiment-button", "/population": "population-compute"}
-
-
-def auto_run_config(setup):
-    """Describe the restored state that must be mounted before starting a run."""
-    path = setup["page"]
-    controls = setup["controls"]
-    sections = {"/single": ("single-source", "single-scatterer"),
-                "/experiment": ("source", "scatterer", "detector"), "/population": ("population",)}[path]
-    defaults = DEFAULT_WORKSPACE_SETTINGS.get(WORKSPACES[path], {})
-    field_keys = []
-    for section in sections:
-        selector = SECTION_SELECTORS.get(section)
-        model = controls.get(selector, defaults.get(section.removeprefix("single-") + "_type")) if selector else "Sphere"
-        field_keys.extend(control_key({"kind": "field", "section": section, "name": spec.name}) for spec in SCHEMAS[section][model])
-    return {"workspace": WORKSPACES[path], "control_names": CAPTURE_CONTROLS,
-            "expected_controls": controls, "field_keys": field_keys,
-            "plot_settings": setup.get("plot_settings", {}), "started": False}
-
-
 def control_key(component_id):
-    """Use stable keys for both string and Dash pattern IDs."""
+    """Use stable keys for both named controls and structured field IDs."""
     return json.dumps(component_id, sort_keys=True, separators=(",", ":")) if isinstance(component_id, dict) else component_id
 
 
@@ -154,7 +130,7 @@ def _validate_payload(payload, path):
         if name in controls and not set(controls[name]).issubset({choice}):
             raise ValueError("This simulation link contains unsupported selections.")
     if "measure-select" in controls:
-        from PyMieSimX.gui.services import available_measures
+        from PyMieSimX.gui.computation import available_measures
         choices = available_measures(controls.get("scatterer-type", "SphereSet"), controls.get("detector-type", "None"))
         if not set(controls["measure-select"]).issubset(choices):
             raise ValueError("This simulation link contains unsupported measures.")
@@ -192,176 +168,3 @@ def read_simulation(search, path):
     except (binascii.Error, ValueError, UnicodeDecodeError, RecursionError, zlib.error) as error:
         raise ValueError("This simulation link could not be read.") from error
     return _validate_payload(payload, path)
-
-
-def shared_setup(search, path):
-    """Let dependent callbacks render ordinary defaults after a malformed link."""
-    try:
-        return read_simulation(search, path)
-    except ValueError:
-        return None
-
-
-def shared_plot_settings(settings, setup):
-    if not setup or not setup.get("plot_settings"):
-        return settings or {}
-    key = WORKSPACES[setup["page"]]
-    return {**(settings or {}), key: {**((settings or {}).get(key, {})), **setup["plot_settings"]}}
-
-
-def restore_controls(component, setup, *, opening=None):
-    """Apply link values while preventing session persistence from overriding them."""
-    if not setup and not opening:
-        return component
-    if isinstance(component, (list, tuple)):
-        for child in component:
-            restore_controls(child, setup, opening=opening)
-        return component
-    if not hasattr(component, "to_plotly_json"):
-        return component
-    props = component.to_plotly_json()["props"]
-    component_id = props.get("id")
-    if opening:
-        if component_id == f"{opening.strip('/')}-auto-run":
-            config = auto_run_config({"page": opening, "controls": {}})
-            # Session persistence can select a different source or particle than the defaults.
-            config["models"] = {
-                selector: {
-                    model: [control_key({"kind": "field", "section": section, "name": spec.name}) for spec in specs]
-                    for model, specs in SCHEMAS[section].items()
-                }
-                for section, selector in SECTION_SELECTORS.items() if selector in STATIC_CONTROLS[opening]
-            }
-            component.data = config
-        restore_controls(props.get("children"), None, opening=opening)
-        return component
-    controls = setup["controls"]
-    key = control_key(component_id)
-    if component_id == f"{setup['page'].strip('/')}-auto-run":
-        component.data = auto_run_config(setup)
-    if "persistence" in props:
-        component.persistence = False
-    if key in controls:
-        component.value = controls[key]
-        if component_id == "x-axis-select" and controls[key] is not None:
-            # Dropdowns need a matching option on first mount, before dynamic
-            # field callbacks discover all of the available sweep axes.
-            component.options = [{"label": controls[key], "value": controls[key]}]
-    if isinstance(component_id, dict) and component_id.get("kind") in {"material-toggle", "material-select", "material-ri-value"}:
-        field_key = control_key({**component_id, "kind": "field"})
-        value = controls.get(field_key)
-        if value is not None:
-            catalog_values = {option["value"] for option in material_dropdown_options(medium=component_id["name"] == "medium")}
-            named = not is_numeric_material_value(str(value)) and value in catalog_values
-            if component_id["kind"] == "material-toggle":
-                component.n_clicks = 1 if named else 0
-            elif component_id["kind"] == "material-select" and named:
-                component.value = value
-            elif component_id["kind"] == "material-ri-value" and not named:
-                component.data = value
-    restore_controls(props.get("children"), setup)
-    return component
-
-
-def sharing_controls(path):
-    from dash import dcc, html
-
-    return html.Div(className="simulation-share-actions", children=[
-        dcc.Store(id=f"{path.strip('/')}-auto-run", data=None),
-        dcc.Store(id="simulation-link"),
-        dcc.Download(id="python-download"),
-        html.Button("Export Python", id="export-python", n_clicks=0, title="Download the current inputs as a Python script",
-                    className="toolbar-button toolbar-button-secondary"),
-        dcc.Store(id="simulation-copy-status"),
-        html.Button([
-            html.Span("Copy link", className="simulation-copy-label"),
-            html.Span("Copying…", className="simulation-copy-pending-label"),
-            html.Span("✓ Copied", className="simulation-copy-success-label"),
-            html.Span("Unable to copy", className="simulation-copy-error-label"),
-        ], id="simulation-clipboard", n_clicks=0, title="Copy a link to this simulation setup",
-            className="toolbar-button toolbar-button-secondary simulation-copy-button", **{"aria-live": "polite"}),
-    ])
-
-
-def register_sharing_callbacks(app):
-    from dash import ALL, Input, Output, State, dcc, ClientsideFunction
-    from dash.exceptions import PreventUpdate
-    from PyMieSimX.gui.python_export import simulation_script
-    for path, button_id in RUN_BUTTONS.items():
-        store_id = f"{path.strip('/')}-auto-run"
-        app.clientside_callback(
-            ClientsideFunction(namespace="simulation_sharing", function_name="auto_run"),
-            Output(button_id, "n_clicks"), Output(store_id, "data"),
-            Input(store_id, "data"),
-            Input({"kind": "field", "section": ALL, "name": ALL}, "id"),
-            Input({"kind": "field", "section": ALL, "name": ALL}, "value"),
-            Input({"kind": "field", "section": ALL, "name": ALL}, "className"),
-            Input("plot-settings-store", "data"),
-            *[Input(name, "value", allow_optional=True) for name in CAPTURE_CONTROLS],
-            State(button_id, "n_clicks"),
-        )
-    app.clientside_callback(
-        ClientsideFunction(namespace="simulation_sharing", function_name="copy_link"),
-        Output("simulation-copy-status", "data"), Input("simulation-link", "data"),
-        prevent_initial_call=True,
-    )
-    app.clientside_callback(
-        ClientsideFunction(namespace="simulation_sharing", function_name="copy_feedback"),
-        Output("simulation-clipboard", "className"), Output("simulation-clipboard", "title"),
-        Input("simulation-clipboard", "n_clicks"), Input("simulation-copy-status", "data"),
-    )
-    @app.callback(
-        Output("experiment-result", "clear_data"), Output("single-result", "clear_data"),
-        Input("url", "search"), State("url", "pathname"),
-    )
-    def _clear_results_for_shared_setup(search, path):
-        clear = bool(shared_setup(search, path))
-        return clear, clear
-
-    @app.callback(
-        Output("python-download", "data"),
-        Input("export-python", "n_clicks"),
-        State("url", "pathname"), State("plot-settings-store", "data"), State("theme-store", "data"),
-        State({"kind": "field", "section": ALL, "name": ALL}, "id"),
-        State({"kind": "field", "section": ALL, "name": ALL}, "value"),
-        *[State(name, "value", allow_optional=True) for name in CAPTURE_CONTROLS],
-        prevent_initial_call=True,
-    )
-    def _export_python(clicks, path, settings, theme, field_ids, field_values, *values):
-        """Export the form as currently edited, independently of previous results."""
-        if not clicks or path not in WORKSPACES:
-            raise PreventUpdate
-        controls = dict(zip(CAPTURE_CONTROLS, values))
-        controls.update({control_key(key): value for key, value in zip(field_ids, field_values)})
-        script = simulation_script(path=path, controls=controls, settings=settings or {}, theme=(theme or {}).get("theme", "light"))
-        return dcc.send_string(script, f"pymiesimx_{path[1:]}.py")
-
-    @app.callback(
-        Output("simulation-link", "data"),
-        Input("simulation-clipboard", "n_clicks"),
-        State("url", "href"), State("url", "pathname"), State("plot-settings-store", "data"),
-        State({"kind": "field", "section": ALL, "name": ALL}, "id"),
-        State({"kind": "field", "section": ALL, "name": ALL}, "value"),
-        *[State(name, "value", allow_optional=True) for name in CAPTURE_CONTROLS],
-        prevent_initial_call=True,
-    )
-    def _copy_simulation_link(clicks, href, path, settings, field_ids, field_values, *values):
-        if not clicks or path not in WORKSPACES:
-            raise PreventUpdate
-        allowed = allowed_controls(path)
-        controls = {name: value for name, value in zip(CAPTURE_CONTROLS, values) if name in allowed and value is not None}
-        controls.update({control_key(field_id): value for field_id, value in zip(field_ids, field_values) if control_key(field_id) in allowed})
-        plot = dict((settings or {}).get(WORKSPACES[path], {}))
-        prefix = "single" if path == "/single" else "experiment"
-        for name, key in (("x-scale", "x_scale"), ("y-scale", "log_y"), ("font-size", "font_size"),
-                          ("line-width", "line_width"), ("legend", "show_legend"), ("grid", "show_grid")):
-            if f"plot-{prefix}-{name}" in controls:
-                plot[key] = controls[f"plot-{prefix}-{name}"]
-        payload = {"v": 1, "page": path, "controls": controls, "plot_settings": plot}
-        try:
-            token = encode_simulation(payload)
-        except ValueError:
-            return {"clicks": clicks, "url": None}
-        parts = urlsplit(href)
-        link = urlunsplit((parts.scheme, parts.netloc, path, urlencode({"simulation": token}), ""))
-        return {"clicks": clicks, "url": link}

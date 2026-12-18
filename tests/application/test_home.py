@@ -3,16 +3,7 @@
 import pytest
 
 from PyMieSimX.gui import usage_metrics
-from PyMieSimX.gui.pages.home import build_home_page
-
-
-def _visit_values(component):
-    if getattr(component, "id", None) == "home-public-visit-count":
-        yield component.children
-    children = getattr(component, "children", None)
-    for child in children if isinstance(children, (list, tuple)) else [children]:
-        if child is not None and not isinstance(child, (str, int, float)):
-            yield from _visit_values(child)
+from PyMieSimX.gui.interface import create_studio_app
 
 
 @pytest.mark.parametrize("flag,backend,database", [
@@ -29,7 +20,7 @@ def test_visit_box_hidden_without_explicit_hosted_configuration(monkeypatch, fla
     monkeypatch.setenv("DATABASE_URL", database)
     monkeypatch.delenv("PYMIESIMX_USAGE_METRICS_DATABASE_URL", raising=False)
     monkeypatch.setattr(usage_metrics, "psycopg", object())
-    assert list(_visit_values(build_home_page(home_visits=1234))) == []
+    assert not usage_metrics.show_public_metrics()
 
 
 @pytest.mark.parametrize("count,expected", [(0, ["0"]), (12345, ["12,345"]), (float("nan"), []), (None, []), (-1, [])])
@@ -38,4 +29,7 @@ def test_hosted_visit_box_formats_available_counts(monkeypatch, count, expected)
     monkeypatch.setenv("PYMIESIMX_USAGE_METRICS_BACKEND", "postgres")
     monkeypatch.setenv("PYMIESIMX_USAGE_METRICS_DATABASE_URL", "postgresql://example/metrics")
     monkeypatch.setattr(usage_metrics, "psycopg", object())
-    assert list(_visit_values(build_home_page(home_visits=count))) == expected
+    monkeypatch.setattr(usage_metrics, "record_home_page_visit", lambda: usage_metrics.UsageMetrics(count, 0, 0))
+    monkeypatch.setattr("PyMieSimX.gui.site.record_page_visit", lambda **kwargs: None)
+    page = create_studio_app().test_client().get("/").text
+    assert (f"{expected[0]} visits" in page) if expected else " visits</span>" not in page

@@ -18,11 +18,9 @@ def studio_client():
     return create_studio_app().test_client()
 
 
-def test_studio_starts_without_dash():
-    """Fail if the production WSGI import or a page attempts to load Dash."""
+def test_wsgi_serves_public_routes():
+    """Load all public routes through the production server."""
     subprocess.run([sys.executable, "-c", """
-import sys
-sys.modules['dash'] = None
 from PyMieSimX.application.wsgi import server
 from PyMieSimX.gui.metadata import PUBLIC_PATHS
 client = server.test_client()
@@ -76,7 +74,6 @@ def test_studio_public_routes_and_navigation(studio_client, path):
     assert response.status_code == 200
     assert f'<link rel="canonical" href="{PUBLIC_URL}{path}">' in response.text
     assert "private-query" not in response.text
-    assert "_dash-renderer" not in response.text
     nav = response.text.split("</nav>")[0]
     assert '<a href="/studio"' in nav
     assert '<a href="/documentation"' in nav

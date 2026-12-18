@@ -33,7 +33,7 @@
     <a href="/documentation">Getting started</a><a href="/documentation/install-local">Install locally</a>
     <a href="{{ theory }}">Scattering theory</a><a href="{{ paper }}">PyMieSim paper</a>
     <a href="/examples">Browse examples</a>
-    {% if visits is number and visits == visits %}<span>{{ visits }} visits</span>{% endif %}
+    {% if visits is number and visits >= 0 %}<span>{{ "{:,}".format(visits) }} visits</span>{% endif %}
   </div>
 </main>
 {% endblock %}

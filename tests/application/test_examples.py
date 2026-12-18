@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 
 from PyMieSimX.gui.experiment_service import run_experiment
-from PyMieSimX.gui.interface import create_dash_app
-from PyMieSimX.gui.pages.examples import EXAMPLES, build_examples_page, example_link
+from PyMieSimX.gui.interface import create_studio_app
+from PyMieSimX.gui.examples import EXAMPLES, example_link
 from PyMieSimX.gui.population_service import compute_population_optics
 from PyMieSimX.gui.sharing import read_simulation
 from PyMieSimX.gui.single_service import build_single_figure
@@ -24,25 +24,19 @@ def _raw_fields(controls, section):
     return fields
 
 
-def test_example_cards_mix_themes_and_show_simulation_values():
-    cards = build_examples_page().children[1].children
-    assert len(cards) == len(EXAMPLES)
-    for offset in range(0, len(cards), 5):
-        assert len({card.children[0].children for card in cards[offset:offset + 5]}) == 5
-    for card, example in zip(cards, EXAMPLES, strict=True):
-        assert card.id == f"example-{example['id']}"
-        assert card.children[0].children == example["topic"]
-        assert [row.children[1].children for row in card.children[3].children] == [value for _, value in example["parameters"]]
-
-
-def test_examples_route_is_active():
-    app = create_dash_app()
-    route = next(definition["callback"].__wrapped__ for definition in app.callback_map.values()
-                 if definition.get("callback") and definition["callback"].__wrapped__.__name__ == "_route_pages")
-    routed = route("/examples", "", 0, 0, 0, {}, {})
-    assert routed[-3] == "sidebar-link active"
-    assert routed[-2] == "sidebar-link"
-    assert "Examples" in str(routed[0])
+def test_gallery_links_and_parameters():
+    """Every setup is discoverable before filtering or running JavaScript."""
+    client = create_studio_app().test_client()
+    page = client.get("/examples").text
+    assert len({item["id"] for item in EXAMPLES}) == len(EXAMPLES)
+    for item in EXAMPLES:
+        assert f'id="example-{item["id"]}"' in page
+        assert example_link(item) in page
+        preview = f"/assets/example-{item['id']}.webp"
+        assert preview in page
+        assert client.get(preview).mimetype == "image/webp"
+        for _, value in item["parameters"]:
+            assert value in page
 
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda example: example["id"])
@@ -72,7 +66,16 @@ def test_example_links_restore_complete_setups_and_compute_finite_results(exampl
             projection=controls["single-projection"], plot_settings=setup["plot_settings"],
         )
         assert figure.data
-        assert all(np.isfinite(trace.r).all() for trace in figure.data)
+        if controls["single-representation"] == "s1s2":
+            assert all(np.isfinite(trace.r).all() for trace in figure.data)
+        elif controls["single-representation"] == "spf":
+            surface = figure.data[0]
+            assert surface.type == "surface"
+            assert np.isfinite(surface.surfacecolor).all()
+            assert np.isfinite(surface.z).all()
+        if controls["single-representation"] == "nearfields":
+            assert np.isfinite(figure.data[0].z).all()
+            assert np.shape(figure.data[0].z) == (180, 180)
     else:
         result = compute_population_optics(
             wavelength_nm=controls["population-wavelength"], **_raw_fields(controls, "population"),

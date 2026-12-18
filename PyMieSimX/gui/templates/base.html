@@ -40,7 +40,7 @@
     <a href="{{ route }}" {% if route == path %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
     <a href="/studio" {% if guided %}class="active" aria-current="true"{% endif %}>Guided simulations</a>
-    <a href="/examples">Examples</a>
+    <a href="/examples" {% if path == "/examples" %}class="active" aria-current="page"{% endif %}>Examples</a>
     <a href="/documentation" {% if resources %}class="active" aria-current="true"{% endif %}>Resources</a>
     <a href="/settings">Settings</a>
     <button id="theme">Dark mode</button>

@@ -1,12 +1,10 @@
-"""Typed data contracts shared by the computation and Dash layers."""
+"""Typed data contracts shared by the computation and Studio layers."""
 
 from dataclasses import dataclass
-from typing import Any, Literal, Mapping, NotRequired, TypedDict
+from typing import Any, Mapping, NotRequired, TypedDict
 
 
 FieldValues = Mapping[str, Any]
-MutableFieldValues = dict[str, Any]
-MessageLevel = Literal["success", "warning", "error"]
 
 
 class ExperimentResult(TypedDict):
@@ -19,13 +17,6 @@ class ExperimentResult(TypedDict):
     measures: NotRequired[list[str]]
     units: dict[str, str]
     row_count: int
-
-
-class SingleResult(TypedDict):
-    """JSON-safe result returned by the particle explorer."""
-
-    figure: dict[str, Any]
-    summary: dict[str, str]
 
 
 class JobSnapshot(TypedDict):
@@ -53,7 +44,7 @@ class ExperimentRequest:
     measure: str | list[str]
 
     def as_kwargs(self) -> dict[str, Any]:
-        """Return keyword arguments accepted by the compatibility API."""
+        """Return keyword arguments accepted by the experiment solver."""
         return {
             "source_type": self.source_type,
             "source_values": dict(self.source_values),

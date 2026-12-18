@@ -74,5 +74,16 @@ Three.js 0.180.0 browser modules and their MIT license are bundled in
 ``gui/studio/``. The server supplies Plotly.js from the installed Plotly
 Python package. Running Studio requires no Node.js build step.
 
-Existing integrations that explicitly call ``create_dash_app()`` can install
-``PyMieSimX[dash]`` for the optional Dash embedding factory.
+Example gallery
+---------------
+
+Open **Examples** to filter simulations by workspace or topic. Search by
+material, title or parameter value. Expand **Parameters** to inspect a setup
+before opening it. Each card opens a versioned simulation that runs once
+and remains editable. Copy the gallery URL to share a filtered selection.
+
+The gallery uses precomputed previews. Ensemble curves are scaled to their
+individual peaks. Open the example to inspect the full distribution and
+absolute values. After changing a setup in ``gui/examples.py``, regenerate
+the gallery images from the checkout with
+``python -m tools.generate_example_previews``.

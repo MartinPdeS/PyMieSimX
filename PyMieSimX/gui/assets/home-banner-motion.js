@@ -155,17 +155,8 @@
         });
     }
 
-    const app = document.getElementById("react-entry-point") || document.body;
-    function discover() {
-        const canvas = app.querySelector(".home-hero-surface");
-        if (canvas) attach(canvas);
-        else if (active) {
-            active.resize.disconnect();
-            active = undefined;
-        }
-    }
-    new MutationObserver(discover).observe(app, { childList: true, subtree: true });
-    discover();
+    const surface = document.querySelector(".home-hero-surface");
+    if (surface) attach(surface);
 
     document.addEventListener("pointermove", event => {
         if (!canRotate.matches || event.pointerType !== "mouse" || !active?.mesh) return;

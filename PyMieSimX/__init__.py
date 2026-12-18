@@ -49,14 +49,14 @@ __all__ = [
     "validate_experiment_inputs",
     "__version__",
     "OpticalSetupGUI",
-    "create_studio_app", "create_dash_app",
+    "create_studio_app",
 ]
 
 
 def __getattr__(name: str):
     """Load the graphical interface only when it is explicitly requested."""
-    if name in {"OpticalSetupGUI", "create_studio_app", "create_dash_app"}:
-        from PyMieSimX.gui.interface import OpticalSetupGUI, create_dash_app, create_studio_app
+    if name in {"OpticalSetupGUI", "create_studio_app"}:
+        from PyMieSimX.gui.interface import OpticalSetupGUI, create_studio_app
 
-        return {"OpticalSetupGUI": OpticalSetupGUI, "create_studio_app": create_studio_app, "create_dash_app": create_dash_app}[name]
+        return {"OpticalSetupGUI": OpticalSetupGUI, "create_studio_app": create_studio_app}[name]
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

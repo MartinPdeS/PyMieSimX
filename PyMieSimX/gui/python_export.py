@@ -1,7 +1,6 @@
 """Prepare simulations and editable scripts that call only the public PyMieSimX API."""
 
 from pprint import pformat
-from PyMieSimX.gui.callback_helpers import merge_local_plot_values
 from PyMieSimX.gui.sharing import control_key, SCHEMAS, WORKSPACES
 
 
@@ -45,13 +44,16 @@ def simulation_arguments(*, path: str, controls: dict, settings: dict, theme: st
             for spec in SCHEMAS[section][model]
         }
     plot_prefix = "plot-single-" if single else "plot-experiment-"
-    plot = merge_local_plot_values(
-        settings.get(WORKSPACES[path], {}),
-        tuple(controls.get(plot_prefix + name) for name in (
-            "x-scale", "y-scale", "font-size", "line-width", "legend", "grid", "axes", "source",
-        )),
-    )
-    presentation = {"plot_settings": plot, "theme": theme}
+    plot = dict(settings.get(WORKSPACES[path], {}))
+    for control, key in (
+        ("x-scale", "x_scale"), ("y-scale", "log_y"), ("font-size", "font_size"),
+        ("line-width", "line_width"), ("legend", "show_legend"), ("grid", "show_grid"),
+        ("axes", "show_axes"), ("source", "show_source"),
+    ):
+        value = controls.get(plot_prefix + control)
+        if value is not None:
+            plot[key] = value
+    presentation: dict = {"plot_settings": plot, "theme": theme}
     if single:
         arguments.update(
             representation=controls["single-representation"], projection=controls["single-projection"],

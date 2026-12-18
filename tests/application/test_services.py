@@ -12,7 +12,7 @@ import PyMieSimX.gui.computation as computation
 from PyMieSimX.gui.material_browser import material_spectrum
 from PyMieSimX.gui.material_catalog import material_dropdown_options
 from PyMieSimX.gui.parsing import MAX_EXPRESSION_POINTS, parse_material_values, parse_numeric_expression, parse_quantity_expression
-from PyMieSimX.gui.services import (
+from PyMieSimX.gui.computation import (
     MAX_SWEEP_COMBINATIONS,
     ExperimentValidationError,
     available_measures,

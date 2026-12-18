@@ -1,4 +1,4 @@
-"""Canonical page information shared by Studio and embedded dashboards."""
+"""Canonical page information for public Studio pages."""
 
 from flask import Response
 from PyMieSimX.gui.calculators import CALCULATORS, PAPER

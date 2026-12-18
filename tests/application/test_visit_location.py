@@ -53,17 +53,13 @@ def test_activity_displays_connections_including_legacy_rows(*, monkeypatch):
     ]
     monkeypatch.setattr(usage_metrics, "load_page_visits", lambda: visits)
     total, unique_visitors, _, _, traffic, pages, rows = admin.activity_values(theme="dark")
-    table = admin.build_recent_visits(rows=rows)
-    assert [column["name"] for column in table.columns] == ["Time (UTC)", "Location", "IP address", "Page", "Details"]
-    assert table.sort_action == "native"
-    assert [row["location"] for row in table.data] == ["London, GB", "N/A"]
-    assert [row["ip_address"] for row in table.data] == ["81.2.69.160", "N/A"]
+    assert [row["location"] for row in rows] == ["London, GB", "N/A"]
+    assert [row["ip_address"] for row in rows] == ["81.2.69.160", "N/A"]
     assert (total, unique_visitors) == ("2", "1")
     assert list(traffic.data[0].y) == [1, 1]
     assert list(traffic.data[1].y) == [0, 1]
     assert set(pages.data[0].y) == {"/", "/single"}
-    details = admin.build_visit_details(row=table.data[0])
-    assert [definition.children for definition in details[1].children[1::2]] == [
+    assert [rows[0][key] for key in ("location", "ip_address", "organization", "user_agent")] == [
         "London, GB", "81.2.69.160", "Example network", "Example browser",
     ]
 

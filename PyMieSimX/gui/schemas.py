@@ -1,4 +1,4 @@
-"""Declarative field schemas for the experiment dashboard."""
+"""Declarative field schemas for Studio experiments."""
 
 from dataclasses import dataclass
 from typing import Any, Optional
@@ -8,7 +8,7 @@ from PyMieSim.units import ureg
 
 @dataclass(frozen=True)
 class FieldSpec:
-    """Describe one configurable experiment field rendered by the dashboard."""
+    """Describe one configurable experiment field rendered by Studio."""
 
     name: str
     label: str

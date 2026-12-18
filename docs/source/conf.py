@@ -32,7 +32,7 @@ package = "PyMieSimX"
 repository = "MartinPdeS/PyMieSimX"
 author = "Martin Poinsinet de Sivry-Houle"
 
-# PyMieSimX documents a stable Python API and its Dash application; it does
+# PyMieSimX documents a stable Python API and its Studio application; it does
 # not currently have executable gallery examples.
 globals().update(
     configure(

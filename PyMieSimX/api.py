@@ -1,6 +1,6 @@
 """Stable, GUI-independent Python API for PyMieSimX computations."""
 
-from PyMieSimX.gui.services import (
+from PyMieSimX.gui.computation import (
     MAX_SWEEP_COMBINATIONS,
     MAX_RESULT_FRAME_BYTES,
     MAX_RESULT_PAYLOAD_BYTES,

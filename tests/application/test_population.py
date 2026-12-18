@@ -1,23 +1,18 @@
 """Regression coverage for population weighting, units, and the dedicated page."""
 
 import json
-from types import SimpleNamespace
 from io import StringIO
 
 import numpy as np
 import pandas as pd
 import pytest
-from dash import no_update
-from dash.exceptions import PreventUpdate
 from PyMieSim.single import Simulation
 from PyMieSim.single.scatterer import Sphere
 from PyMieSim.single.source import PlaneWave
 from PyMieSim.units import ureg
 
 from PyMieSimX import compute_population_optics, export_population_to_csv
-from PyMieSimX.gui.interface import create_dash_app
 from PyMieSimX.gui.population_service import build_population_distribution
-from tests.application.test_dash_callbacks import _callback
 
 
 def _values(result):
@@ -141,91 +136,3 @@ def test_export_retains_properties_units_and_distribution():
     assert "wavelength_nm,650" in csv_text
     assert "diameter_nm,number_fraction" in csv_text
     assert len(csv_text.split("diameter_nm,number_fraction")[1].strip().splitlines()) == 128
-
-
-def test_population_route_callbacks_validation_recovery_and_export(monkeypatch):
-    app = create_dash_app()
-    route = _callback(app, "_route_pages")("/population", "", 0, 0, 0, {}, {})
-    assert route[-2].endswith("active")
-    controls = _callback(app, "_population_distribution_controls")
-    for distribution in ("gaussian", "uniform", "monodisperse", "lognormal"):
-        assert len(controls(distribution)) == 8
-    assert _callback(app, "_population_concentration_controls")("volume")[1] == "0.001"
-    assert _callback(app, "_population_concentration_controls")("number")[1] == "1e9"
-    preview = _callback(app, "_population_preview")
-    assert len(preview("gaussian", "500", "50", "100", "1000", "128", {"theme": "dark"})[0].data) == 1
-    lognormal_plot, error = preview("lognormal", "500", "1.2", "100", "1000", "128", {})
-    assert error == ""
-    assert lognormal_plot.layout.xaxis.range[1] < 2000
-    assert preview("gaussian", "500", "0", "100", "1000", "128", {})[1]
-    compute = _callback(app, "_compute_population")
-    args = ["650", "1.5+0.01j", "1.33", "lognormal", "500", "1.2", "100", "1000", "128", "number", "1e9"]
-    with pytest.raises(PreventUpdate):
-        compute(0, *args)
-    failed = compute(1, "invalid", *args[1:])
-    assert failed[0] is None and failed[3] is True
-    completed = compute(2, *args)
-    assert completed[0] and completed[3] is False
-    assert "Completed" in completed[2]
-    response = _callback(app, "_population_contributions")(completed[0], {})
-    sizes = preview(*args[3:9], {}, completed[0])[0]
-    assert response.layout.xaxis.range == sizes.layout.xaxis.range
-    assert [trace.name for trace in response.data] == ["Scattering", "Absorption"]
-    export = _callback(app, "_export_population")
-    assert export(0, None) is no_update
-    assert "mu_s" in export(1, completed[0])["content"]
-    assert _callback(app, "_invalidate_population")(*args)[0] is None
-    monkeypatch.setattr("PyMieSimX.gui.pages.population.compute_population_optics", lambda **kwargs: 1/0)
-    assert "Computation failed" in compute(3, *args)[2]
-
-
-
-def test_population_sidebar_uses_shared_open_switch_and_dismiss_behavior(monkeypatch):
-    from PyMieSimX.gui import callbacks
-
-    handle = _callback(create_dash_app(), "_handle_population_sidebar_tabs")
-
-    def click(target, current_class="simulation-setup-panels", active=None):
-        monkeypatch.setattr(callbacks, "ctx", SimpleNamespace(
-            triggered_id=target, triggered_prop_ids={f"{target}.{'data' if target == 'sidebar-background-click' else 'n_clicks'}": target},
-        ))
-        return handle(0, 0, 0, 0, 0, current_class, active)
-
-    particle = click("population-tab-particle")
-    assert particle[:2] == ("simulation-setup-panels open", "population-tab-particle")
-    assert particle[2:6] == ("true", "false", "false", "false")
-    assert particle[6:] == ({}, {"display": "none"}, {"display": "none"}, {"display": "none"})
-    distribution = click("population-tab-distribution", *particle[:2])
-    assert distribution[7] == {} and distribution[6] == {"display": "none"}
-    assert distribution[2:6] == ("false", "true", "false", "false")
-    for target in ("population-tab-distribution", "sidebar-background-click"):
-        dismissed = click(target, *distribution[:2])
-        assert dismissed[0] == "simulation-setup-panels"
-        assert dismissed[2:6] == ("false", "false", "false", "false")
-        assert all(style == {"display": "none"} for style in dismissed[6:])
-
-
-@pytest.mark.parametrize("ri", ["1.5+0.01j", "1.45e0", "1.33"])
-def test_shared_material_toggle_preserves_numeric_indices(ri):
-    from PyMieSimX.gui.layout import render_field
-    from PyMieSimX.gui.schemas import FieldSpec
-
-    field = render_field("population", FieldSpec("material", "Material", "material", ri))
-    assert field.children[1].children[0].data == ri
-    assert field.children[2].className == "material-mode-toggle is-index"
-    assert field.children[2].n_clicks == 0
-    mode = _callback(create_dash_app(), "_sync_material_field_mode")
-    material = mode(1, "fused_silica", ri, "1.4")
-    assert material == ("material-mode-toggle is-material", {"display": "none"}, {}, "fused_silica", ri)
-    restored = mode(2, "fused_silica", "fused_silica", material[-1])
-    assert restored == ("material-mode-toggle is-index", {}, {"display": "none"}, ri, ri)
-
-
-def test_population_optical_fields_use_inline_scalar_validation():
-    validate = _callback(create_dash_app(), "_validate_fields")
-    ids = [{"section": "population", "name": name} for name in ("material", "medium")]
-    classes, errors = validate(["1.5+0.01j", "1.33"], ids, None, None, None, None, None)
-    assert classes == ["field-input", "field-input"] and errors == ["", ""]
-    classes, errors = validate(["1.5,1.6", "1.33+0.01j"], ids, None, None, None, None, None)
-    assert all("invalid" in class_name for class_name in classes)
-    assert all(errors)

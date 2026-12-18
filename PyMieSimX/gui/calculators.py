@@ -1,4 +1,4 @@
-"""Public calculator descriptions and bounded inputs shared by Dash and search previews."""
+"""Public calculator descriptions and bounded inputs shared by Studio and search previews."""
 
 from dataclasses import dataclass
 from math import isfinite

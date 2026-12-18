@@ -10,7 +10,7 @@ API = "/studio/api/v1/"
 
 @pytest.fixture
 def client():
-    """Return a Flask client sharing the dashboard's bounded job manager."""
+    """Return a Flask client sharing Studio's bounded job manager."""
     return server.test_client()
 
 
@@ -43,7 +43,7 @@ def setup(client, request):
 def test_studio_roundtrip_and_results(client, setup):
     """Verify exported setups, solver results and the asynchronous scan lifecycle."""
     shell = client.get("/studio" + setup["page"]).data
-    assert b"workspace.js" in shell and b"_dash-renderer" not in shell
+    assert b"workspace.js" in shell
     assert client.post(API + "validate", json=setup).json["valid"]
     token = client.post(API + "share", json=setup).json["token"]
     restored = client.get(API + "setup", query_string={"simulation": token, "page": setup["page"]}).json["setup"]

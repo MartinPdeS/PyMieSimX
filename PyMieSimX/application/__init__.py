@@ -1,1 +1,1 @@
-"""WSGI compatibility entry points for the PyMieSimX dashboard."""
+"""WSGI entry points for PyMieSimX Studio."""

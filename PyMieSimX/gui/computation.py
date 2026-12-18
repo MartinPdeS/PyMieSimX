@@ -66,7 +66,7 @@ class ValidationIssue:
     message: str
 
     def as_dict(self) -> dict[str, str]:
-        """Return a JSON-serializable representation for Dash state."""
+        """Return a JSON-serializable representation for Studio state."""
         return {"field": self.field, "message": self.message}
 
 
@@ -79,7 +79,7 @@ class ExperimentValidationError(ValueError):
 
 
 class ResultSizeLimitError(ValueError):
-    """Raised when a result is too large to safely store in Dash state."""
+    """Raised when a result is too large to safely store in Studio state."""
 
 
 @dataclass(frozen=True)
@@ -250,19 +250,19 @@ def available_measures(scatterer_type: str, detector_type: str) -> list[str]:
 
 
 def build_source_set(source_type: str, raw_values: Dict[str, Any]) -> Any:
-    """Build the selected source from raw dashboard values."""
+    """Build the selected source from raw Studio values."""
     LOGGER.debug("Building source %s with raw values: %s", source_type, raw_values)
     return SOURCE_TYPES[source_type](**_parse_section_fields(SOURCE_FIELDS[source_type], raw_values))
 
 
 def build_scatterer_set(scatterer_type: str, raw_values: Dict[str, Any]) -> Any:
-    """Build the selected scatterer from raw dashboard values."""
+    """Build the selected scatterer from raw Studio values."""
     LOGGER.debug("Building scatterer %s with raw values: %s", scatterer_type, raw_values)
     return SCATTERER_TYPES[scatterer_type](**_parse_section_fields(SCATTERER_FIELDS[scatterer_type], raw_values))
 
 
 def build_detector_set(detector_type: str, raw_values: Dict[str, Any]) -> Any:
-    """Build the selected detector from raw dashboard values."""
+    """Build the selected detector from raw Studio values."""
     LOGGER.debug("Building detector %s with raw values: %s", detector_type, raw_values)
     detector_class = DETECTOR_TYPES[detector_type]
 
@@ -373,7 +373,7 @@ def build_single_figure(
             values = quantity.magnitude
             value_label = "Intensity"
         else:
-            raise ValueError(f"Representation '{representation}' is not supported by the dashboard.")
+            raise ValueError(f"Representation '{representation}' is not supported by Studio.")
 
         values = np.asarray(values)
         value_unit = _unit_label(quantity, "dimensionless")
@@ -482,7 +482,7 @@ def run_experiment(
     detector_values: Dict[str, Any],
     measure: str | list[str],
 ) -> ExperimentResult:
-    """Execute the selected experiment and serialize the result for Dash."""
+    """Execute the selected experiment and serialize the result for Studio."""
     request = prepare_experiment(
         source_type=source_type, source_values=source_values,
         scatterer_type=scatterer_type, scatterer_values=scatterer_values,
@@ -513,7 +513,7 @@ def execute_experiment(*, request: PreparedExperiment) -> ExperimentResult:
 
     measures = list(request.measures)
     data = setup.run(*measures, drop_unique_level=True).as_labeled_array()
-    # Strip section prefixes so the exported columns match the dashboard field names.
+    # Strip section prefixes so the exported columns match Studio field names.
     frame = data.as_dataframe().rename(columns=lambda name: name.split(":", 1)[-1])
     frame_memory_bytes = int(frame.memory_usage(deep=True).sum())
     LOGGER.debug("Experiment dataframe shape=%s memory_bytes=%d", frame.shape, frame_memory_bytes)
@@ -1146,7 +1146,7 @@ def _convert_traces_to_polar(figure: go.Figure, show_grid: bool, log_y: bool) ->
 
 
 def build_summary(result: dict[str, Any] | None) -> list[dict[str, str]]:
-    """Build compact summary metadata for the dashboard result cards."""
+    """Build compact summary metadata for Studio result cards."""
     if not result:
         return []
 

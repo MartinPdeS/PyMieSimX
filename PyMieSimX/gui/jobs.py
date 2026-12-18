@@ -1,4 +1,4 @@
-"""Bounded in-process background jobs for expensive dashboard calculations."""
+"""Bounded in-process background jobs for expensive Studio calculations."""
 
 
 from concurrent.futures import Future, ThreadPoolExecutor

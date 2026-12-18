@@ -1,8 +1,7 @@
 """Regression checks for the standalone sphere explorer."""
 
 import pytest
-from PyMieSimX.gui.interface import create_dash_app, server
-from PyMieSimX.gui.schemas import SINGLE_SCATTERER_FIELDS, SINGLE_SOURCE_FIELDS
+from PyMieSimX.gui.interface import server
 
 
 def test_studio_sweep():
@@ -24,22 +23,3 @@ def test_studio_sweep():
 def test_invalid_studio_parameters(query):
     """Reject invalid inputs before invoking PyMieSim."""
     assert server.test_client().get("/studio/spectrum?" + query).status_code == 400
-
-
-@pytest.mark.parametrize("source_type", ["Gaussian", "PlaneWave"])
-@pytest.mark.parametrize("scatterer_type", ["Sphere", "CoreShell", "InfiniteCylinder"])
-def test_system_preview(source_type, scatterer_type):
-    """Show the selected particle and illumination before running the analysis."""
-    preview = create_dash_app().callback_map["system-preview.children"]["callback"].__wrapped__
-    source = SINGLE_SOURCE_FIELDS[source_type]
-    particle = SINGLE_SCATTERER_FIELDS[scatterer_type]
-    graph = preview(
-        source_type, [field.default for field in source],
-        scatterer_type, [field.default for field in particle],
-        [{"name": field.name} for field in source],
-        [{"name": field.name} for field in particle],
-    )
-    assert graph.id == "system-graph"
-    labels = [annotation.text for annotation in graph.figure.layout.scene.annotations]
-    assert "Incident light" in labels
-    assert scatterer_type in labels
