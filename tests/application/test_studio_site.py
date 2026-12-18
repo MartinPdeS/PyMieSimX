@@ -37,6 +37,18 @@ def test_workspace_navigation_order(studio_client, path):
     assert html.index("</nav>") < html.index("<header>")
 
 
+def test_home_workspace_shortcuts(studio_client):
+    """Offer five runnable examples across all workspaces and retain the guided links."""
+    page = studio_client.get("/").text
+    featured = [item for item in EXAMPLES if example_link(item) in page]
+    assert len(featured) == 5
+    assert {item["setup"]["page"] for item in featured} == {"/experiment", "/population", "/single"}
+    for item in featured:
+        assert f'/assets/example-{item["id"]}.webp' in page
+    for route in CALCULATORS:
+        assert f'href="{route}"' in page
+
+
 def test_home_scattering_banner(studio_client):
     """Serve the interactive mesh and its static fallback from Studio."""
     home = studio_client.get("/").text

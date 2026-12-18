@@ -1,27 +1,73 @@
 {% extends "base.html" %}
-{% block head %}<script defer src="/assets/home-banner-motion.js"></script>{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/studio/static/home.css">
+<script defer src="/assets/home-banner-motion.js"></script>
+{% endblock %}
 {% block content %}
-<header class="hero home-hero-main">
-  <img class="home-hero-art" src="/assets/home-angular-scattering.webp" alt="">
-  <canvas class="home-hero-surface" aria-hidden="true" data-mesh="/assets/home-angular-mesh.json"></canvas>
-  <div>
-  <span>PyMieSimX Studio</span>
-  <h1>Explore light scattering.</h1>
-  <p>Simulate individual particles, scan parameters and compare ensembles in your browser with PyMieSim.</p>
-  <div class="support-actions">
-    <a href="https://github.com/sponsors/MartinPdeS" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">♥</span> Support the developer</a>
-    <a href="https://github.com/MartinPdeS/PyMieSim" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">★</span> Star on GitHub</a>
+<header class="home-hero-main">
+  <div class="hero-copy">
+    <span>PyMieSimX Studio</span>
+    <h1>Explore light <em>scattering.</em></h1>
+    <p>Model how particles scatter and absorb light. Run PyMieSim in your browser and export your setup to Python.</p>
+    <div class="support-actions">
+      <a href="https://github.com/sponsors/MartinPdeS" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">♥</span> Support the developer</a>
+      <a href="https://github.com/MartinPdeS/PyMieSim" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">★</span> Star on GitHub</a>
+    </div>
   </div>
-</div></header>
-<main class="library">
-  <div class="cards">
-  {% for route, description in [
-      ('/single','Inspect the optical setup, angular scattering, Stokes parameters and near fields.'),
-      ('/experiment','Sweep wavelength, size or refractive index and compare multiple measures.'),
-      ('/population','Explore size distributions, optical contributions and bulk coefficients.')] %}
-    <a class="tile" href="{{ route }}"><h2>{{ workspaces[route] }} →</h2><p>{{ description }}</p></a>
-  {% endfor %}
+  <div class="hero-figure">
+    <img class="home-hero-art" src="/assets/home-angular-scattering.webp" alt="">
+    <canvas class="home-hero-surface" aria-hidden="true" data-mesh="/assets/home-angular-mesh.json"></canvas>
   </div>
+</header>
+<main class="library home">
+  <section aria-labelledby="workspace-title">
+    <div class="section-title">
+      <h2 id="workspace-title">Simulation workspaces</h2>
+      <a href="/documentation">Getting started →</a>
+    </div>
+    <div class="launchers">
+    {% for route, description in [
+        ('/single','Inspect the optical setup, angular scattering, polarization and near fields.'),
+        ('/experiment','Sweep wavelength, particle size or refractive index and compare measurements.'),
+        ('/population','Explore how size distribution and concentration shape bulk optical properties.')] %}
+      <a class="launch {{ route[1:] }}" href="{{ route }}">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        {% if route == '/single' %}
+          <circle cx="23" cy="20" r="8" fill="currentColor" fill-opacity=".12"/>
+          <path d="M3 15h9M3 20h15m-4-4 4 4-4 4M3 25h9M28 10l5-6M33 14l5-3M28 30l5 6M33 26l5 3"/>
+        {% elif route == '/experiment' %}
+          <path d="M4 5v30h33M7 29c7 0 5-15 9-15s3 13 7 13 3-21 7-21 1 21 7 21"/>
+          <path d="M8 22c3-7 5-17 8-17s3 15 8 15 6-7 12-8" stroke-dasharray="2 4" opacity=".65"/>
+        {% else %}
+          <g fill="currentColor" fill-opacity=".12">
+            <circle cx="11" cy="11" r="5"/><circle cx="26" cy="15" r="8"/>
+            <circle cx="13" cy="27" r="7"/><circle cx="30" cy="31" r="4"/>
+          </g>
+          <path d="M20 3h.1M36 24h.1M5 19h.1M23 36h.1" stroke-width="3"/>
+        {% endif %}
+        </svg>
+        <h3>{{ workspaces[route] }}</h3>
+        <span aria-hidden="true">→</span>
+        <p>{{ description }}</p>
+      </a>
+    {% endfor %}
+    </div>
+  </section>
+  <section aria-labelledby="example-title">
+    <div class="section-title">
+      <h2 id="example-title">Featured examples</h2>
+      <a href="/examples">All {{ example_count }} examples →</a>
+    </div>
+    <div class="launchers">
+    {% for item in featured %}
+      <a class="sample" href="{{ example_link(item) }}">
+        <img src="/assets/example-{{ item.id }}.webp" width="756" height="297" alt="">
+        <div><h3>{{ item.title }}</h3><span aria-hidden="true">→</span></div>
+        <p>{{ item.parameters[0][1] }} · {{ item.parameters[1][1] }}</p>
+      </a>
+    {% endfor %}
+    </div>
+  </section>
   <section class="guides">
     <h2>Guided simulations</h2>
     <a href="/studio">Sphere explorer</a>
@@ -30,9 +76,9 @@
     {% endfor %}
   </section>
   <div class="links">
-    <a href="/documentation">Getting started</a><a href="/documentation/install-local">Install locally</a>
-    <a href="{{ theory }}">Scattering theory</a><a href="{{ paper }}">PyMieSim paper</a>
-    <a href="/examples">Browse examples</a>
+    <a href="/documentation/install-local">Install locally</a>
+    <a href="{{ theory }}">Scattering theory</a>
+    <a href="{{ paper }}">PyMieSim paper</a>
     {% if visits is number and visits >= 0 %}<span>{{ "{:,}".format(visits) }} visits</span>{% endif %}
   </div>
 </main>

@@ -56,7 +56,16 @@ def render_workspace(*, path: str | None = None) -> str:
 def home():
     """Present Studio's simulation workspaces and guided entry points."""
     visits = usage_metrics.record_home_page_visit().home_page_visit_count if request.method == "GET" else None
-    return render_page(path="/", template="home.html", visits=visits if usage_metrics.show_public_metrics() else None)
+    by_id = {item["id"]: item for item in EXAMPLES}
+    featured = [
+        by_id[key] for key in (
+            "gold-near-field", "gold-resonance", "silica-suspension", "bead-angular", "gold-nanoshell",
+        )
+    ]
+    return render_page(
+        path="/", template="home.html", visits=visits if usage_metrics.show_public_metrics() else None,
+        featured=featured, example_link=example_link, example_count=len(EXAMPLES),
+    )
 
 
 @site.get("/examples")
