@@ -5,6 +5,7 @@ from io import StringIO
 
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import pytest
 
 from PyMieSim.units import ureg
@@ -327,7 +328,8 @@ def test_multiple_measures_with_single_parameter_combination_plot_as_bars():
         ),
     ],
 )
-def test_single_nearfield_supports_new_scatterer_types(monkeypatch, scatterer_type, scatterer_values):
+@pytest.mark.parametrize("mode", ["absolute", "real"])
+def test_single_nearfield_supports_new_scatterer_types(monkeypatch, scatterer_type, scatterer_values, mode):
     class FakeNearFields:
         u = np.linspace(-1, 1, 24) * ureg.nanometer
         v = np.linspace(-1, 1, 24) * ureg.nanometer
@@ -351,10 +353,18 @@ def test_single_nearfield_supports_new_scatterer_types(monkeypatch, scatterer_ty
         scatterer_type=scatterer_type,
         scatterer_values=scatterer_values,
         representation="nearfields_ex",
+        nearfield_mode=mode,
         sampling=24,
     )
 
     assert len(figure.data) == 1
+    trace = figure.data[0]
+    if mode == "absolute":
+        assert trace.colorscale == go.Heatmap(colorscale="Inferno").colorscale
+    else:
+        assert trace.zmin == -trace.zmax
+        assert trace.zmid == 0
+        assert (0.5, "#000000") in trace.colorscale
     assert len(figure.data[0].z) == 24
     np.testing.assert_array_equal(figure.data[0].z, np.arange(24 * 24).reshape(24, 24).T)
     assert summary["Scatterer"] == scatterer_type

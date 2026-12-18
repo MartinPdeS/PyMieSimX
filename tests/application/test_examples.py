@@ -4,6 +4,7 @@ import json
 from urllib.parse import urlsplit
 
 import numpy as np
+import plotly.graph_objects as go
 import pytest
 
 from PyMieSimX.gui.experiment_service import run_experiment
@@ -74,6 +75,7 @@ def test_example_links_restore_complete_setups_and_compute_finite_results(exampl
             assert np.isfinite(surface.surfacecolor).all()
             assert np.isfinite(surface.z).all()
         if controls["single-representation"] == "nearfields":
+            assert figure.data[0].colorscale == go.Heatmap(colorscale="Inferno").colorscale
             assert np.isfinite(figure.data[0].z).all()
             assert np.shape(figure.data[0].z) == (180, 180)
     else:

@@ -335,12 +335,13 @@ def build_single_figure(
         complex_values = np.asarray(field, dtype=complex)
         is_absolute = nearfield_mode != "real"
         values = np.abs(complex_values) if is_absolute else complex_values.real
-        colorscale = PYMIESIM_BLUE_BLACK_RED
+        signed = not is_absolute and component != "|E|"
+        colorscale = PYMIESIM_BLUE_BLACK_RED if signed else "Inferno"
         x = np.asarray(nearfields.u.to(ureg.nanometer).magnitude, dtype=float)
         y = np.asarray(nearfields.v.to(ureg.nanometer).magnitude, dtype=float)
         # PyMieSim indexes fields as (u, v); Plotly indexes z as (y, x).
         heatmap_kwargs = {"x": x, "y": y, "z": values.T, "colorscale": colorscale, "colorbar": {"title": "V/m"}}
-        if not is_absolute:
+        if signed:
             maximum = float(np.max(np.abs(values)))
             maximum = maximum if maximum > 0 else 1.0
             heatmap_kwargs.update(zmin=-maximum, zmax=maximum, zmid=0)

@@ -1,14 +1,19 @@
 """Render compact previews from the same Studio setups as the example links.
 
 Run with python -m tools.generate_example_previews after editing the gallery.
+Near-field setups use Chrome and the browser extra to render Studio's WebGL scene.
 """
 
+from io import BytesIO
 from pathlib import Path
+from threading import Thread
 import matplotlib.pyplot as plt
 import numpy as np
 from PyMieSim.units import ureg
 from PyMieSimX import build_single_figure, compute_population_optics, run_experiment
-from PyMieSimX.gui.examples import EXAMPLES
+from PyMieSimX.gui.examples import EXAMPLES, example_link
+from PyMieSimX.gui.interface import create_studio_app
+from werkzeug.serving import make_server
 from PyMieSimX.gui.python_export import simulation_arguments
 from PyMieSimX.gui.sharing import WORKSPACES
 
@@ -24,6 +29,31 @@ def main() -> None:
         "axes.labelcolor": "#d2e8ff", "font.size": 8, "grid.color": "#294562", "axes.grid": True,
         "axes.prop_cycle": plt.cycler(color=COLORS), "legend.frameon": False,
     })
+    # Capture the same camera, source and slice as the linked workspaces.
+    setup_images = {}
+    near_fields = [item for item in EXAMPLES if item["setup"]["controls"].get("single-representation", "").startswith("nearfields")]
+    if near_fields:
+        from playwright.sync_api import sync_playwright
+
+        with make_server("127.0.0.1", 0, create_studio_app(), threaded=True) as server, sync_playwright() as playwright:
+            Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                browser = playwright.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
+                page = browser.new_page(viewport={"width": 1440, "height": 960})
+                for example in near_fields:
+                    page.goto(f"http://127.0.0.1:{server.server_port}{example_link(example)}")
+                    page.add_style_tag(content="body.single #optical-view {width: 284px; height: 297px !important; background: #10263e}")
+                    view = page.locator("#optical-view")
+                    view.locator('canvas[aria-label*="near-field slice"]').wait_for()
+                    page.wait_for_function("""() => {
+                        const canvas = document.querySelector('#optical-view canvas');
+                        return canvas.width === 284 && canvas.height === 297;
+                    }""")
+                    setup_images[example["id"]] = plt.imread(BytesIO(view.screenshot()), format="png")
+                browser.close()
+            finally:
+                server.shutdown()
+
     for example in EXAMPLES:
         setup = example["setup"]
         path = setup["page"]
@@ -44,9 +74,13 @@ def main() -> None:
                 axes.set_yticklabels([])
                 axes.legend(loc="center left", bbox_to_anchor=(1.34, .5))
             else:
-                axes = figure.add_subplot()
-                axes.grid(False)
                 field = trace.type == "heatmap"
+                if field:
+                    figure.figimage(setup_images[example["id"]], xo=0, yo=0)
+                    axes = figure.add_subplot(1, 2, 2)
+                else:
+                    axes = figure.add_subplot()
+                axes.grid(False)
                 values = np.asarray(trace.z if field else trace.surfacecolor)
                 extent = (min(trace.x), max(trace.x), min(trace.y), max(trace.y)) if field else (-180, 180, -90, 90)
                 image = axes.imshow(values, origin="lower", extent=extent, cmap="inferno" if field else "viridis")
