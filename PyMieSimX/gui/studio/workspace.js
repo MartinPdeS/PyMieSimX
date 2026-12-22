@@ -26,6 +26,8 @@ async function request(path, data, method = data ? "POST" : "GET") {
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
   });
+  if (!response.headers.get("content-type")?.includes("application/json"))
+    throw Error(`Unexpected server response (HTTP ${response.status}). Please try again.`);
   const result = await response.json();
   if (!response.ok || result.error)
     throw Error(result.error || "Unable to complete the request.");

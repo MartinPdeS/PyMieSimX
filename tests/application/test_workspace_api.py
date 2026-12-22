@@ -132,3 +132,21 @@ def test_native_scan_polar_units_and_panels():
     assert first["r"] == [3, 1]
     assert second["r"] == [2e-12, 1e-12]
     assert float(response["csv"].splitlines()[1].split(",")[0]) == np.pi
+
+
+@pytest.mark.parametrize("setup", ["/single"], indirect=True)
+@pytest.mark.parametrize(("material", "wavelength", "bounds"), [
+    ("organic/polystyrene/Sultanova", "233", "436.8–1052 nm"),
+    ("main/Ag/Johnson", "2000", "187.9–1937 nm"),
+])
+def test_single_material_range(client, setup, material, wavelength, bounds):
+    """Report the selected optical model's limits for both single result formats."""
+    controls = setup["controls"]
+    controls[control_key({"kind": "field", "section": "single-scatterer", "name": "material"})] = material
+    controls[control_key({"kind": "field", "section": "single-source", "name": "wavelength"})] = wavelength
+    for action in ("run", "run?format=samples"):
+        response = client.post(API + action, json=setup)
+        assert response.status_code == 400
+        assert bounds in response.json["error"]
+        assert material in response.json["error"]
+        assert f"{wavelength} nm" in response.json["error"]

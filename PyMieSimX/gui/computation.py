@@ -277,9 +277,28 @@ def build_single_setup(
     *, source_type: str, source_values: Dict[str, Any], scatterer_type: str, scatterer_values: Dict[str, Any]
 ) -> Any:
     """Build a single-scatterer setup from the representation tab fields."""
-    source = SINGLE_SOURCE_TYPES[source_type](**_parse_section_fields(SINGLE_SOURCE_FIELDS[source_type], source_values))
-    scatterer = SINGLE_SCATTERER_TYPES[scatterer_type](**_parse_section_fields(SINGLE_SCATTERER_FIELDS[scatterer_type], scatterer_values))
-    return Simulation(scatterer=scatterer, source=source)
+    source_inputs = _parse_section_fields(SINGLE_SOURCE_FIELDS[source_type], source_values)
+    particle_inputs = _parse_section_fields(SINGLE_SCATTERER_FIELDS[scatterer_type], scatterer_values)
+    source = SINGLE_SOURCE_TYPES[source_type](**source_inputs)
+    scatterer = SINGLE_SCATTERER_TYPES[scatterer_type](**particle_inputs)
+    try:
+        return Simulation(scatterer=scatterer, source=source)
+    except IndexError as error:
+        # Pybind11 translates the native material's std::out_of_range to IndexError.
+        wavelength = source_inputs["wavelength"]
+        for material in particle_inputs.values():
+            if getattr(material, "allow_extrapolation", True):
+                continue
+            bounds = getattr(material, "wavelength_bound", None)
+            if bounds is None:
+                bounds = material.wavelengths
+            if len(bounds) and not bounds[0] <= wavelength <= bounds[-1]:
+                limits = bounds.to("nm").magnitude
+                raise ValueError(
+                    f"{wavelength.to('nm').magnitude:g} nm is outside the range for {material.name}. "
+                    f"Choose {limits[0]:g}–{limits[-1]:g} nm or change the material."
+                ) from error
+        raise
 
 
 def single_samples(

@@ -342,3 +342,24 @@ def test_near_field_profiles_and_raster_export(page):
     with page.expect_download() as downloaded:
         chart.get_by_role("button", name="Download PNG").click()
     assert downloaded.value.path().read_bytes().startswith(b"\x89PNG")
+
+
+def test_single_wavelength_recovery(page):
+    """Correct an unsupported wavelength and recover from an HTML server error."""
+    page.goto("/examples")
+    page.locator("#example-bead-angular a").click()
+    expect(page.locator("#csv")).to_be_enabled()
+    wavelength = page.get_by_label("Wavelength (nm)", exact=True)
+    wavelength.fill("233")
+    page.locator("#run").click()
+    expect(page.locator("#status")).to_contain_text("436.8–1052 nm")
+    expect(page.locator("#csv")).to_be_disabled()
+    wavelength.fill("633")
+    page.route("**/api/v1/run?*", lambda route: route.fulfill(
+        status=502, content_type="text/html", body="<!doctype html>Bad gateway"
+    ), times=1)
+    page.locator("#run").click()
+    expect(page.locator("#status")).to_contain_text("HTTP 502")
+    page.locator("#run").click()
+    expect(page.locator("#status")).to_have_text("Completed")
+    expect(page.locator("#csv")).to_be_enabled()
