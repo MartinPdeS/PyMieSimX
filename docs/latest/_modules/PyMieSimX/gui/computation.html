@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.5.21 documentation</title>
+    <title>PyMieSimX.gui.computation &#8212; PyMieSimX 0.6.0 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=b8f1a8e4"></script>
+    <script src="../../../_static/documentation_options.js?v=dda85ae5"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -48,7 +48,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.21';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.6.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.21" />
+  <meta name="docsearch:version" content="0.6.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -589,6 +589,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">plotly.express</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">px</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">plotly.graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim</span><span class="w"> </span><span class="kn">import</span> <span class="n">HalfWavePlate</span><span class="p">,</span> <span class="n">LinearPolarizer</span><span class="p">,</span> <span class="n">QuarterWavePlate</span><span class="p">,</span> <span class="n">ThreeLayerSphere</span><span class="p">,</span> <span class="n">ThreeLayerSphereSet</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.experiment</span><span class="w"> </span><span class="kn">import</span> <span class="n">Experiment</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.experiment.detector_set</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoherentModeSet</span><span class="p">,</span> <span class="n">PhotodiodeSet</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PyMieSim.experiment.scatterer_set</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreShellSet</span><span class="p">,</span> <span class="n">InfiniteCylinderSet</span><span class="p">,</span> <span class="n">SphereSet</span>
@@ -619,6 +620,11 @@
 
 
 <span class="n">LOGGER</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">MUELLER_ELEMENTS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"M11"</span><span class="p">,</span> <span class="s2">"M12"</span><span class="p">,</span> <span class="s2">"M33"</span><span class="p">,</span> <span class="s2">"M34"</span><span class="p">)</span>
+<span class="n">STOKES_OUTPUTS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="s2">"Q"</span><span class="p">,</span> <span class="s2">"U"</span><span class="p">,</span> <span class="s2">"V"</span><span class="p">)</span>
+<span class="n">ANGULAR_MEASURES</span> <span class="o">=</span> <span class="n">MUELLER_ELEMENTS</span> <span class="o">+</span> <span class="n">STOKES_OUTPUTS</span>
+<span class="n">NORMALIZATIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"mie"</span><span class="p">,</span> <span class="s2">"relative"</span><span class="p">,</span> <span class="s2">"phase_function"</span><span class="p">,</span> <span class="s2">"differential_cross_section"</span><span class="p">)</span>
 
 <span class="n">MAX_SWEEP_COMBINATIONS</span> <span class="o">=</span> <span class="mi">50_000</span>
 <span class="n">MAX_RESULT_PAYLOAD_BYTES</span> <span class="o">=</span> <span class="mi">16</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span>
@@ -706,7 +712,16 @@
 
     <span class="n">core_diameter</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">scatterer</span><span class="p">,</span> <span class="s2">"core_diameter"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="n">shell_thickness</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">scatterer</span><span class="p">,</span> <span class="s2">"shell_thickness"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">core_diameter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">shell_thickness</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">scatterer</span><span class="p">,</span> <span class="s2">"inner_shell_thickness"</span><span class="p">):</span>
+        <span class="n">core_radius</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">value_in_nanometers</span><span class="p">(</span><span class="n">core_diameter</span><span class="p">)</span>
+        <span class="n">inner_radius</span> <span class="o">=</span> <span class="n">core_radius</span> <span class="o">+</span> <span class="n">value_in_nanometers</span><span class="p">(</span><span class="n">scatterer</span><span class="o">.</span><span class="n">inner_shell_thickness</span><span class="p">)</span>
+        <span class="n">outer_radius</span> <span class="o">=</span> <span class="n">inner_radius</span> <span class="o">+</span> <span class="n">value_in_nanometers</span><span class="p">(</span><span class="n">scatterer</span><span class="o">.</span><span class="n">outer_shell_thickness</span><span class="p">)</span>
+        <span class="n">radii</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="n">core_radius</span><span class="p">,</span> <span class="s2">"#ffd166"</span><span class="p">,</span> <span class="s2">"dash"</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">inner_radius</span><span class="p">,</span> <span class="s2">"#82eaff"</span><span class="p">,</span> <span class="s2">"dot"</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">outer_radius</span><span class="p">,</span> <span class="s2">"white"</span><span class="p">,</span> <span class="s2">"solid"</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span>
+        <span class="p">]</span>
+    <span class="k">elif</span> <span class="n">core_diameter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">shell_thickness</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">radii</span> <span class="o">=</span> <span class="p">[</span>
             <span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">value_in_nanometers</span><span class="p">(</span><span class="n">core_diameter</span><span class="p">),</span> <span class="s2">"#ffd166"</span><span class="p">,</span> <span class="s2">"dash"</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">),</span>
             <span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">value_in_nanometers</span><span class="p">(</span><span class="n">core_diameter</span><span class="p">)</span> <span class="o">+</span> <span class="n">value_in_nanometers</span><span class="p">(</span><span class="n">shell_thickness</span><span class="p">),</span> <span class="s2">"white"</span><span class="p">,</span> <span class="s2">"solid"</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span>
@@ -794,6 +809,7 @@
     <span class="s2">"SphereSet"</span><span class="p">:</span> <span class="n">SphereSet</span><span class="p">,</span>
     <span class="s2">"InfiniteCylinderSet"</span><span class="p">:</span> <span class="n">InfiniteCylinderSet</span><span class="p">,</span>
     <span class="s2">"CoreShellSet"</span><span class="p">:</span> <span class="n">CoreShellSet</span><span class="p">,</span>
+    <span class="s2">"ThreeLayerSphereSet"</span><span class="p">:</span> <span class="n">ThreeLayerSphereSet</span><span class="p">,</span>
 <span class="p">}</span>
 
 <span class="n">DETECTOR_TYPES</span> <span class="o">=</span> <span class="p">{</span>
@@ -807,6 +823,7 @@
     <span class="s2">"Sphere"</span><span class="p">:</span> <span class="n">single_scatterer</span><span class="o">.</span><span class="n">Sphere</span><span class="p">,</span>
     <span class="s2">"InfiniteCylinder"</span><span class="p">:</span> <span class="n">single_scatterer</span><span class="o">.</span><span class="n">InfiniteCylinder</span><span class="p">,</span>
     <span class="s2">"CoreShell"</span><span class="p">:</span> <span class="n">single_scatterer</span><span class="o">.</span><span class="n">CoreShell</span><span class="p">,</span>
+    <span class="s2">"ThreeLayerSphere"</span><span class="p">:</span> <span class="n">ThreeLayerSphere</span><span class="p">,</span>
 <span class="p">}</span>
 
 <span class="c1"># PyMieSim exposes the same near-field representation for all single-scatterer</span>
@@ -823,6 +840,9 @@
 
     <span class="k">if</span> <span class="n">detector_type</span> <span class="o">==</span> <span class="s2">"None"</span><span class="p">:</span>
         <span class="n">measures</span> <span class="o">=</span> <span class="p">[</span><span class="n">measure</span> <span class="k">for</span> <span class="n">measure</span> <span class="ow">in</span> <span class="n">measures</span> <span class="k">if</span> <span class="n">measure</span> <span class="o">!=</span> <span class="s2">"coupling"</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">scatterer_type</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"SphereSet"</span><span class="p">,</span> <span class="s2">"CoreShellSet"</span><span class="p">,</span> <span class="s2">"ThreeLayerSphereSet"</span><span class="p">}:</span>
+            <span class="n">measures</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">ANGULAR_MEASURES</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">measures</span></div>
 
@@ -880,6 +900,22 @@
         <span class="k">raise</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_angular_values</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">measures</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">stokes</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Extract independent matrix elements or transformed I, Q, U, V along the final angular axis."""</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">transformed</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">measures</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">MUELLER_ELEMENTS</span><span class="p">:</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">transformed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">transformed</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">stokes</span><span class="o">=</span><span class="n">parse_numeric_expression</span><span class="p">(</span><span class="n">stokes</span><span class="p">))</span><span class="o">.</span><span class="n">magnitude</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">transformed</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">STOKES_OUTPUTS</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">name</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">name</span><span class="p">])):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Undefined Mueller normalization for this scattering response. Try Mie normalization."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">values</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">single_samples</span><span class="p">(</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">source_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
@@ -888,6 +924,8 @@
     <span class="n">scatterer_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">representation</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">sampling</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">normalization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mie"</span><span class="p">,</span>
+    <span class="n">stokes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"1,0,0,0"</span><span class="p">,</span>
     <span class="n">projection</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"3d_radial"</span><span class="p">,</span>
     <span class="n">nearfield_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"absolute"</span><span class="p">,</span>
     <span class="n">include_incident_field</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
@@ -902,6 +940,10 @@
 <span class="sd">        Model inputs in the units of the corresponding schema fields.</span>
 <span class="sd">    sampling : int</span>
 <span class="sd">        Number of points per axis, bounded to 24 through 300.</span>
+<span class="sd">    normalization : str</span>
+<span class="sd">        Mueller normalization, one of mie, relative, phase_function or differential_cross_section.</span>
+<span class="sd">    stokes : array-like or str</span>
+<span class="sd">        Dimensionless incident I, Q, U, V in the scattering plane for mueller_stokes.</span>
 <span class="sd">    nearfield_mode : str</span>
 <span class="sd">        Absolute magnitude or real part of the selected field.</span>
 <span class="sd">    include_incident_field : bool</span>
@@ -923,7 +965,18 @@
     <span class="n">data</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">layout</span> <span class="o">=</span> <span class="p">{}</span>
 
-    <span class="k">if</span> <span class="n">representation</span> <span class="o">==</span> <span class="s2">"s1s2"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">representation</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"mueller"</span><span class="p">,</span> <span class="s2">"mueller_stokes"</span><span class="p">}:</span>
+        <span class="k">if</span> <span class="n">scatterer_type</span> <span class="o">==</span> <span class="s2">"InfiniteCylinder"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Mueller matrices require a spherical particle."</span><span class="p">)</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">mueller_matrix</span><span class="p">(</span><span class="n">sampling</span><span class="o">=</span><span class="n">sampling</span><span class="p">,</span> <span class="n">normalization</span><span class="o">=</span><span class="n">normalization</span><span class="p">)</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="n">MUELLER_ELEMENTS</span> <span class="k">if</span> <span class="n">representation</span> <span class="o">==</span> <span class="s2">"mueller"</span> <span class="k">else</span> <span class="n">STOKES_OUTPUTS</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">_angular_values</span><span class="p">(</span><span class="n">response</span><span class="o">=</span><span class="n">response</span><span class="p">,</span> <span class="n">measures</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">outputs</span><span class="p">),</span> <span class="n">stokes</span><span class="o">=</span><span class="n">stokes</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">curve</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">data</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s2">"scatter"</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">angles</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"degree"</span><span class="p">),</span> <span class="n">y</span><span class="o">=</span><span class="n">curve</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"lines"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">))</span>
+        <span class="n">title</span> <span class="o">=</span> <span class="s2">"Mueller matrix"</span> <span class="k">if</span> <span class="n">representation</span> <span class="o">==</span> <span class="s2">"mueller"</span> <span class="k">else</span> <span class="s2">"Scattered Stokes vector"</span>
+        <span class="n">layout</span><span class="p">[</span><span class="s2">"xaxis"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Scattering angle [degree]"</span><span class="p">}}</span>
+        <span class="n">layout</span><span class="p">[</span><span class="s2">"yaxis"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">units</span><span class="si">:</span><span class="s2">~</span><span class="si">}</span><span class="s2">]"</span> <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">units</span> <span class="o">!=</span> <span class="n">ureg</span><span class="o">.</span><span class="n">dimensionless</span> <span class="k">else</span> <span class="n">title</span><span class="p">}}</span>
+    <span class="k">elif</span> <span class="n">representation</span> <span class="o">==</span> <span class="s2">"s1s2"</span><span class="p">:</span>
         <span class="n">angles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">sampling</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">radian</span>
         <span class="n">s1</span><span class="p">,</span> <span class="n">s2</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">get_s1s2</span><span class="p">(</span><span class="n">angles</span><span class="o">=</span><span class="n">angles</span><span class="p">)</span>
         <span class="n">x</span> <span class="o">=</span> <span class="n">angles</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">ureg</span><span class="o">.</span><span class="n">degree</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span>
@@ -1032,7 +1085,8 @@
         <span class="n">title</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value_label</span><span class="si">}</span><span class="s2"> representation"</span> <span class="k">if</span> <span class="n">representation</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"stokes"</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">representation</span><span class="o">.</span><span class="n">title</span><span class="p">()</span><span class="si">}</span><span class="s2"> representation"</span>
 
     <span class="n">layout</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span> <span class="o">=</span> <span class="n">title</span>
-    <span class="k">return</span> <span class="n">data</span><span class="p">,</span> <span class="n">layout</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Representation"</span><span class="p">:</span> <span class="n">representation</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span> <span class="s2">"Sampling"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">sampling</span><span class="p">),</span> <span class="s2">"Scatterer"</span><span class="p">:</span> <span class="n">scatterer_type</span><span class="p">}</span>
+    <span class="n">label</span> <span class="o">=</span> <span class="n">title</span> <span class="k">if</span> <span class="n">representation</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"mueller"</span><span class="p">,</span> <span class="s2">"mueller_stokes"</span><span class="p">}</span> <span class="k">else</span> <span class="n">representation</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">data</span><span class="p">,</span> <span class="n">layout</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Representation"</span><span class="p">:</span> <span class="n">label</span><span class="p">,</span> <span class="s2">"Sampling"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">sampling</span><span class="p">),</span> <span class="s2">"Scatterer"</span><span class="p">:</span> <span class="n">scatterer_type</span><span class="p">}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_single_figure</span><span class="p">(</span>
@@ -1043,6 +1097,8 @@
     <span class="n">scatterer_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">representation</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">sampling</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">normalization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mie"</span><span class="p">,</span>
+    <span class="n">stokes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"1,0,0,0"</span><span class="p">,</span>
     <span class="n">projection</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"3d_radial"</span><span class="p">,</span>
     <span class="n">nearfield_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"absolute"</span><span class="p">,</span>
     <span class="n">include_incident_field</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
@@ -1053,7 +1109,7 @@
     <span class="n">data</span><span class="p">,</span> <span class="n">layout</span><span class="p">,</span> <span class="n">summary</span> <span class="o">=</span> <span class="n">single_samples</span><span class="p">(</span>
         <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span> <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span>
         <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span> <span class="n">representation</span><span class="o">=</span><span class="n">representation</span><span class="p">,</span> <span class="n">sampling</span><span class="o">=</span><span class="n">sampling</span><span class="p">,</span>
-        <span class="n">projection</span><span class="o">=</span><span class="n">projection</span><span class="p">,</span> <span class="n">nearfield_mode</span><span class="o">=</span><span class="n">nearfield_mode</span><span class="p">,</span> <span class="n">include_incident_field</span><span class="o">=</span><span class="n">include_incident_field</span><span class="p">,</span>
+        <span class="n">normalization</span><span class="o">=</span><span class="n">normalization</span><span class="p">,</span> <span class="n">stokes</span><span class="o">=</span><span class="n">stokes</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="n">projection</span><span class="p">,</span> <span class="n">nearfield_mode</span><span class="o">=</span><span class="n">nearfield_mode</span><span class="p">,</span> <span class="n">include_incident_field</span><span class="o">=</span><span class="n">include_incident_field</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">figure</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="n">layout</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"surface"</span> <span class="ow">and</span> <span class="p">(</span><span class="n">plot_settings</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"show_source"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
@@ -1126,12 +1182,39 @@
     <span class="n">detector_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">detector_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">scattering_angle</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">normalization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mie"</span><span class="p">,</span>
+    <span class="n">stokes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"1,0,0,0"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExperimentResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Execute the selected experiment and serialize the result for Studio."""</span>
+<span class="w">    </span><span class="sd">"""Run a Cartesian scan and serialize the result for Studio.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    source_type, scatterer_type, detector_type : str</span>
+<span class="sd">        Studio model names. Use "None" for detector-free angular scans.</span>
+<span class="sd">    source_values, scatterer_values, detector_values : dict</span>
+<span class="sd">        Schema inputs in nm, degrees, W and V/m. Photodiode optics use</span>
+<span class="sd">        ordered expressions such as "QWP 45 | P 0:180:37".</span>
+<span class="sd">    measure : str or list of str</span>
+<span class="sd">        Scalar measures or a selection from M11, M12, M33, M34, I, Q, U, V.</span>
+<span class="sd">    scattering_angle : scalar, array-like or str, optional</span>
+<span class="sd">        Scattering directions in degrees from 0 to 180. Defaults to 90.</span>
+<span class="sd">    normalization : str</span>
+<span class="sd">        Mueller normalization, one of mie, relative, phase_function or differential_cross_section.</span>
+<span class="sd">    stokes : array-like or str</span>
+<span class="sd">        Dimensionless incident vector of shape (4,) ordered I, Q, U, V</span>
+<span class="sd">        in the scattering plane. Defaults to unpolarized unit intensity.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ExperimentResult</span>
+<span class="sd">        One row per Cartesian combination with units keyed by column.</span>
+<span class="sd">    """</span>
     <span class="n">request</span> <span class="o">=</span> <span class="n">prepare_experiment</span><span class="p">(</span>
         <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span>
         <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span>
         <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span> <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="n">measure</span><span class="p">,</span>
+        <span class="n">scattering_angle</span><span class="o">=</span><span class="n">scattering_angle</span><span class="p">,</span> <span class="n">normalization</span><span class="o">=</span><span class="n">normalization</span><span class="p">,</span> <span class="n">stokes</span><span class="o">=</span><span class="n">stokes</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">execute_experiment</span><span class="p">(</span><span class="n">request</span><span class="o">=</span><span class="n">request</span><span class="p">)</span></div>
 
@@ -1145,6 +1228,7 @@
     <span class="n">scatterer_set</span><span class="p">:</span> <span class="n">Any</span>
     <span class="n">detector_set</span><span class="p">:</span> <span class="n">Any</span>
     <span class="n">measures</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">angular</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">execute_experiment</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">PreparedExperiment</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExperimentResult</span><span class="p">:</span>
@@ -1158,9 +1242,28 @@
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Experiment setup instantiated: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">setup</span><span class="p">)</span>
 
     <span class="n">measures</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">measures</span><span class="p">)</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">*</span><span class="n">measures</span><span class="p">,</span> <span class="n">drop_unique_level</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">as_labeled_array</span><span class="p">()</span>
-    <span class="c1"># Strip section prefixes so the exported columns match Studio field names.</span>
-    <span class="n">frame</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">as_dataframe</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">angular</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">mueller_matrix</span><span class="p">(</span><span class="n">angles</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">angular</span><span class="p">[</span><span class="s2">"angles"</span><span class="p">],</span> <span class="n">normalization</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">angular</span><span class="p">[</span><span class="s2">"normalization"</span><span class="p">])</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">_angular_values</span><span class="p">(</span><span class="n">response</span><span class="o">=</span><span class="n">response</span><span class="p">,</span> <span class="n">measures</span><span class="o">=</span><span class="n">measures</span><span class="p">,</span> <span class="n">stokes</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">angular</span><span class="p">[</span><span class="s2">"stokes"</span><span class="p">])</span>
+        <span class="n">units</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">units</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">measures</span><span class="p">}</span>
+        <span class="n">axes</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">dimension</span><span class="p">,</span> <span class="n">coordinate</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">coords</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">dimension</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">axes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">coordinate</span><span class="p">,</span> <span class="s2">"magnitude"</span><span class="p">,</span> <span class="n">coordinate</span><span class="p">))</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">coordinate</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">):</span>
+                <span class="n">units</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">coordinate</span><span class="o">.</span><span class="n">units</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"polarization"</span><span class="p">:</span>
+                <span class="n">units</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"radian"</span>
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_product</span><span class="p">(</span><span class="n">axes</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">names</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">axes</span><span class="p">))</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">samples</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">*</span><span class="n">measures</span><span class="p">,</span> <span class="n">drop_unique_level</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">as_labeled_array</span><span class="p">()</span>
+        <span class="c1"># Strip section prefixes so the exported columns match Studio field names.</span>
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">as_dataframe</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">raw_units</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="p">{}),</span> <span class="o">**</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"coordinate_units"</span><span class="p">,</span> <span class="p">{})}</span>
+        <span class="n">units</span> <span class="o">=</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">raw_units</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
     <span class="n">frame_memory_bytes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">memory_usage</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Experiment dataframe shape=</span><span class="si">%s</span><span class="s2"> memory_bytes=</span><span class="si">%d</span><span class="s2">"</span><span class="p">,</span> <span class="n">frame</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">frame_memory_bytes</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">frame_memory_bytes</span> <span class="o">&gt;</span> <span class="n">MAX_RESULT_FRAME_BYTES</span><span class="p">:</span>
@@ -1170,9 +1273,6 @@
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">frame_memory_bytes</span> <span class="o">&gt;=</span> <span class="n">MAX_RESULT_FRAME_BYTES</span> <span class="o">//</span> <span class="mi">2</span><span class="p">:</span>
         <span class="n">LOGGER</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Large experiment dataframe memory_bytes=</span><span class="si">%d</span><span class="s2"> warning_threshold=</span><span class="si">%d</span><span class="s2">"</span><span class="p">,</span> <span class="n">frame_memory_bytes</span><span class="p">,</span> <span class="n">MAX_RESULT_FRAME_BYTES</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span>
-    <span class="n">raw_units</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="p">{}),</span> <span class="o">**</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"coordinate_units"</span><span class="p">,</span> <span class="p">{})}</span>
-    <span class="n">units</span> <span class="o">=</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">raw_units</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-
     <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="n">frame</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">serialize_value</span><span class="p">)</span>
 
@@ -1209,6 +1309,7 @@
     <span class="n">scatterer_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">detector_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">detector_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">scattering_angle</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Estimate the Cartesian-product size represented by the form values."""</span>
     <span class="n">sections</span> <span class="o">=</span> <span class="p">(</span>
@@ -1230,7 +1331,9 @@
                 <span class="k">continue</span>
             <span class="n">cardinalities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">_value_cardinality</span><span class="p">(</span><span class="n">parsed_value</span><span class="p">)))</span>
 
-    <span class="k">return</span> <span class="n">prod</span><span class="p">(</span><span class="n">cardinalities</span><span class="p">)</span> <span class="k">if</span> <span class="n">cardinalities</span> <span class="k">else</span> <span class="mi">1</span></div>
+    <span class="k">if</span> <span class="n">scattering_angle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">cardinalities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_value_cardinality</span><span class="p">(</span><span class="n">parse_numeric_expression</span><span class="p">(</span><span class="n">scattering_angle</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">prod</span><span class="p">(</span><span class="n">cardinalities</span><span class="p">)</span></div>
 
 
 
@@ -1245,6 +1348,7 @@
     <span class="n">detector_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">detector_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scattering_angle</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ResultSizeEstimate</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Estimate serialized result size before starting a computation."""</span>
     <span class="n">row_count</span> <span class="o">=</span> <span class="n">estimate_sweep_size</span><span class="p">(</span>
@@ -1254,6 +1358,7 @@
         <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span>
         <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span>
         <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span>
+        <span class="n">scattering_angle</span><span class="o">=</span><span class="n">scattering_angle</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parameter_count</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
         <span class="nb">len</span><span class="p">(</span><span class="n">field_groups</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">selected_type</span><span class="p">,</span> <span class="p">()))</span>
@@ -1262,6 +1367,10 @@
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">selected_type</span> <span class="o">!=</span> <span class="s2">"None"</span>
     <span class="p">)</span>
+    <span class="k">if</span> <span class="n">detector_type</span> <span class="o">==</span> <span class="s2">"PhotodiodeSet"</span><span class="p">:</span>
+        <span class="n">parameter_count</span> <span class="o">+=</span> <span class="nb">str</span><span class="p">(</span><span class="n">detector_values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"optics"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"|"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">scattering_angle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">normalize_measures</span><span class="p">(</span><span class="n">measure</span><span class="p">))</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">ANGULAR_MEASURES</span><span class="p">):</span>
+        <span class="n">parameter_count</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">_estimate_result_from_shape</span><span class="p">(</span>
         <span class="n">row_count</span><span class="o">=</span><span class="n">row_count</span><span class="p">,</span> <span class="n">measure_count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">normalize_measures</span><span class="p">(</span><span class="n">measure</span><span class="p">)),</span> <span class="n">parameter_count</span><span class="o">=</span><span class="n">parameter_count</span><span class="p">,</span>
     <span class="p">)</span></div>
@@ -1293,9 +1402,17 @@
     <span class="n">detector_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">detector_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scattering_angle</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">normalization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mie"</span><span class="p">,</span>
+    <span class="n">stokes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"1,0,0,0"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ValidationIssue</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Validate all experiment fields and return actionable user-facing issues."""</span>
-    <span class="n">issues</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_normalize_experiment</span><span class="p">(</span><span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span> <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span> <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span> <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="n">measure</span><span class="p">)</span>
+    <span class="n">issues</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_normalize_experiment</span><span class="p">(</span>
+        <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span>
+        <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span>
+        <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span> <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="n">measure</span><span class="p">,</span>
+        <span class="n">scattering_angle</span><span class="o">=</span><span class="n">scattering_angle</span><span class="p">,</span> <span class="n">normalization</span><span class="o">=</span><span class="n">normalization</span><span class="p">,</span> <span class="n">stokes</span><span class="o">=</span><span class="n">stokes</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">issues</span></div>
 
 
@@ -1309,9 +1426,17 @@
     <span class="n">detector_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">detector_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scattering_angle</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">normalization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mie"</span><span class="p">,</span>
+    <span class="n">stokes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"1,0,0,0"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PreparedExperiment</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Validate and construct the inputs before a scan enters the queue."""</span>
-    <span class="n">issues</span><span class="p">,</span> <span class="n">sections</span> <span class="o">=</span> <span class="n">_normalize_experiment</span><span class="p">(</span><span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span> <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span> <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span> <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="n">measure</span><span class="p">)</span>
+    <span class="n">issues</span><span class="p">,</span> <span class="n">sections</span> <span class="o">=</span> <span class="n">_normalize_experiment</span><span class="p">(</span>
+        <span class="n">source_type</span><span class="o">=</span><span class="n">source_type</span><span class="p">,</span> <span class="n">source_values</span><span class="o">=</span><span class="n">source_values</span><span class="p">,</span>
+        <span class="n">scatterer_type</span><span class="o">=</span><span class="n">scatterer_type</span><span class="p">,</span> <span class="n">scatterer_values</span><span class="o">=</span><span class="n">scatterer_values</span><span class="p">,</span>
+        <span class="n">detector_type</span><span class="o">=</span><span class="n">detector_type</span><span class="p">,</span> <span class="n">detector_values</span><span class="o">=</span><span class="n">detector_values</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="n">measure</span><span class="p">,</span>
+        <span class="n">scattering_angle</span><span class="o">=</span><span class="n">scattering_angle</span><span class="p">,</span> <span class="n">normalization</span><span class="o">=</span><span class="n">normalization</span><span class="p">,</span> <span class="n">stokes</span><span class="o">=</span><span class="n">stokes</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">issues</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">ExperimentValidationError</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">PreparedExperiment</span><span class="p">(</span>
@@ -1319,6 +1444,7 @@
         <span class="n">scatterer_set</span><span class="o">=</span><span class="n">SCATTERER_TYPES</span><span class="p">[</span><span class="n">scatterer_type</span><span class="p">](</span><span class="o">**</span><span class="n">sections</span><span class="p">[</span><span class="s2">"scatterer"</span><span class="p">]),</span>
         <span class="n">detector_set</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">detector_type</span> <span class="o">==</span> <span class="s2">"None"</span> <span class="k">else</span> <span class="n">DETECTOR_TYPES</span><span class="p">[</span><span class="n">detector_type</span><span class="p">](</span><span class="o">**</span><span class="n">sections</span><span class="p">[</span><span class="s2">"detector"</span><span class="p">]),</span>
         <span class="n">measures</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">normalize_measures</span><span class="p">(</span><span class="n">measure</span><span class="p">)),</span>
+        <span class="n">angular</span><span class="o">=</span><span class="n">sections</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"angular"</span><span class="p">),</span>
     <span class="p">)</span>
 
 
@@ -1331,6 +1457,9 @@
     <span class="n">detector_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">detector_values</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scattering_angle</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">normalization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mie"</span><span class="p">,</span>
+    <span class="n">stokes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"1,0,0,0"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">ValidationIssue</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]:</span>
 <span class="w">    </span><span class="sd">"""Parse each field once and validate the resulting scan size."""</span>
     <span class="n">normalized</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -1367,7 +1496,33 @@
             <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
                 <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)))</span>
 
+    <span class="n">detector</span> <span class="o">=</span> <span class="n">normalized</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"detector"</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="k">if</span> <span class="s2">"optics"</span> <span class="ow">in</span> <span class="n">detector</span> <span class="ow">and</span> <span class="s2">"polarization_filter"</span> <span class="ow">in</span> <span class="n">detector</span><span class="p">:</span>
+        <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="s2">"optics"</span><span class="p">,</span> <span class="s2">"Clear Polarization Filter when using ordered optics."</span><span class="p">))</span>
+
     <span class="n">measures</span> <span class="o">=</span> <span class="n">normalize_measures</span><span class="p">(</span><span class="n">measure</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">measures</span><span class="p">)</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">ANGULAR_MEASURES</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">measures</span><span class="p">)</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span><span class="n">ANGULAR_MEASURES</span><span class="p">):</span>
+            <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="s2">"measure"</span><span class="p">,</span> <span class="s2">"Run Mueller and Stokes measures separately from scalar measures."</span><span class="p">))</span>
+        <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">measures</span><span class="p">)</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">STOKES_OUTPUTS</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">vector</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">parse_numeric_expression</span><span class="p">(</span><span class="n">stokes</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">vector</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">4</span><span class="p">,)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="o">.</span><span class="n">reduce</span><span class="p">(</span><span class="n">vector</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="o">&gt;</span> <span class="n">vector</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mf">1e-14</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Enter four finite Stokes components with I at least the polarization magnitude."</span><span class="p">)</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+                <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="s2">"stokes"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)))</span>
+        <span class="k">if</span> <span class="n">normalization</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">NORMALIZATIONS</span><span class="p">:</span>
+            <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="s2">"normalization"</span><span class="p">,</span> <span class="s2">"Choose a supported Mueller normalization."</span><span class="p">))</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">angles</span> <span class="o">=</span> <span class="n">parse_quantity_expression</span><span class="p">(</span><span class="mi">90</span> <span class="k">if</span> <span class="n">scattering_angle</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">scattering_angle</span><span class="p">,</span> <span class="n">ureg</span><span class="o">.</span><span class="n">degree</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">angles</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">angles</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">((</span><span class="n">angles</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">angles</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">&lt;=</span> <span class="mi">180</span><span class="p">)):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Scattering angles must be between 0 and 180 degrees."</span><span class="p">)</span>
+            <span class="n">cardinalities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_value_cardinality</span><span class="p">(</span><span class="n">angles</span><span class="p">))</span>
+            <span class="n">normalized</span><span class="p">[</span><span class="s2">"angular"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">angles</span><span class="o">=</span><span class="n">angles</span><span class="p">,</span> <span class="n">normalization</span><span class="o">=</span><span class="n">normalization</span><span class="p">,</span> <span class="n">stokes</span><span class="o">=</span><span class="n">stokes</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="s2">"scattering_angle"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)))</span>
+    <span class="k">elif</span> <span class="n">scattering_angle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="s2">"measure"</span><span class="p">,</span> <span class="s2">"Select Mueller or Stokes measures for an angular scan."</span><span class="p">))</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">measures</span><span class="p">:</span>
         <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ValidationIssue</span><span class="p">(</span><span class="s2">"measure"</span><span class="p">,</span> <span class="s2">"Select at least one measure."</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">scatterer_type</span> <span class="ow">in</span> <span class="n">SCATTERER_TYPES</span> <span class="ow">and</span> <span class="n">detector_type</span> <span class="ow">in</span> <span class="n">DETECTOR_TYPES</span><span class="p">:</span>
@@ -1386,9 +1541,10 @@
                 <span class="p">)</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
+            <span class="n">parameter_count</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">selected</span><span class="p">])</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">selected</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">sections</span><span class="p">)</span>
+            <span class="n">parameter_count</span> <span class="o">+=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"optics"</span><span class="p">,</span> <span class="p">[]))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="s2">"angular"</span> <span class="ow">in</span> <span class="n">normalized</span><span class="p">)</span>
             <span class="n">result_estimate</span> <span class="o">=</span> <span class="n">_estimate_result_from_shape</span><span class="p">(</span>
-                <span class="n">row_count</span><span class="o">=</span><span class="n">sweep_size</span><span class="p">,</span> <span class="n">measure_count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">measures</span><span class="p">),</span>
-                <span class="n">parameter_count</span><span class="o">=</span><span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">selected</span><span class="p">])</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">selected</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">sections</span><span class="p">),</span>
+                <span class="n">row_count</span><span class="o">=</span><span class="n">sweep_size</span><span class="p">,</span> <span class="n">measure_count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">measures</span><span class="p">),</span> <span class="n">parameter_count</span><span class="o">=</span><span class="n">parameter_count</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">result_estimate</span><span class="o">.</span><span class="n">estimated_bytes</span> <span class="o">&gt;</span> <span class="n">MAX_RESULT_PAYLOAD_BYTES</span><span class="p">:</span>
                 <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -1879,7 +2035,9 @@
             <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Skipping variable-field inference for invalid field </span><span class="si">%s</span><span class="s2">=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">raw_value</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
             <span class="k">continue</span>
 
-        <span class="k">if</span> <span class="n">_value_cardinality</span><span class="p">(</span><span class="n">parsed_value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">field</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"optics"</span><span class="p">:</span>
+            <span class="n">variable_fields</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">element</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">:angle"</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">parsed_value</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">element</span><span class="o">.</span><span class="n">angle</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">_value_cardinality</span><span class="p">(</span><span class="n">parsed_value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">variable_fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">variable_fields</span>
@@ -1889,6 +2047,9 @@
 <span class="w">    </span><span class="sd">"""Return how many effective values an already parsed field contains."""</span>
     <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="mi">0</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">(</span><span class="n">LinearPolarizer</span><span class="p">,</span> <span class="n">HalfWavePlate</span><span class="p">,</span> <span class="n">QuarterWavePlate</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">prod</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">element</span><span class="o">.</span><span class="n">angle</span><span class="o">.</span><span class="n">magnitude</span><span class="p">))</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">value</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)):</span>
         <span class="k">return</span> <span class="mi">1</span>
@@ -1902,6 +2063,26 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_parse_field_value</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">raw_value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">unit</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Dispatch parsing based on field type."""</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Dispatching parser for kind=</span><span class="si">%s</span><span class="s2"> raw_value=</span><span class="si">%r</span><span class="s2"> unit=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">raw_value</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"thickness"</span><span class="p">:</span>
+        <span class="n">thickness</span> <span class="o">=</span> <span class="n">parse_quantity_expression</span><span class="p">(</span><span class="n">raw_value</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">thickness</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">thickness</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">thickness</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Shell thickness must be finite and nonnegative."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">thickness</span>
+    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"optics"</span><span class="p">:</span>
+        <span class="n">elements</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">:</span> <span class="n">LinearPolarizer</span><span class="p">,</span> <span class="s2">"HWP"</span><span class="p">:</span> <span class="n">HalfWavePlate</span><span class="p">,</span> <span class="s2">"QWP"</span><span class="p">:</span> <span class="n">QuarterWavePlate</span><span class="p">}</span>
+        <span class="n">optics</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">entries</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">raw_value</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"|"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">entries</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">64</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Use at most 64 optical elements per photodiode."</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">entries</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">parts</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">maxsplit</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Use P, HWP or QWP followed by degrees, e.g. QWP 45 | P 0:180:37."</span><span class="p">)</span>
+            <span class="n">angle</span> <span class="o">=</span> <span class="n">parse_quantity_expression</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">ureg</span><span class="o">.</span><span class="n">degree</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">angle</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">angle</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">angle</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Each optical element needs finite angles in degrees."</span><span class="p">)</span>
+            <span class="n">optics</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">elements</span><span class="p">[</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]](</span><span class="n">angle</span><span class="o">=</span><span class="n">angle</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"optic_</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">optics</span>
     <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"quantity"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">parse_quantity_expression</span><span class="p">(</span><span class="n">raw_value</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"numeric"</span><span class="p">:</span>

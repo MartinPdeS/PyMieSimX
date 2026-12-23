@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content="Python API — The top-level API is independent of the Studio server and is useful in scripts, notebooks, and automated workflows."><meta property="og:title" content="Python API"><meta property="og:description" content="Python API — The top-level API is independent of the Studio server and is useful in scripts, notebooks, and automated workflows."><meta property="og:url" content="https://martinpdes.github.io/PyMieSimX/docs/latest/api.html"><meta property="og:image" content="https://martinpdes.github.io/PyMieSimX/docs/latest/_static/app-screenshot.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-    <title>Python API &#8212; PyMieSimX 0.5.21 documentation</title>
+    <title>Python API &#8212; PyMieSimX 0.6.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=b8f1a8e4"></script>
+    <script src="_static/documentation_options.js?v=dda85ae5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.5.21';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.6.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.21" />
+  <meta name="docsearch:version" content="0.6.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -633,7 +633,7 @@ notebooks, and automated workflows.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/PyMieSimX.api.run_experiment.html#PyMieSimX.api.run_experiment" title="PyMieSimX.api.run_experiment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PyMieSimX.api.run_experiment</span></code></a>(*, source_type, ...)</p></td>
-<td><p>Execute the selected experiment and serialize the result for Studio.</p></td>
+<td><p>Run a Cartesian scan and serialize the result for Studio.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/PyMieSimX.api.compute_population_optics.html#PyMieSimX.api.compute_population_optics" title="PyMieSimX.api.compute_population_optics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PyMieSimX.api.compute_population_optics</span></code></a>(*[, ...])</p></td>
 <td><p>Return all population properties as JSON-safe values with explicit units.</p></td>
@@ -656,7 +656,7 @@ notebooks, and automated workflows.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/PyMieSimX.api.estimate_result_size.html#PyMieSimX.api.estimate_result_size" title="PyMieSimX.api.estimate_result_size"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PyMieSimX.api.estimate_result_size</span></code></a>(*, ...[, ...])</p></td>
 <td><p>Estimate serialized result size before starting a computation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/PyMieSimX.api.estimate_sweep_size.html#PyMieSimX.api.estimate_sweep_size" title="PyMieSimX.api.estimate_sweep_size"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PyMieSimX.api.estimate_sweep_size</span></code></a>(*, ...)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/PyMieSimX.api.estimate_sweep_size.html#PyMieSimX.api.estimate_sweep_size" title="PyMieSimX.api.estimate_sweep_size"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PyMieSimX.api.estimate_sweep_size</span></code></a>(*, ...[, ...])</p></td>
 <td><p>Estimate the Cartesian-product size represented by the form values.</p></td>
 </tr>
 </tbody>
