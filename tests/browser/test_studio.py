@@ -363,3 +363,39 @@ def test_single_wavelength_recovery(page):
     page.locator("#run").click()
     expect(page.locator("#status")).to_have_text("Completed")
     expect(page.locator("#csv")).to_be_enabled()
+
+
+def test_layered_polarization(page):
+    """Run a coated particle and transform a circular incident Stokes vector."""
+    page.goto("/single")
+    expect(page.locator("#csv")).to_be_enabled()
+    page.locator("#inputs select").nth(1).select_option("ThreeLayerSphere")
+    page.get_by_label("Representation").select_option("mueller_stokes")
+    page.get_by_label("Incident Stokes").fill("1,0,0,1")
+    page.get_by_label("Normalization").select_option("relative")
+    page.locator("#run").click()
+    expect(page.locator("#csv")).to_be_enabled()
+    expect(page.locator("#plot .series-line")).to_have_count(4)
+    expect(page.locator("#status")).to_have_text("Completed")
+
+
+def test_mueller_and_analyzer_scans(page):
+    """Switch between angular and finite-aperture measurements."""
+    page.goto("/experiment")
+    expect(page.locator("#csv")).to_be_enabled()
+    page.locator("#inputs select").nth(1).select_option("ThreeLayerSphereSet")
+    page.get_by_role("textbox", name="Wavelength (nm)").fill("530,610")
+    page.get_by_label("Response").select_option("angular")
+    page.get_by_label("Scattering angle").fill("0:180:7")
+    page.locator("#run").click()
+    expect(page.locator("#status")).to_contain_text("14 rows")
+    page.locator("#inputs select").nth(2).select_option("PhotodiodeSet")
+    page.get_by_label("Ordered optics").fill("QWP 45 | P 0:90:3")
+    page.get_by_label("Ordered optics").press("Tab")
+    page.locator("#add-measure").click()
+    page.locator('input[value="coupling"]').check()
+    page.locator("#apply-measures").click()
+    page.get_by_role("combobox", name="X axis").select_option("optic_2:angle")
+    page.locator("#run").click()
+    expect(page.locator("#status")).to_contain_text("6 rows")
+    expect(page.locator("#csv")).to_be_enabled()

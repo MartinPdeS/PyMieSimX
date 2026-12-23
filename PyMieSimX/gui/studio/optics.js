@@ -135,6 +135,7 @@ export function showSetup({
   source,
   diameter,
   thickness,
+  innerThickness,
   wavelength,
   polarization,
 }) {
@@ -143,7 +144,7 @@ export function showSetup({
     mesh.material.dispose();
     bench.remove(mesh);
   }
-  const core = particle === "CoreShell";
+  const core = particle === "CoreShell" || particle === "ThreeLayerSphere";
   const radius = Math.max(
     0.35,
     Math.min(
@@ -169,7 +170,18 @@ export function showSetup({
       }),
     ),
   );
-  if (core)
+  if (innerThickness > 0 && innerThickness < thickness)
+    bench.add(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(
+          (radius * (diameter + 2 * innerThickness)) / (diameter + 2 * thickness),
+          64,
+          48,
+        ),
+        new THREE.MeshPhongMaterial({ color: 0xffc15c, transparent: true, opacity: 0.48 }),
+      ),
+    );
+  if (core && thickness > 0)
     bench.add(
       new THREE.Mesh(
         new THREE.SphereGeometry(radius, 64, 48),

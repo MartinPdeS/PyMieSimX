@@ -93,6 +93,25 @@ Documentation
 Use the `PyMieSimX documentation <https://martinpdes.github.io/PyMieSimX/>`__ to work through
 examples and look up the inputs and return values of individual functions.
 
+Coatings and polarization
+-------------------------
+
+Choose **ThreeLayerSphere** in Single scatterer or **ThreeLayerSphereSet** in Parameter scan.
+Enter a core diameter and two radial shell thicknesses in nm. Set either thickness to zero
+to remove that coating.
+
+For spherical particles, select **Mueller matrix** or **Mueller → Stokes** in Single scatterer.
+In Parameter scan, leave Detector set to **None** and select **Mueller / Stokes** under Response.
+Use ``0:180:181`` for a one-degree grid. The four independent elements are M11, M12, M33 and M34.
+Add I, Q, U or V to transform an incident Stokes vector in the scattering plane.
+The default ``1,0,0,0`` describes unpolarized light. Relative normalization divides by M11.
+
+To measure collected power, choose **PhotodiodeSet** and add **coupling**.
+Leave Polarization Filter blank and enter ``P 0 | HWP 0:90:19 | P 90`` under Ordered optics
+to rotate a half-wave plate between crossed linear polarizers. Angles are in degrees.
+Use ``QWP`` for a quarter-wave plate. In Python, pass the same string as
+``detector_values={"optics": "P 0 | HWP 0:90:19 | P 90"}``.
+
 Citation
 --------
 

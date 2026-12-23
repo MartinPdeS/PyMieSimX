@@ -20,9 +20,9 @@ SECTION_SELECTORS = {
 SCHEMAS = {**SECTION_FIELDS, "single-source": SINGLE_SOURCE_FIELDS, "single-scatterer": SINGLE_SCATTERER_FIELDS,
            "population": {"Sphere": POPULATION_OPTICAL_FIELDS}}
 STATIC_CONTROLS = {
-    "/single": ["single-source-type", "single-scatterer-type", "single-representation", "single-projection",
+    "/single": ["normalization", "stokes", "single-source-type", "single-scatterer-type", "single-representation", "single-projection",
                 "single-sampling", "single-nearfield-mode", "single-include-incident-field"],
-    "/experiment": ["source-type", "scatterer-type", "detector-type", "measure-select", "x-axis-select", "plot-experiment-projection"],
+    "/experiment": ["normalization", "stokes", "scattering_angle", "source-type", "scatterer-type", "detector-type", "measure-select", "x-axis-select", "plot-experiment-projection"],
     "/population": [f"population-{name}" for name in ("wavelength", "distribution", "diameter", "width", "minimum", "maximum", "sampling", "concentration-basis", "concentration")],
 }
 PLOT_CONTROLS = [f"plot-{prefix}-{name}" for prefix in ("single", "experiment")
@@ -111,7 +111,7 @@ def _validate_payload(payload, path):
             if not valid:
                 raise ValueError("This simulation link contains invalid plot controls.")
     enum_controls = {
-        "single-representation": {"s1s2", "stokes", "stokes_q", "stokes_u", "stokes_v", "spf", "farfields",
+        "single-representation": {"s1s2", "mueller", "mueller_stokes", "stokes", "stokes_q", "stokes_u", "stokes_v", "spf", "farfields",
                                   "nearfields", "nearfields_ex", "nearfields_ey", "nearfields_ez"},
         "single-projection": {"2d", "polar_1d", "3d", "3d_radial"},
         "plot-experiment-projection": {"cartesian", "polar"},
@@ -124,6 +124,10 @@ def _validate_payload(payload, path):
     if controls.get("x-axis-select") is not None:
         field_names = {spec.name for section in ("source", "scatterer", "detector")
                        for specs in SCHEMAS[section].values() for spec in specs}
+        field_names.add("scattering_angle")
+        if controls.get("detector-type") == "PhotodiodeSet":
+            optics = controls.get(control_key({"kind": "field", "section": "detector", "name": "optics"}), "")
+            field_names.update(f"optic_{index + 1}:angle" for index in range(str(optics).count("|") + 1))
         if controls["x-axis-select"] not in field_names:
             raise ValueError("This simulation link contains an unsupported axis.")
     for name, choice in (("single-nearfield-mode", "absolute"), ("single-include-incident-field", "include")):

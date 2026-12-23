@@ -4,7 +4,7 @@ import json
 from flask import Blueprint, request
 from PyMieSimX.gui.chart_data import scan_chart, single_chart
 from PyMieSimX.gui.computation import (
-    available_measures, build_figure, build_single_figure, export_result_to_csv,
+    ANGULAR_MEASURES, NORMALIZATIONS, available_measures, build_figure, build_single_figure, export_result_to_csv,
     export_single_result_to_csv, prepare_experiment,
 )
 from PyMieSimX.gui.defaults import DEFAULT_PLOT_SETTINGS, DEFAULT_WORKSPACE_SETTINGS
@@ -51,11 +51,12 @@ def workspace_schema():
                 for field in fields
             ]
     return {
+        "angular_measures": ANGULAR_MEASURES, "normalizations": NORMALIZATIONS,
         "models": models, "defaults": DEFAULT_WORKSPACE_SETTINGS, "plot": DEFAULT_PLOT_SETTINGS,
         "measures": {particle: {detector: available_measures(particle, detector) for detector in SCHEMAS["detector"]}
                      for particle in SCHEMAS["scatterer"]},
         "projections": {name: projection_options(representation=name) for name in (
-            "s1s2", "stokes", "stokes_q", "stokes_u", "stokes_v", "spf", "farfields",
+            "s1s2", "mueller", "mueller_stokes", "stokes", "stokes_q", "stokes_u", "stokes_v", "spf", "farfields",
             "nearfields", "nearfields_ex", "nearfields_ey", "nearfields_ez",
         )},
         "material": material_dropdown_options(), "medium": material_dropdown_options(medium=True),

@@ -19,7 +19,7 @@ requirements:
     - setuptools >=68
   run:
     - python {{ PY_VER }}*
-    - pymiesim >=6.3.7,<7
+    - pymiesim >=6.6.0,<7
     - pyoptik >=3.2.1,<4
     - flask >=3,<4
     - itsdangerous >=2.1,<3

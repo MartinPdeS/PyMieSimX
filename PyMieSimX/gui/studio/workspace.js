@@ -111,13 +111,14 @@ function refreshPreview() {
     fields.map((spec) => [spec.name, Number(c[spec.key])]),
   );
   const diameter = values.core_diameter ?? values.diameter;
-  const thickness = values.shell_thickness ?? 0;
+  const innerThickness = values.inner_shell_thickness ?? 0;
+  const thickness = values.shell_thickness ?? innerThickness + (values.outer_shell_thickness ?? 0);
   const particle = c["single-scatterer-type"];
   const nearField = c["single-representation"].startsWith("nearfields");
   const valid =
     [diameter, values.wavelength].every((v) => v > 0 && Number.isFinite(v)) &&
     Number.isFinite(thickness) &&
-    thickness >= 0 &&
+    innerThickness >= 0 && thickness >= innerThickness &&
     Number.isFinite(values.polarization);
   if (valid)
     scene?.showSetup({
@@ -126,6 +127,7 @@ function refreshPreview() {
       source: c["single-source-type"],
       diameter,
       thickness,
+      innerThickness,
       wavelength: values.wavelength,
       polarization: (values.polarization * Math.PI) / 180,
     });
@@ -149,7 +151,10 @@ const names = {
   g: "Anisotropy factor",
   coupling: "Collected power",
 };
-const description = (key) => names[key] ?? "Mie coefficient";
+const angular = (key) => schema.angular_measures.includes(key);
+const description = (key) => names[key] ?? (angular(key)
+  ? key.startsWith("M") ? "Mueller matrix element" : "Scattered Stokes component"
+  : "Mie coefficient");
 const picker = $("#measure-picker");
 const addMeasure = $("#add-measure");
 let draft;
@@ -166,7 +171,8 @@ if (scan) {
   addMeasure.onclick = () => {
     const controls = setup.controls;
     const choices =
-      schema.measures[controls["scatterer-type"]][controls["detector-type"]];
+      schema.measures[controls["scatterer-type"]][controls["detector-type"]]
+        .filter((key) => angular(key) === angular(controls["measure-select"][0]));
     draft = new Set(controls["measure-select"]);
     search.value = "";
     list.replaceChildren();
@@ -285,6 +291,15 @@ function render() {
         spec.key,
       );
       input.title = spec.help || spec.label;
+      if (spec.kind === "optics") {
+        const hint = document.createElement("p");
+        hint.textContent = spec.help;
+        panel.append(hint);
+        input.onchange = () => edit((controls) => {
+          controls[spec.key] = input.value;
+          controls["x-axis-select"] = null;
+        });
+      }
       if (schema[spec.kind] instanceof Array) {
         const list = document.createElement("datalist");
         list.id = "list-" + fields.length;
@@ -323,6 +338,12 @@ function render() {
       "nearfields_ey",
       "nearfields_ez",
     ];
+    if (c["single-scatterer-type"] !== "InfiniteCylinder") {
+      reps.push("mueller", "mueller_stokes");
+      names.push("Mueller matrix", "Mueller → Stokes");
+    } else if (c["single-representation"].startsWith("mueller")) {
+      c["single-representation"] = "s1s2";
+    }
     bind(
       panel,
       "Representation",
@@ -349,6 +370,20 @@ function render() {
     );
     if (!c["measure-select"].length) c["measure-select"] = [choices[0]];
     const selected = c["measure-select"];
+    if (choices.some(angular))
+      field(panel, "Response", angular(selected[0]) ? "angular" : "scalar", [
+        { label: "Scalar measures", value: "scalar" },
+        { label: "Mueller / Stokes", value: "angular" },
+      ], (value) => edit((controls) => {
+        controls["measure-select"] = value === "angular" ? ["M11", "M12", "M33", "M34"] : ["Qsca"];
+        controls["x-axis-select"] = value === "angular" ? "scattering_angle" : null;
+      }));
+    if (angular(selected[0])) {
+      c.scattering_angle ??= "90";
+      bind(panel, "Scattering angle (°)", "scattering_angle");
+    } else if (c["x-axis-select"] === "scattering_angle") {
+      c["x-axis-select"] = null;
+    }
     $("#measures").hidden = false;
     $("#selected-measures").replaceChildren(
       ...selected.map((key) => {
@@ -379,7 +414,10 @@ function render() {
       c["x-axis-select"] || "",
       [
         { label: "Automatic", value: "" },
-        ...new Set(fields.map((item) => item.name)),
+        ...(angular(selected[0]) ? ["scattering_angle"] : []),
+        ...new Set(fields.flatMap((item) => item.kind === "optics"
+          ? c[item.key].split("|").flatMap((part, i) => part.trim() ? ["optic_" + (i + 1) + ":angle"] : [])
+          : [item.name])),
       ],
       (value) =>
         edit(() => {
@@ -439,6 +477,16 @@ function render() {
       "population-concentration",
     );
   }
+  if ((single && c["single-representation"].startsWith("mueller")) ||
+      (scan && c["measure-select"].some(angular))) {
+    c.normalization ??= "mie";
+    bind(panel, "Normalization", "normalization", schema.normalizations);
+    if (single ? c["single-representation"] === "mueller_stokes" :
+        c["measure-select"].some((key) => key.length === 1 && angular(key))) {
+      c.stokes ??= "1,0,0,0";
+      bind(panel, "Incident Stokes (I, Q, U, V)", "stokes");
+    }
+  }
   if (!population) {
     const plot = group("Plot options");
     if (single) {
@@ -460,7 +508,7 @@ function render() {
     const prefix = single ? "plot-single-" : "plot-experiment-";
     const spatial =
       single && ["3d", "3d_radial"].includes(c["single-projection"]);
-    const curves = scan || c["single-representation"] === "s1s2";
+    const curves = scan || ["s1s2", "mueller", "mueller_stokes"].includes(c["single-representation"]);
     for (const [name, label, key] of [
       ["font-size", "Font size", "font_size"],
       ["line-width", "Line width", "line_width"],

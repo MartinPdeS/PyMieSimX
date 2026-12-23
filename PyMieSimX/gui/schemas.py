@@ -40,6 +40,16 @@ SOURCE_FIELDS = {
     ),
 }
 
+THREE_LAYER_FIELDS = (
+    FieldSpec("core_diameter", "Core diameter", "quantity", "200", ureg.nanometer),
+    FieldSpec("inner_shell_thickness", "Inner shell thickness", "thickness", "25", ureg.nanometer),
+    FieldSpec("outer_shell_thickness", "Outer shell thickness", "thickness", "45", ureg.nanometer),
+    FieldSpec("core_material", "Core material", "material", "1.61"),
+    FieldSpec("inner_shell_material", "Inner shell material", "material", "2.03"),
+    FieldSpec("outer_shell_material", "Outer shell material", "material", "1.42"),
+    FieldSpec("medium", "Medium", "medium", "1.33"),
+)
+
 SCATTERER_FIELDS = {
     "SphereSet": (
         FieldSpec("diameter", "Diameter", "quantity", "100,200", ureg.nanometer),
@@ -58,6 +68,7 @@ SCATTERER_FIELDS = {
         FieldSpec("shell_material", "Shell Material", "material", "1.5", help_text="Use refractive indices or named materials (for example silver)."),
         FieldSpec("medium", "Medium", "medium", "1.0"),
     ),
+    "ThreeLayerSphereSet": THREE_LAYER_FIELDS,
 }
 
 DETECTOR_FIELDS = {
@@ -69,6 +80,8 @@ DETECTOR_FIELDS = {
         FieldSpec("sampling", "Sampling", "integer", "200"),
         FieldSpec("polarization_filter", "Polarization Filter", "quantity", "", ureg.degree, optional=True, placeholder="None"),
         FieldSpec("medium", "Detector Medium", "medium", "1.0", optional=True, placeholder="1.0 (default)"),
+        FieldSpec("optics", "Ordered optics (°)", "optics", "", optional=True,
+                  help_text="Use P (linear polarizer), HWP or QWP in beam order, e.g. QWP 45 | P 0:180:37. Leave Polarization Filter blank."),
     ),
     "CoherentModeSet": (
         FieldSpec("mode_number", "Mode Number", "mode", "LP01", help_text="Use a single mode label or comma-separated labels such as LP01,HG11."),
@@ -121,6 +134,7 @@ SINGLE_SCATTERER_FIELDS = {
         FieldSpec("shell_material", "Shell Material", "material", "1.5", help_text="Use refractive indices or named materials (for example silver)."),
         FieldSpec("medium", "Medium", "medium", "1.0"),
     ),
+    "ThreeLayerSphere": THREE_LAYER_FIELDS,
 }
 
 
@@ -128,6 +142,8 @@ def projection_options(*, representation: str) -> list[dict[str, str]]:
     """Return the projections available for the selected representation."""
     if representation == "s1s2":
         return [{"label": "2D plot", "value": "2d"}, {"label": "Polar 1D", "value": "polar_1d"}]
+    if representation in {"mueller", "mueller_stokes"}:
+        return [{"label": "2D plot", "value": "2d"}]
     options = [{"label": "2D heatmap", "value": "2d"}]
     if representation in {"stokes", "stokes_q", "stokes_u", "stokes_v", "spf", "farfields"}:
         options.extend([{"label": "3D sphere", "value": "3d"}, {"label": "3D radial surface", "value": "3d_radial"}])

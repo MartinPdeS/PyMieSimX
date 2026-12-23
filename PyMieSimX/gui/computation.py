@@ -13,6 +13,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
+from PyMieSim import HalfWavePlate, LinearPolarizer, QuarterWavePlate, ThreeLayerSphere, ThreeLayerSphereSet
 from PyMieSim.experiment import Experiment
 from PyMieSim.experiment.detector_set import CoherentModeSet, PhotodiodeSet
 from PyMieSim.experiment.scatterer_set import CoreShellSet, InfiniteCylinderSet, SphereSet
@@ -43,6 +44,11 @@ from PyMieSimX.gui.schemas import (
 
 
 LOGGER = logging.getLogger(__name__)
+
+MUELLER_ELEMENTS = ("M11", "M12", "M33", "M34")
+STOKES_OUTPUTS = ("I", "Q", "U", "V")
+ANGULAR_MEASURES = MUELLER_ELEMENTS + STOKES_OUTPUTS
+NORMALIZATIONS = ("mie", "relative", "phase_function", "differential_cross_section")
 
 MAX_SWEEP_COMBINATIONS = 50_000
 MAX_RESULT_PAYLOAD_BYTES = 16 * 1024 * 1024
@@ -130,7 +136,16 @@ def _nearfield_scatterer_shapes(nearfields: Any) -> list[dict[str, Any]]:
 
     core_diameter = getattr(scatterer, "core_diameter", None)
     shell_thickness = getattr(scatterer, "shell_thickness", None)
-    if core_diameter is not None and shell_thickness is not None:
+    if hasattr(scatterer, "inner_shell_thickness"):
+        core_radius = 0.5 * value_in_nanometers(core_diameter)
+        inner_radius = core_radius + value_in_nanometers(scatterer.inner_shell_thickness)
+        outer_radius = inner_radius + value_in_nanometers(scatterer.outer_shell_thickness)
+        radii = [
+            (core_radius, "#ffd166", "dash", 1.5),
+            (inner_radius, "#82eaff", "dot", 1.5),
+            (outer_radius, "white", "solid", 2.0),
+        ]
+    elif core_diameter is not None and shell_thickness is not None:
         radii = [
             (0.5 * value_in_nanometers(core_diameter), "#ffd166", "dash", 1.5),
             (0.5 * value_in_nanometers(core_diameter) + value_in_nanometers(shell_thickness), "white", "solid", 2.0),
@@ -218,6 +233,7 @@ SCATTERER_TYPES = {
     "SphereSet": SphereSet,
     "InfiniteCylinderSet": InfiniteCylinderSet,
     "CoreShellSet": CoreShellSet,
+    "ThreeLayerSphereSet": ThreeLayerSphereSet,
 }
 
 DETECTOR_TYPES = {
@@ -231,6 +247,7 @@ SINGLE_SCATTERER_TYPES = {
     "Sphere": single_scatterer.Sphere,
     "InfiniteCylinder": single_scatterer.InfiniteCylinder,
     "CoreShell": single_scatterer.CoreShell,
+    "ThreeLayerSphere": ThreeLayerSphere,
 }
 
 # PyMieSim exposes the same near-field representation for all single-scatterer
@@ -245,6 +262,9 @@ def available_measures(scatterer_type: str, detector_type: str) -> list[str]:
 
     if detector_type == "None":
         measures = [measure for measure in measures if measure != "coupling"]
+
+        if scatterer_type in {"SphereSet", "CoreShellSet", "ThreeLayerSphereSet"}:
+            measures.extend(ANGULAR_MEASURES)
 
     return measures
 
@@ -301,6 +321,22 @@ def build_single_setup(
         raise
 
 
+def _angular_values(*, response: Any, measures: list[str], stokes: Any) -> dict[str, np.ndarray]:
+    """Extract independent matrix elements or transformed I, Q, U, V along the final angular axis."""
+    values = {}
+    transformed = None
+    for name in measures:
+        if name in MUELLER_ELEMENTS:
+            values[name] = getattr(response, name).magnitude
+        else:
+            if transformed is None:
+                transformed = response.apply(stokes=parse_numeric_expression(stokes)).magnitude
+            values[name] = transformed[..., STOKES_OUTPUTS.index(name)]
+        if not np.all(np.isfinite(values[name])):
+            raise ValueError("Undefined Mueller normalization for this scattering response. Try Mie normalization.")
+    return values
+
+
 def single_samples(
     *,
     source_type: str,
@@ -309,6 +345,8 @@ def single_samples(
     scatterer_values: Dict[str, Any],
     representation: str,
     sampling: int,
+    normalization: str = "mie",
+    stokes: Any = "1,0,0,0",
     projection: str = "3d_radial",
     nearfield_mode: str = "absolute",
     include_incident_field: bool = True,
@@ -323,6 +361,10 @@ def single_samples(
         Model inputs in the units of the corresponding schema fields.
     sampling : int
         Number of points per axis, bounded to 24 through 300.
+    normalization : str
+        Mueller normalization, one of mie, relative, phase_function or differential_cross_section.
+    stokes : array-like or str
+        Dimensionless incident I, Q, U, V in the scattering plane for mueller_stokes.
     nearfield_mode : str
         Absolute magnitude or real part of the selected field.
     include_incident_field : bool
@@ -344,7 +386,18 @@ def single_samples(
     data = []
     layout = {}
 
-    if representation == "s1s2":
+    if representation in {"mueller", "mueller_stokes"}:
+        if scatterer_type == "InfiniteCylinder":
+            raise ValueError("Mueller matrices require a spherical particle.")
+        response = setup.mueller_matrix(sampling=sampling, normalization=normalization)
+        outputs = MUELLER_ELEMENTS if representation == "mueller" else STOKES_OUTPUTS
+        values = _angular_values(response=response, measures=list(outputs), stokes=stokes)
+        for name, curve in values.items():
+            data.append(dict(type="scatter", x=response.angles.m_as("degree"), y=curve, mode="lines", name=name))
+        title = "Mueller matrix" if representation == "mueller" else "Scattered Stokes vector"
+        layout["xaxis"] = {"title": {"text": "Scattering angle [degree]"}}
+        layout["yaxis"] = {"title": {"text": f"{title} [{response.units:~}]" if response.units != ureg.dimensionless else title}}
+    elif representation == "s1s2":
         angles = np.linspace(-np.pi, np.pi, sampling) * ureg.radian
         s1, s2 = setup.get_s1s2(angles=angles)
         x = angles.to(ureg.degree).magnitude
@@ -453,7 +506,8 @@ def single_samples(
         title = f"{value_label} representation" if representation.startswith("stokes") else f"{representation.title()} representation"
 
     layout["title"] = title
-    return data, layout, {"Representation": representation.upper(), "Sampling": str(sampling), "Scatterer": scatterer_type}
+    label = title if representation in {"mueller", "mueller_stokes"} else representation.upper()
+    return data, layout, {"Representation": label, "Sampling": str(sampling), "Scatterer": scatterer_type}
 
 
 def build_single_figure(
@@ -464,6 +518,8 @@ def build_single_figure(
     scatterer_values: Dict[str, Any],
     representation: str,
     sampling: int,
+    normalization: str = "mie",
+    stokes: Any = "1,0,0,0",
     projection: str = "3d_radial",
     nearfield_mode: str = "absolute",
     include_incident_field: bool = True,
@@ -474,7 +530,7 @@ def build_single_figure(
     data, layout, summary = single_samples(
         source_type=source_type, source_values=source_values, scatterer_type=scatterer_type,
         scatterer_values=scatterer_values, representation=representation, sampling=sampling,
-        projection=projection, nearfield_mode=nearfield_mode, include_incident_field=include_incident_field,
+        normalization=normalization, stokes=stokes, projection=projection, nearfield_mode=nearfield_mode, include_incident_field=include_incident_field,
     )
     figure = go.Figure(data=data, layout=layout)
     if data[0]["type"] == "surface" and (plot_settings or {}).get("show_source", True):
@@ -545,12 +601,39 @@ def run_experiment(
     detector_type: str,
     detector_values: Dict[str, Any],
     measure: str | list[str],
+    scattering_angle: Any = None,
+    normalization: str = "mie",
+    stokes: Any = "1,0,0,0",
 ) -> ExperimentResult:
-    """Execute the selected experiment and serialize the result for Studio."""
+    """Run a Cartesian scan and serialize the result for Studio.
+
+    Parameters
+    ----------
+    source_type, scatterer_type, detector_type : str
+        Studio model names. Use "None" for detector-free angular scans.
+    source_values, scatterer_values, detector_values : dict
+        Schema inputs in nm, degrees, W and V/m. Photodiode optics use
+        ordered expressions such as "QWP 45 | P 0:180:37".
+    measure : str or list of str
+        Scalar measures or a selection from M11, M12, M33, M34, I, Q, U, V.
+    scattering_angle : scalar, array-like or str, optional
+        Scattering directions in degrees from 0 to 180. Defaults to 90.
+    normalization : str
+        Mueller normalization, one of mie, relative, phase_function or differential_cross_section.
+    stokes : array-like or str
+        Dimensionless incident vector of shape (4,) ordered I, Q, U, V
+        in the scattering plane. Defaults to unpolarized unit intensity.
+
+    Returns
+    -------
+    ExperimentResult
+        One row per Cartesian combination with units keyed by column.
+    """
     request = prepare_experiment(
         source_type=source_type, source_values=source_values,
         scatterer_type=scatterer_type, scatterer_values=scatterer_values,
         detector_type=detector_type, detector_values=detector_values, measure=measure,
+        scattering_angle=scattering_angle, normalization=normalization, stokes=stokes,
     )
     return execute_experiment(request=request)
 
@@ -563,6 +646,7 @@ class PreparedExperiment:
     scatterer_set: Any
     detector_set: Any
     measures: tuple[str, ...]
+    angular: dict[str, Any] | None = None
 
 
 def execute_experiment(*, request: PreparedExperiment) -> ExperimentResult:
@@ -576,9 +660,28 @@ def execute_experiment(*, request: PreparedExperiment) -> ExperimentResult:
     LOGGER.debug("Experiment setup instantiated: %r", setup)
 
     measures = list(request.measures)
-    data = setup.run(*measures, drop_unique_level=True).as_labeled_array()
-    # Strip section prefixes so the exported columns match Studio field names.
-    frame = data.as_dataframe().rename(columns=lambda name: name.split(":", 1)[-1])
+    if request.angular is not None:
+        response = setup.mueller_matrix(angles=request.angular["angles"], normalization=request.angular["normalization"])
+        values = _angular_values(response=response, measures=measures, stokes=request.angular["stokes"])
+        units = {name: str(response.units) for name in measures}
+        axes = {}
+        for dimension, coordinate in response.coords.items():
+            name = dimension.split(":", 1)[-1]
+            axes[name] = np.atleast_1d(getattr(coordinate, "magnitude", coordinate))
+            if hasattr(coordinate, "units"):
+                units[name] = str(coordinate.units)
+            elif name == "polarization":
+                units[name] = "radian"
+        frame = pd.MultiIndex.from_product(axes.values(), names=list(axes)).to_frame(index=False)
+        for name, samples in values.items():
+            frame[name] = samples.ravel()
+    else:
+        data = setup.run(*measures, drop_unique_level=True).as_labeled_array()
+        # Strip section prefixes so the exported columns match Studio field names.
+        frame = data.as_dataframe().rename(columns=lambda name: name.split(":", 1)[-1])
+        raw_units = {**data.attrs.get("units", {}), **data.attrs.get("coordinate_units", {})}
+        units = {str(key).split(":", 1)[-1]: str(value) for key, value in raw_units.items()}
+
     frame_memory_bytes = int(frame.memory_usage(deep=True).sum())
     LOGGER.debug("Experiment dataframe shape=%s memory_bytes=%d", frame.shape, frame_memory_bytes)
     if frame_memory_bytes > MAX_RESULT_FRAME_BYTES:
@@ -588,9 +691,6 @@ def execute_experiment(*, request: PreparedExperiment) -> ExperimentResult:
         )
     if frame_memory_bytes >= MAX_RESULT_FRAME_BYTES // 2:
         LOGGER.warning("Large experiment dataframe memory_bytes=%d warning_threshold=%d", frame_memory_bytes, MAX_RESULT_FRAME_BYTES // 2)
-    raw_units = {**data.attrs.get("units", {}), **data.attrs.get("coordinate_units", {})}
-    units = {str(key).split(":", 1)[-1]: str(value) for key, value in raw_units.items()}
-
     for column in frame.columns:
         frame[column] = frame[column].map(serialize_value)
 
@@ -625,6 +725,7 @@ def estimate_sweep_size(
     scatterer_values: Dict[str, Any],
     detector_type: str,
     detector_values: Dict[str, Any],
+    scattering_angle: Any = None,
 ) -> int:
     """Estimate the Cartesian-product size represented by the form values."""
     sections = (
@@ -646,7 +747,9 @@ def estimate_sweep_size(
                 continue
             cardinalities.append(max(1, _value_cardinality(parsed_value)))
 
-    return prod(cardinalities) if cardinalities else 1
+    if scattering_angle is not None:
+        cardinalities.append(_value_cardinality(parse_numeric_expression(scattering_angle)))
+    return prod(cardinalities)
 
 
 def estimate_result_size(
@@ -658,6 +761,7 @@ def estimate_result_size(
     detector_type: str,
     detector_values: Dict[str, Any],
     measure: str | list[str] | None = None,
+    scattering_angle: Any = None,
 ) -> ResultSizeEstimate:
     """Estimate serialized result size before starting a computation."""
     row_count = estimate_sweep_size(
@@ -667,6 +771,7 @@ def estimate_result_size(
         scatterer_values=scatterer_values,
         detector_type=detector_type,
         detector_values=detector_values,
+        scattering_angle=scattering_angle,
     )
     parameter_count = sum(
         len(field_groups.get(selected_type, ()))
@@ -675,6 +780,10 @@ def estimate_result_size(
         )
         if selected_type != "None"
     )
+    if detector_type == "PhotodiodeSet":
+        parameter_count += str(detector_values.get("optics", "")).count("|")
+    if scattering_angle is not None or set(normalize_measures(measure)).intersection(ANGULAR_MEASURES):
+        parameter_count += 1
     return _estimate_result_from_shape(
         row_count=row_count, measure_count=len(normalize_measures(measure)), parameter_count=parameter_count,
     )
@@ -703,9 +812,17 @@ def validate_experiment_inputs(
     detector_type: str,
     detector_values: Dict[str, Any],
     measure: str | list[str] | None,
+    scattering_angle: Any = None,
+    normalization: str = "mie",
+    stokes: Any = "1,0,0,0",
 ) -> list[ValidationIssue]:
     """Validate all experiment fields and return actionable user-facing issues."""
-    issues, _ = _normalize_experiment(source_type=source_type, source_values=source_values, scatterer_type=scatterer_type, scatterer_values=scatterer_values, detector_type=detector_type, detector_values=detector_values, measure=measure)
+    issues, _ = _normalize_experiment(
+        source_type=source_type, source_values=source_values,
+        scatterer_type=scatterer_type, scatterer_values=scatterer_values,
+        detector_type=detector_type, detector_values=detector_values, measure=measure,
+        scattering_angle=scattering_angle, normalization=normalization, stokes=stokes,
+    )
     return issues
 
 
@@ -718,9 +835,17 @@ def prepare_experiment(
     detector_type: str,
     detector_values: Dict[str, Any],
     measure: str | list[str] | None,
+    scattering_angle: Any = None,
+    normalization: str = "mie",
+    stokes: Any = "1,0,0,0",
 ) -> PreparedExperiment:
     """Validate and construct the inputs before a scan enters the queue."""
-    issues, sections = _normalize_experiment(source_type=source_type, source_values=source_values, scatterer_type=scatterer_type, scatterer_values=scatterer_values, detector_type=detector_type, detector_values=detector_values, measure=measure)
+    issues, sections = _normalize_experiment(
+        source_type=source_type, source_values=source_values,
+        scatterer_type=scatterer_type, scatterer_values=scatterer_values,
+        detector_type=detector_type, detector_values=detector_values, measure=measure,
+        scattering_angle=scattering_angle, normalization=normalization, stokes=stokes,
+    )
     if issues:
         raise ExperimentValidationError(issues)
     return PreparedExperiment(
@@ -728,6 +853,7 @@ def prepare_experiment(
         scatterer_set=SCATTERER_TYPES[scatterer_type](**sections["scatterer"]),
         detector_set=None if detector_type == "None" else DETECTOR_TYPES[detector_type](**sections["detector"]),
         measures=tuple(normalize_measures(measure)),
+        angular=sections.get("angular"),
     )
 
 
@@ -740,6 +866,9 @@ def _normalize_experiment(
     detector_type: str,
     detector_values: Dict[str, Any],
     measure: str | list[str] | None,
+    scattering_angle: Any = None,
+    normalization: str = "mie",
+    stokes: Any = "1,0,0,0",
 ) -> tuple[list[ValidationIssue], dict[str, dict[str, Any]]]:
     """Parse each field once and validate the resulting scan size."""
     normalized: dict[str, dict[str, Any]] = {}
@@ -776,7 +905,33 @@ def _normalize_experiment(
             except (TypeError, ValueError, KeyError) as error:
                 issues.append(ValidationIssue(field.name, str(error)))
 
+    detector = normalized.get("detector", {})
+    if "optics" in detector and "polarization_filter" in detector:
+        issues.append(ValidationIssue("optics", "Clear Polarization Filter when using ordered optics."))
+
     measures = normalize_measures(measure)
+    if set(measures).intersection(ANGULAR_MEASURES):
+        if not set(measures).issubset(ANGULAR_MEASURES):
+            issues.append(ValidationIssue("measure", "Run Mueller and Stokes measures separately from scalar measures."))
+        if set(measures).intersection(STOKES_OUTPUTS):
+            try:
+                vector = np.asarray(parse_numeric_expression(stokes))
+                if vector.shape != (4,) or not np.isfinite(vector).all() or np.hypot.reduce(vector[1:]) > vector[0] * (1 + 1e-14):
+                    raise ValueError("Enter four finite Stokes components with I at least the polarization magnitude.")
+            except (TypeError, ValueError, OverflowError) as error:
+                issues.append(ValidationIssue("stokes", str(error)))
+        if normalization not in NORMALIZATIONS:
+            issues.append(ValidationIssue("normalization", "Choose a supported Mueller normalization."))
+        try:
+            angles = parse_quantity_expression(90 if scattering_angle is None else scattering_angle, ureg.degree)
+            if angles is None or not np.size(angles.magnitude) or not np.all((angles.magnitude >= 0) & (angles.magnitude <= 180)):
+                raise ValueError("Scattering angles must be between 0 and 180 degrees.")
+            cardinalities.append(_value_cardinality(angles))
+            normalized["angular"] = dict(angles=angles, normalization=normalization, stokes=stokes)
+        except (ValueError, TypeError, OverflowError) as error:
+            issues.append(ValidationIssue("scattering_angle", str(error)))
+    elif scattering_angle is not None:
+        issues.append(ValidationIssue("measure", "Select Mueller or Stokes measures for an angular scan."))
     if not measures:
         issues.append(ValidationIssue("measure", "Select at least one measure."))
     if scatterer_type in SCATTERER_TYPES and detector_type in DETECTOR_TYPES:
@@ -795,9 +950,10 @@ def _normalize_experiment(
                 )
             )
         else:
+            parameter_count = sum(len(groups[selected]) for _, groups, selected, _ in sections)
+            parameter_count += max(0, len(detector.get("optics", [])) - 1) + int("angular" in normalized)
             result_estimate = _estimate_result_from_shape(
-                row_count=sweep_size, measure_count=len(measures),
-                parameter_count=sum(len(groups[selected]) for _, groups, selected, _ in sections),
+                row_count=sweep_size, measure_count=len(measures), parameter_count=parameter_count,
             )
             if result_estimate.estimated_bytes > MAX_RESULT_PAYLOAD_BYTES:
                 issues.append(
@@ -1282,7 +1438,9 @@ def _infer_variable_fields_for_section(field_specs: tuple[Any, ...], raw_values:
             LOGGER.debug("Skipping variable-field inference for invalid field %s=%r", field.name, raw_value, exc_info=True)
             continue
 
-        if _value_cardinality(parsed_value) > 1:
+        if field.kind == "optics":
+            variable_fields.extend(f"{element.name}:angle" for element in parsed_value if np.size(element.angle.magnitude) > 1)
+        elif _value_cardinality(parsed_value) > 1:
             variable_fields.append(field.name)
 
     return variable_fields
@@ -1292,6 +1450,9 @@ def _value_cardinality(value: Any) -> int:
     """Return how many effective values an already parsed field contains."""
     if value is None:
         return 0
+
+    if isinstance(value, list) and value and isinstance(value[0], (LinearPolarizer, HalfWavePlate, QuarterWavePlate)):
+        return prod(int(np.size(element.angle.magnitude)) for element in value)
 
     if isinstance(value, (str, bytes)):
         return 1
@@ -1305,6 +1466,26 @@ def _value_cardinality(value: Any) -> int:
 def _parse_field_value(kind: str, raw_value: Any, unit: Any) -> Any:
     """Dispatch parsing based on field type."""
     LOGGER.debug("Dispatching parser for kind=%s raw_value=%r unit=%r", kind, raw_value, unit)
+    if kind == "thickness":
+        thickness = parse_quantity_expression(raw_value, unit)
+        if thickness is None or not np.all(np.isfinite(thickness.magnitude) & (thickness.magnitude >= 0)):
+            raise ValueError("Shell thickness must be finite and nonnegative.")
+        return thickness
+    if kind == "optics":
+        elements = {"P": LinearPolarizer, "HWP": HalfWavePlate, "QWP": QuarterWavePlate}
+        optics = []
+        entries = str(raw_value).split("|")
+        if len(entries) > 64:
+            raise ValueError("Use at most 64 optical elements per photodiode.")
+        for index, entry in enumerate(entries, start=1):
+            parts = entry.upper().split(maxsplit=1)
+            if len(parts) != 2 or parts[0] not in elements:
+                raise ValueError("Use P, HWP or QWP followed by degrees, e.g. QWP 45 | P 0:180:37.")
+            angle = parse_quantity_expression(parts[1].lower(), ureg.degree)
+            if angle is None or not np.size(angle.magnitude) or not np.isfinite(angle.magnitude).all():
+                raise ValueError("Each optical element needs finite angles in degrees.")
+            optics.append(elements[parts[0]](angle=angle, name=f"optic_{index}"))
+        return optics
     if kind == "quantity":
         return parse_quantity_expression(raw_value, unit)
     if kind == "numeric":

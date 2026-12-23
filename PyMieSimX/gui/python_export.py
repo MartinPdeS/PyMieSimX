@@ -1,6 +1,7 @@
 """Prepare simulations and editable scripts that call only the public PyMieSimX API."""
 
 from pprint import pformat
+from PyMieSimX.gui.computation import ANGULAR_MEASURES
 from PyMieSimX.gui.sharing import control_key, SCHEMAS, WORKSPACES
 
 
@@ -42,7 +43,15 @@ def simulation_arguments(*, path: str, controls: dict, settings: dict, theme: st
         arguments[kind + "_values"] = {
             spec.name: controls[control_key({"kind": "field", "section": section, "name": spec.name})]
             for spec in SCHEMAS[section][model]
+            if not spec.optional or control_key({"kind": "field", "section": section, "name": spec.name}) in controls
         }
+    if (single and controls["single-representation"] in ("mueller", "mueller_stokes")) or (
+        not single and set(controls["measure-select"]).intersection(ANGULAR_MEASURES)
+    ):
+        arguments["normalization"] = controls.get("normalization", "mie")
+        arguments["stokes"] = controls.get("stokes", "1,0,0,0")
+        if not single:
+            arguments["scattering_angle"] = controls.get("scattering_angle", "90")
     plot_prefix = "plot-single-" if single else "plot-experiment-"
     plot = dict(settings.get(WORKSPACES[path], {}))
     for control, key in (
