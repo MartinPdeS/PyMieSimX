@@ -235,12 +235,12 @@ def admin_login() -> Response:
         <html lang="en"><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="/assets/admin-login.css">
-        <title>Administrator sign-in · PyMieSimX</title></head>
+        <title>Administrator sign-in · PyMieSim-Studio</title></head>
         <body class="pymiesimx-admin-login"><main>
-        <header><img src="/assets/pymiesim-favicon.svg" width="32" alt="">PyMieSimX</header>
+        <header><img src="/assets/pymiesim-favicon.svg" width="32" alt="">PyMieSim-Studio</header>
         <section><h1>Administrator sign-in</h1>
         <p role="status">{error}</p>{form}
-        <a href="/">← Return to PyMieSimX</a></section></main></body></html>""",
+        <a href="/">← Return to PyMieSim-Studio</a></section></main></body></html>""",
         status=status,
         mimetype="text/html",
         headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},

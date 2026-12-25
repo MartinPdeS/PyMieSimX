@@ -20,8 +20,9 @@ def main() -> None:
     location = Path(module.__file__).resolve()
     if not location.is_relative_to(prefix):
         raise RuntimeError(f"Imported {location} outside the Conda test environment {prefix}")
-    launcher = prefix / ("Scripts/pymiesimx.exe" if sys.platform == "win32" else "bin/pymiesimx")
-    subprocess.run([str(launcher), "--help"], check=True)
+    for command in ("pymiesim-studio", "pymiesimx"):
+        launcher = prefix / (f"Scripts/{command}.exe" if sys.platform == "win32" else f"bin/{command}")
+        subprocess.run([str(launcher), "--help"], check=True)
 
 
 if __name__ == "__main__":

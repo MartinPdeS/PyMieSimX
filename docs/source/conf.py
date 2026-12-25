@@ -27,9 +27,9 @@ else:
         )
 
 
-project = "PyMieSimX"
+project = "PyMieSim-Studio"
 package = "PyMieSimX"
-repository = "MartinPdeS/PyMieSimX"
+repository = "MartinPdeS/PyMieSim-Studio"
 author = "Martin Poinsinet de Sivry-Houle"
 
 # PyMieSimX documents a stable Python API and its Studio application; it does
@@ -44,7 +44,7 @@ globals().update(
         repository=repository,
         logo="../images/logo-light.svg",
         logo_text="",
-        logo_alt_text="PyMieSimX home",
+        logo_alt_text="PyMieSim-Studio home",
         html_theme_options={"logo": {"image_dark": "../images/logo-dark.svg"}},
         favicon="_static/favicon.svg",
         html_css_files=["pymiesimx.css"],
@@ -54,7 +54,7 @@ globals().update(
 )
 
 
-html_baseurl = f"https://martinpdes.github.io/{project}/docs/latest/"
+html_baseurl = "https://martinpdes.github.io/PyMieSim-Studio/docs/latest/"
 preview_url = html_baseurl + "_static/app-screenshot.png"
 
 
@@ -64,13 +64,13 @@ def add_search_metadata(app, pagename, templatename, context, doctree):
         return
     title = Markup(context["title"]).striptags()
     if pagename == "index":
-        title = context["title"] = "PyMieSimX Studio | Online Mie scattering calculator and Python API"
-        description = "Use PyMieSimX to simulate single particles, scan optical parameters and model dilute particle populations in a browser or with Python."
+        title = context["title"] = "PyMieSim-Studio | Online Mie scattering calculator and Python API"
+        description = "Use PyMieSim-Studio to simulate single particles, scan optical parameters and model dilute particle populations in a browser or with Python."
         schema = {
             "@context": "https://schema.org",
             "@type": "SoftwareSourceCode",
             "name": project,
-            "codeRepository": f"https://github.com/MartinPdeS/{project}",
+            "codeRepository": f"https://github.com/{repository}",
             "url": context["pageurl"],
             "description": description,
             "programmingLanguage": "Python",

@@ -25,7 +25,7 @@
     <p>Set the diameter distribution and number concentration or volume fraction. Compare number fractions with the optical contribution of each diameter. This independent-scattering model excludes host absorption.</p>
     <h3>Save and reproduce</h3>
     <p>Save JSON captures the inputs and plot settings. Open JSON in the same workspace to recalculate. Copy link shares a setup. Python exports the current form as an editable script. CSV exports the completed result.</p>
-    <div class="links"><a href="{{ theory }}">Scattering theory</a><a href="https://martinpdes.github.io/PyMieSimX/docs/latest/">Python documentation</a></div>
+    <div class="links"><a href="{{ theory }}">Scattering theory</a><a href="https://martinpdes.github.io/PyMieSim-Studio/docs/latest/">Python documentation</a></div>
   {% elif path.endswith('field-syntax') %}
     <h2>Field syntax</h2>
     <p>Use the unit printed beside each input. Wavelengths and diameters use nanometers. Angles use degrees.</p>
@@ -48,9 +48,9 @@
     <p>Use a Python 3.11 or newer environment. The first material catalog download needs an internet connection.</p>
     <pre>python -m pip install PyMieSimX
 python -m PyOptik setup --no-progress
-pymiesimx --host 127.0.0.1</pre>
+pymiesim-studio --host 127.0.0.1</pre>
     <p>Open <code>http://127.0.0.1:8050</code> in a browser. Use <code>--port</code> to choose a different port or <code>--no-browser</code> to suppress automatic opening.</p>
-    <div class="links">{% for platform in ['Windows','macOS','Linux'] %}<a href="/download/latest/{{ platform|lower }}">Download {{ platform }}</a>{% endfor %}<a href="https://github.com/MartinPdeS/PyMieSimX/releases">All releases</a></div>
+    <div class="links">{% for platform in ['Windows','macOS','Linux'] %}<a href="/download/latest/{{ platform|lower }}">Download {{ platform }}</a>{% endfor %}<a href="https://github.com/MartinPdeS/PyMieSim-Studio/releases">All releases</a></div>
   {% else %}
     <h2>PyMieSim</h2>
     <p>Martin Poinsinet de Sivry-Houle, Nicolas Godbout and Caroline Boudoux. PyMieSim, an open-source library for fast and flexible far-field Mie scattering simulations. <em>Optics Continuum</em> 2, 520–534 (2023).</p>

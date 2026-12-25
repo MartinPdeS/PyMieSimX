@@ -64,10 +64,12 @@ def test_home_scattering_banner(studio_client):
 def test_studio_identity_assets(studio_client):
     """Serve the browser, launcher and workspace artwork with the site."""
     home = studio_client.get("/").text
-    for asset in ("pymiesim-favicon.svg", "studio-x.svg", "studio-180.png", "studio.webmanifest"):
+    for asset in ("pymiesim-favicon.svg", "studio-180.png", "studio.webmanifest"):
         assert f"/assets/{asset}" in home
         assert studio_client.get(f"/assets/{asset}").status_code == 200
+    assert "PyMieSim-Studio" in home
     manifest = json.loads(studio_client.get("/assets/studio.webmanifest").data)
+    assert manifest["name"] == "PyMieSim-Studio"
     for icon in manifest["icons"]:
         data = studio_client.get(icon["src"]).data
         width = int.from_bytes(data[16:20], "big")

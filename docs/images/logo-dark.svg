@@ -1,16 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="136" viewBox="0 0 800 136" role="img" aria-labelledby="title">
-  <title id="title">PyMieSimX Studio</title>
+  <title id="title">PyMieSim-Studio</title>
   <g font-family="Avenir Next, Arial, sans-serif" font-weight="700">
     <text x="12" y="98" font-size="96" letter-spacing="-3" textLength="419" lengthAdjust="spacingAndGlyphs" fill="#f2f8ff">PyMieSim</text>
-    <g transform="translate(434 24) scale(1.24)">
-      <defs>
-        <linearGradient id="spectrum" x1="0" y1="1" x2="1" y2="0">
-          <stop stop-color="#3871ff"/><stop offset=".48" stop-color="#20adff"/><stop offset="1" stop-color="#4df8e6"/>
-        </linearGradient>
-      </defs>
-      <path fill="url(#spectrum)" d="M2 3h16l44 58H46ZM46 3h16L41 30l-8-10ZM23 34l8 10-13 17H2Z"/>
-    </g>
-    <path d="M542 30v70" stroke="#f2f8ff" stroke-opacity=".28" stroke-width="2"/>
-    <text x="576" y="78" font-size="36" letter-spacing="6" fill="#65e6fc">STUDIO</text>
+    <path d="M460 30v70" stroke="#f2f8ff" stroke-opacity=".28" stroke-width="2"/>
+    <text x="485" y="78" font-size="36" letter-spacing="6" fill="#65e6fc">STUDIO</text>
   </g>
 </svg>

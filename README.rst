@@ -1,15 +1,15 @@
-PyMieSimX
-=========
+PyMieSim-Studio
+===============
 
-.. image:: https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/HEAD/docs/images/logo-light.svg#gh-light-mode-only
-   :alt: PyMieSimX logo
+.. image:: https://raw.githubusercontent.com/MartinPdeS/PyMieSim-Studio/HEAD/docs/images/logo-light.svg#gh-light-mode-only
+   :alt: PyMieSim-Studio logo
    :width: 100%
 
-.. image:: https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/HEAD/docs/images/logo-dark.svg#gh-dark-mode-only
-   :alt: PyMieSimX logo
+.. image:: https://raw.githubusercontent.com/MartinPdeS/PyMieSim-Studio/HEAD/docs/images/logo-dark.svg#gh-dark-mode-only
+   :alt: PyMieSim-Studio logo
    :width: 100%
 
-PyMieSimX Studio and Python API for Mie scattering by single particles and dilute suspensions.
+PyMieSim-Studio and Python API for Mie scattering by single particles and dilute suspensions.
 
 |mps-pypi| |mps-downloads| |mps-pypi-release|
 
@@ -17,9 +17,9 @@ PyMieSimX Studio and Python API for Mie scattering by single particles and dilut
 
 |mps-demo|
 
-`Launch PyMieSimX Studio <https://pymiesim.onrender.com/>`__ ·
+`Launch PyMieSim-Studio <https://pymiesim.onrender.com/>`__ ·
 `Browse examples <https://pymiesim.onrender.com/examples>`__ ·
-`Read the documentation <https://martinpdes.github.io/PyMieSimX/docs/latest/>`__
+`Read the documentation <https://martinpdes.github.io/PyMieSim-Studio/docs/latest/>`__
 
 Start with one of five featured simulations in your browser. Open **Gold nanoparticle resonances**
 to see the spectrum of an 80 nm gold sphere. Change the diameter and select **Run**
@@ -33,14 +33,15 @@ Studio uses `PyMieSim <https://github.com/MartinPdeS/PyMieSim>`_ for scattering 
 and PyOptik for optical materials. Export results as CSV, share a setup by link or
 choose **Python** to download an editable script.
 
-To run Studio locally after installation, launch ``pymiesimx``. The first launch
-downloads PyOptik's refractive-index catalogue.
+To run Studio locally after installation, launch ``pymiesim-studio``. The existing
+``pymiesimx`` command and ``PyMieSimX`` Python imports remain supported. The first
+launch downloads PyOptik's refractive-index catalogue.
 
 |mps-docs| |mps-python|
 
-.. figure:: https://raw.githubusercontent.com/MartinPdeS/PyMieSimX/HEAD/docs/source/_static/app-screenshot.png
+.. figure:: https://raw.githubusercontent.com/MartinPdeS/PyMieSim-Studio/HEAD/docs/source/_static/app-screenshot.png
 
-   PyMieSimX Studio with three workspaces and five featured simulations.
+   PyMieSim-Studio with three workspaces and five featured simulations.
 
 Installation
 ------------
@@ -85,12 +86,12 @@ With these inputs, the dimensionless scattering efficiency is approximately 1.62
    )
    print(result["rows"][0]["Qsca"])
 
-`View the example source <https://github.com/MartinPdeS/PyMieSimX/blob/HEAD/docs/examples/sphere_efficiency.py>`__.
+`View the example source <https://github.com/MartinPdeS/PyMieSim-Studio/blob/HEAD/docs/examples/sphere_efficiency.py>`__.
 
 Documentation
 -------------
 
-Use the `PyMieSimX documentation <https://martinpdes.github.io/PyMieSimX/>`__ to work through
+Use the `PyMieSim-Studio documentation <https://martinpdes.github.io/PyMieSim-Studio/>`__ to work through
 examples and look up the inputs and return values of individual functions.
 
 Coatings and polarization
@@ -115,7 +116,7 @@ Use ``QWP`` for a quarter-wave plate. In Python, pass the same string as
 Citation
 --------
 
-Cite `PyMieSimX <https://github.com/MartinPdeS/PyMieSimX/blob/HEAD/CITATION.cff>`__ as the interface
+Cite `PyMieSim-Studio <https://github.com/MartinPdeS/PyMieSim-Studio/blob/HEAD/CITATION.cff>`__ as the interface
 and the `PyMieSim article <https://doi.org/10.1364/OPTCON.473102>`__ for the solver.
 Report both versions and save the simulation link alongside the exported data.
 
@@ -128,21 +129,21 @@ For an editable source installation:
 
 .. code-block:: bash
 
-   git clone https://github.com/MartinPdeS/PyMieSimX.git
-   cd PyMieSimX
+   git clone https://github.com/MartinPdeS/PyMieSim-Studio.git
+   cd PyMieSim-Studio
    python -m pip install -e .
 
-For development setup, tests, and pull requests, see the `contributing guide <https://github.com/MartinPdeS/PyMieSimX/blob/HEAD/CONTRIBUTING.md>`__.
+For development setup, tests, and pull requests, see the `contributing guide <https://github.com/MartinPdeS/PyMieSim-Studio/blob/HEAD/CONTRIBUTING.md>`__.
 
 Contact
 -------
 
-For questions, contact `Martin Poinsinet de Sivry-Houle <mailto:martin.poinsinet.de.sivry@gmail.com?subject=PyMieSimX>`__.
+For questions, contact `Martin Poinsinet de Sivry-Houle <mailto:martin.poinsinet.de.sivry@gmail.com?subject=PyMieSim-Studio>`__.
 
 License
 -------
 
-PyMieSimX is licensed under `MIT <https://github.com/MartinPdeS/PyMieSimX/blob/HEAD/LICENSE>`__.
+PyMieSim-Studio is licensed under `MIT <https://github.com/MartinPdeS/PyMieSim-Studio/blob/HEAD/LICENSE>`__.
 
 .. |mps-python| image:: https://img.shields.io/pypi/pyversions/pymiesimx.svg?style=flat&labelColor=282D35&logoColor=white&label=Python&logo=python&color=505E70
    :height: 22px
@@ -167,25 +168,25 @@ PyMieSimX is licensed under `MIT <https://github.com/MartinPdeS/PyMieSimX/blob/H
    :alt: Latest PyPI release date
    :target: https://pypi.org/project/pymiesimx/#history
 
-.. |mps-demo| image:: https://img.shields.io/badge/Launch-PyMieSimX-282D35?style=flat&labelColor=282D35&logoColor=white&label=Launch&logo=rocket&color=505E70
+.. |mps-demo| image:: https://img.shields.io/badge/Launch-PyMieSim--Studio-282D35?style=flat&labelColor=282D35&logoColor=white&label=Launch&logo=rocket&color=505E70
    :height: 22px
-   :alt: Launch PyMieSimX
+   :alt: Launch PyMieSim-Studio
    :target: https://pymiesim.onrender.com/
 
-.. |mps-docs| image:: https://img.shields.io/github/actions/workflow/status/MartinPdeS/PyMieSimX/deploy_documentation.yml?style=flat&labelColor=282D35&logoColor=white&label=Docs&logo=readthedocs
+.. |mps-docs| image:: https://img.shields.io/github/actions/workflow/status/MartinPdeS/PyMieSim-Studio/deploy_documentation.yml?style=flat&labelColor=282D35&logoColor=white&label=Docs&logo=readthedocs
    :height: 22px
    :alt: Documentation
-   :target: https://martinpdes.github.io/PyMieSimX/
+   :target: https://martinpdes.github.io/PyMieSim-Studio/
 
-.. |mps-ci| image:: https://img.shields.io/github/actions/workflow/status/MartinPdeS/PyMieSimX/tests.yml?style=flat&labelColor=282D35&logoColor=white&label=Tests&logo=githubactions
+.. |mps-ci| image:: https://img.shields.io/github/actions/workflow/status/MartinPdeS/PyMieSim-Studio/tests.yml?style=flat&labelColor=282D35&logoColor=white&label=Tests&logo=githubactions
    :height: 22px
    :alt: Tests
-   :target: https://github.com/MartinPdeS/PyMieSimX/actions/workflows/tests.yml
+   :target: https://github.com/MartinPdeS/PyMieSim-Studio/actions/workflows/tests.yml
 
-.. |mps-coverage| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FMartinPdeS%2FPyMieSimX%2Fpython-coverage-comment-action-data%2Fbadge.svg&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Coverage&logo=codecov&color=505E70
+.. |mps-coverage| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FMartinPdeS%2FPyMieSim-Studio%2Fpython-coverage-comment-action-data%2Fbadge.svg&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Coverage&logo=codecov&color=505E70
    :height: 22px
    :alt: Test coverage
-   :target: https://htmlpreview.github.io/?https://github.com/MartinPdeS/PyMieSimX/blob/python-coverage-comment-action-data/htmlcov/index.html
+   :target: https://htmlpreview.github.io/?https://github.com/MartinPdeS/PyMieSim-Studio/blob/python-coverage-comment-action-data/htmlcov/index.html
 
 .. |mps-conda| image:: https://img.shields.io/conda/vn/martinpdes/pymiesimx?style=flat&labelColor=282D35&logoColor=white&label=Conda&logo=anaconda&color=286A50
    :width: 110px

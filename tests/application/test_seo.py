@@ -88,7 +88,7 @@ def test_preview_and_structured_data(client):
     assert 'property="og:url" content="https://pymiesim.onrender.com/"' in head
     schema = json.loads(head.split('type="application/ld+json">')[1].split("</script>")[0])
     assert schema["@type"] == "WebApplication"
-    assert schema["name"] == "PyMieSimX"
+    assert schema["name"] == "PyMieSim-Studio"
 
 
 @pytest.mark.parametrize("path", ["/settings", "/unknown"])

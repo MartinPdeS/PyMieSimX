@@ -10,9 +10,9 @@ The reference section covers the Python API and the graphical interface.
       :link: api
       :link-type: doc
 
-      Use PyMieSimX computations from Python.
+      Use PyMieSim-Studio computations from Python.
 
-   .. grid-item-card:: PyMieSimX Studio
+   .. grid-item-card:: PyMieSim-Studio
       :link: gui
       :link-type: doc
 

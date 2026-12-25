@@ -12,7 +12,7 @@ EFFICIENCY = "/scattering-efficiency"
 POPULATION = "/particle-size-distribution"
 DETECTOR = "/detector-collection"
 PAPER = "https://doi.org/10.1364/OPTCON.473102"
-TUTORIALS = "https://martinpdes.github.io/PyMieSimX/docs/latest/tutorials.html"
+TUTORIALS = "https://martinpdes.github.io/PyMieSim-Studio/docs/latest/tutorials.html"
 THEORY = "https://martinpdes.github.io/PyMieSim/docs/latest/theory.html"
 
 

@@ -1,6 +1,6 @@
 {
-  "name": "PyMieSimX Studio",
-  "short_name": "PyMieSimX",
+  "name": "PyMieSim-Studio",
+  "short_name": "PyMieSim-Studio",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#081d39",

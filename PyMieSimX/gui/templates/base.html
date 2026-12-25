@@ -35,7 +35,7 @@
 {% endif %}
 <body class="{{ section }}">
   <nav aria-label="Studio">
-    <a class="brand" href="/" aria-label="PyMieSimX Studio home"><span>PyMieSim<img src="/assets/studio-x.svg" width="20" height="20" alt="X"></span> <small>Studio</small></a>
+    <a class="brand" href="/" aria-label="PyMieSim-Studio home"><span>PyMieSim</span> <small>Studio</small></a>
     {% for route, label in workspaces.items() %}
     <a href="{{ route }}" {% if route == path %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
@@ -46,6 +46,6 @@
     <button id="theme">Dark mode</button>
   </nav>
   {% block content %}{% endblock %}
-  <footer class="credits">PyMieSimX · <a href="mailto:martin.poinsinet.de.sivry@gmail.com">Martin Poinsinet de Sivry-Houle</a> · <a href="https://www.vesiclecenter.com/">Amsterdam Vesicle Center</a> · <a href="/citation">Cite PyMieSim</a></footer>
+  <footer class="credits">PyMieSim-Studio · <a href="mailto:martin.poinsinet.de.sivry@gmail.com">Martin Poinsinet de Sivry-Houle</a> · <a href="https://www.vesiclecenter.com/">Amsterdam Vesicle Center</a> · <a href="/citation">Cite PyMieSim</a></footer>
 </body>
 </html>

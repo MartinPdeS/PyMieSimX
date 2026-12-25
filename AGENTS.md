@@ -1,6 +1,6 @@
-# Working on PyMieSimX
+# Working on PyMieSim-Studio
 
-PyMieSimX provides Studio and a Python API for PyMieSim. The hosted service is
+PyMieSim-Studio provides Studio and a Python API for PyMieSim. The Python import and PyPI distribution remain `PyMieSimX`, and the Conda package remains `pymiesimx`. The hosted service is
 https://pymiesim.onrender.com/. Keep browser use, local installation, and the
 Python API working together.
 

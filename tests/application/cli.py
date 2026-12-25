@@ -30,7 +30,7 @@ def test_cli_accepts_server_options():
 
 def test_launcher_serves_studio_routes():
     client = create_studio_app().test_client()
-    assert "PyMieSimX Studio" in client.get("/").text
+    assert "PyMieSim-Studio" in client.get("/").text
     assert "workspace.js" in client.get("/single").text
     assert client.get("/studio/api/v1/schema").status_code == 200
 

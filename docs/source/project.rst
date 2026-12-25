@@ -1,17 +1,17 @@
 Project
 =======
 
-Find guidance for sharing simulations and contributing to PyMieSimX.
+Find guidance for sharing simulations and contributing to PyMieSim-Studio.
 
 .. toctree::
    :maxdepth: 2
 
    contributing
 
-Citing PyMieSimX
--------------------
+Citing PyMieSim-Studio
+----------------------
 
-Cite PyMieSimX as the interface and record both software versions. Keep the
+Cite PyMieSim-Studio as the interface and record both software versions. Keep the
 exported CSV and :doc:`shared setup <sharing>` with your analysis.
 Use :download:`the software citation file <../../CITATION.cff>` for release
 metadata. Cite the `PyMieSim article <https://doi.org/10.1364/OPTCON.473102>`__
@@ -40,7 +40,7 @@ the Render service with::
     PYMIESIMX_USAGE_METRICS_BACKEND=postgres
     DATABASE_URL=<the shared PostgreSQL URL>
 
-PyMieSimX writes namespaced counters to the shared ``metrics_counters`` table:
+PyMieSim-Studio writes namespaced counters to the shared ``metrics_counters`` table:
 ``pymiesimx_home_page_visit_count``, ``pymiesimx_experiment_run_count``, and
 ``pymiesimx_single_run_count``. Metrics are collected only when the PostgreSQL
 backend is explicitly configured and available. Local installations do not
@@ -75,7 +75,7 @@ address. Earlier records without connection details display ``N/A``.
 
 The visit history stores the public IP address, approximate location, network
 organization, and browser user agent for requests with a resolvable public IP
-address. PyMieSimX sends the public IP address to IPinfo to look up the city,
+address. PyMieSim-Studio sends the public IP address to IPinfo to look up the city,
 region, country, and network organization, and caches the result in server
 memory. The history is shared between workers when PostgreSQL is configured
 and is otherwise held in the current process's memory.

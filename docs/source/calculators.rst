@@ -54,7 +54,7 @@ clipboard icon to copy it. Parameter values are visible in the URL.
 **Reset** reopens the original defaults. **Export CSV** saves your results.
 **Control CSV** saves the comparison when a second simulation was run.
 The Rayleigh export includes both models and their relative error. Expand **Equivalent Python code** to reproduce the last run
-with PyMieSim, NumPy and Matplotlib. The script runs without PyMieSimX.
+with PyMieSim, NumPy and Matplotlib. The script runs without PyMieSim-Studio.
 
 The link below the plot names the simulation workspace that will receive your inputs,
 for example **Open in Parameter Scan**. The destination reruns the model

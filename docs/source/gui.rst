@@ -1,7 +1,7 @@
-PyMieSimX Studio
-================
+PyMieSim-Studio
+===============
 
-Run ``pymiesimx --host 127.0.0.1`` to open Studio. The command-line
+Run ``pymiesim-studio --host 127.0.0.1`` to open Studio. The command-line
 launcher and ``PyMieSimX.application.wsgi:server`` both use the Flask
 application. Import ``create_studio_app`` from :mod:`PyMieSimX` to create
 an independent instance. Importing the calculation API starts no server.

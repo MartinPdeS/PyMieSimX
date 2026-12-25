@@ -9,6 +9,7 @@ build:
   number: 0
   string: py{{ PY_VER | replace('.', '') }}_{{ PKG_BUILDNUM }}
   entry_points:
+    - pymiesim-studio = PyMieSimX.__main__:main
     - pymiesimx = PyMieSimX.__main__:main
   script: "{{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
 
@@ -31,12 +32,12 @@ requirements:
     - psycopg >=3.2.9,<4
 
 about:
-  home: https://github.com/MartinPdeS/PyMieSimX
+  home: https://github.com/MartinPdeS/PyMieSim-Studio
   license: MIT
   license_file: LICENSE
-  summary: "PyMieSimX Studio and Python API for Mie scattering by single particles and dilute suspensions."
-  description: PyMieSimX provides Studio for configuring and exploring PyMieSim simulations.
-  dev_url: https://github.com/MartinPdeS/PyMieSimX
+  summary: "PyMieSim-Studio and Python API for Mie scattering by single particles and dilute suspensions."
+  description: PyMieSim-Studio provides an interface for configuring and exploring PyMieSim simulations.
+  dev_url: https://github.com/MartinPdeS/PyMieSim-Studio
   keywords:
     - optics
     - scattering
@@ -49,6 +50,7 @@ test:
   requires:
     - martinpdes::martinpdes-maintenance-testing
   commands:
+    - pymiesim-studio --help
     - pymiesimx --help
     - python -m pytest --config-file=./pytest.ini
   source_files:

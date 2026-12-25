@@ -1,4 +1,4 @@
-"""Entry point for launching the PyMieSimX Studio."""
+"""Entry point for launching the PyMieSim-Studio."""
 
 import argparse
 import logging
@@ -10,7 +10,7 @@ LOGGER = logging.getLogger(__name__)
 
 def _build_argument_parser() -> argparse.ArgumentParser:
     """Create the CLI parser for the Studio launcher."""
-    parser = argparse.ArgumentParser(description="Launch the PyMieSimX Studio.")
+    parser = argparse.ArgumentParser(description="Launch the PyMieSim-Studio.")
     parser.add_argument("--host", default="0.0.0.0", help="Host interface for the Studio server.")
     parser.add_argument("--port", default="8050", help="Port for the Studio server.")
     parser.add_argument("--debug", action="store_true", help="Enable Flask debug mode and verbose debug logging.")
@@ -32,7 +32,7 @@ def configure_logging(*, debug: bool, log_level: str = "INFO") -> int:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Launch the PyMieSimX Studio from a console entry point."""
+    """Launch the PyMieSim-Studio from a console entry point."""
     args = _build_argument_parser().parse_args(argv)
     configure_logging(debug=args.debug)
     from PyMieSimX.gui.interface import OpticalSetupGUI

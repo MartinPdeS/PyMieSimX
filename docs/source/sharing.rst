@@ -5,7 +5,7 @@ Use **Copy link** in any simulation workspace to share the current setup. A link
 ranges, selected measures, and plot settings; it does not contain a snapshot of
 the computed result.
 
-When a link is opened, PyMieSimX restores the inputs and recalculates the
+When a link is opened, PyMieSim-Studio restores the inputs and recalculates the
 simulation with the installed PyMieSim and PyOptik versions. Results can change
 when those dependencies or material data are updated. Use **Run** after editing
 any restored value.

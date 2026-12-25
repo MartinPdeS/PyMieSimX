@@ -1,7 +1,7 @@
 How it works
 ============
 
-PyMieSimX separates the interactive application from the optical calculations.
+PyMieSim-Studio separates the interactive application from the optical calculations.
 Studio sends inputs to the Flask API for validation and normalization before calling
 PyMieSim. The browser draws the results directly from numerical samples in
 the three simulation workspaces.
@@ -39,7 +39,7 @@ and host-medium absorption are outside this model.
 Source-model note
 -----------------
 
-The Gaussian source exposed by PyMieSimX is not a generalized Lorenz--Mie
+The Gaussian source exposed by PyMieSim-Studio is not a generalized Lorenz--Mie
 theory (GLMT) implementation. It is a convenience object for defining a
 Gaussian illumination through its numerical aperture and optical power in
 watts. The ``Gaussian`` and ``GaussianSet`` source options should therefore be

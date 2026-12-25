@@ -16,8 +16,8 @@ from PyMieSimX.gui.metadata import register_crawlers
 from PyMieSimX.gui.site import site
 
 LOGGER = logging.getLogger(__name__)
-GITHUB_RELEASES_URL = "https://github.com/MartinPdeS/PyMieSimX/releases"
-GITHUB_LATEST_RELEASE_API_URL = "https://api.github.com/repos/MartinPdeS/PyMieSimX/releases/latest"
+GITHUB_RELEASES_URL = "https://github.com/MartinPdeS/PyMieSim-Studio/releases"
+GITHUB_LATEST_RELEASE_API_URL = "https://api.github.com/repos/MartinPdeS/PyMieSim-Studio/releases/latest"
 PLATFORM_HINTS = {
     "windows": ("windows", "win", ".exe", ".msi"),
     "macos": ("mac", "darwin", "osx", ".dmg", ".pkg"),

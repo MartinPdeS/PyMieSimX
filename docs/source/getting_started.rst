@@ -12,17 +12,17 @@ Install the application from PyPI::
 
    python -m pip install PyMieSimX
 
-PyMieSimX uses PyOptik's material catalogue. Initialize the local catalogue
+PyMieSim-Studio uses PyOptik's material catalogue. Initialize the local catalogue
 explicitly when setting up a new environment::
 
    python -m PyOptik setup --no-progress
 
 Start Studio with::
 
-   pymiesimx
+   pymiesim-studio
 
 The command accepts ``--host``, ``--port``, ``--no-browser``, and ``--debug``.
-Run ``pymiesimx --help`` for the complete list.
+Run ``pymiesim-studio --help`` for the complete list.
 
 First workflow
 --------------
@@ -47,7 +47,7 @@ peak irradiance.
 For parameter studies, use **Parameter scan** to select the varied quantities
 and their ranges. Polar projection requires an angular X axis.
 For other quantities, Studio displays Cartesian coordinates and explains why
-in the status bar. PyMieSimX validates the sweep size before submitting it to a
+in the status bar. PyMieSim-Studio validates the sweep size before submitting it to a
 bounded background worker, so the interface remains responsive while a run is
 queued or executing.
 

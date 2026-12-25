@@ -1,4 +1,4 @@
-# Contributing to PyMieSimX
+# Contributing to PyMieSim-Studio
 
 Use Python 3.11 or newer. Install development dependencies with `python -m pip install -e ".[testing,dev]"`, then run `make quality` and `make test`.
 

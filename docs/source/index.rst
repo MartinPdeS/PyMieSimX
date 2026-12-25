@@ -1,14 +1,14 @@
-PyMieSimX
-=========
+PyMieSim-Studio
+===============
 
 .. image:: ../images/logo-light.svg
-   :alt: PyMieSimX Studio
+   :alt: PyMieSim-Studio
    :align: center
    :width: 520px
    :class: only-light
 
 .. image:: ../images/logo-dark.svg
-   :alt: PyMieSimX Studio
+   :alt: PyMieSim-Studio
    :align: center
    :width: 520px
    :class: only-dark
