@@ -15,8 +15,9 @@ introduction: |
   and PyOptik for optical materials. Export results as CSV, share a setup by link or
   choose **Python** to download an editable script.
 
-  To run Studio locally after installation, launch ``pymiesim-studio`` (the ``pymiesimx`` command remains available). The first launch
-  downloads PyOptik's refractive-index catalogue.
+  To run Studio locally after installation, launch ``pymiesim-studio``. The existing
+  ``pymiesimx`` command and ``PyMieSimX`` Python imports remain supported. The first
+  launch downloads PyOptik's refractive-index catalogue.
 demo: https://pymiesim.onrender.com/
 figure:
   path: docs/source/_static/app-screenshot.png

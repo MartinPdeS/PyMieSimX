@@ -10,7 +10,7 @@ quality:
 
 .PHONY: readme
 readme:
-	$(PYTHON) -m martinpdes_maintenance.cli readme
+	$(PYTHON) tools/update_readme.py
 
 test:
 	$(PYTHON) -m pytest
